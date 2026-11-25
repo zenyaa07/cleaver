@@ -1,7 +1,8 @@
 // Cleaver chores app: state, chore data and step switching.
 // Fairness logic lives in /kit/fair.js. This file never computes splits.
 
-import { describeCut } from '../../kit/fair.js';
+import { describeCut, chooseFor, evaluateAllocation } from '../../kit/fair.js';
+import { playCutSequence, resetCutSequence, sleep } from './motion.js';
 import { computeCoachText, getCoachText, coachFigure } from './coach.js';
 
 export const CHORES = [
@@ -25,6 +26,8 @@ function initialState() {
     placement: Array(CHORES.length).fill(null), // null | 1 | 2
     selected: null,                       // ticket index selected by tap
     chosenPlate: null,                    // 1 | 2 after B's tap
+    cut: null,                            // describeCut result for all 8 tickets
+    allocation: null,                     // { A, B } from chooseFor
     busy: false,                          // true during the CUT moment
   };
 }
@@ -72,6 +75,7 @@ export function showStep(step, { moveFocus = true } = {}) {
   for (const [n, id] of Object.entries(STEP_SECTION_IDS)) {
     $(id).hidden = Number(n) !== step;
   }
+  $('step-error').hidden = true;
   renderStepLabel();
   if (step === 1) renderRate();
   if (step === 2) startCut();
@@ -79,6 +83,13 @@ export function showStep(step, { moveFocus = true } = {}) {
   delete $('mascot').dataset.point;
   $('mascot').dataset.mood = 'ready';
   setMascotLabel(MASCOT_LABEL_READY);
+  try {
+    if (step === 3) renderChoose();
+    if (step === 4) renderResult();
+  } catch (err) {
+    showKitError(err);
+    return;
+  }
   if (moveFocus) $(STEP_SECTION_IDS[step]).querySelector('h1').focus();
 }
 
@@ -215,6 +226,9 @@ function startCut() {
   state.placement.fill(null);
   state.selected = null;
   $('cut-status').textContent = '';
+  state.busy = false;
+  $('step-cut').classList.remove('is-locked');
+  resetCutSequence(cutEls());
   // New cut: totals start at 0 with no count-up from the last session.
   for (const plate of [1, 2]) {
     stopCount($(`plate${plate}-total`));
@@ -348,7 +362,7 @@ function updateCoach() {
       : { totalsB: [0, 0], bPlate: 1 };
     ctx = { items, ratingsB: state.ratingsB, totalsB: d.totalsB, bPlate: d.bPlate, placedCount: idx.length };
   } catch (err) {
-    console.error(err);
+    showKitError(err);
     return;
   }
   $('coach-figure').textContent = coachFigure(ctx.totalsB);
@@ -527,5 +541,185 @@ function endDrag(commit, target = null) {
   setTimeout(() => { suppressClick = false; }, 0);
   if (commit && target) placeTicket(d.index, target.dataset.drop, false, released);
 }
+
+// ---------- The CUT moment ----------
+const cutEls = () => ({
+  mascot: $('mascot'),
+  plates: $('cut-plates'),
+  page: document.querySelector('.page'),
+  caption: $('cut-caption'),
+});
+
+// Kit call for the hand-over: B's totals per plate for Step 3. Errors are handled in the kit-error task.
+function describeFullCut() {
+  const splitByA = state.placement.map((p) => p === 1);
+  return describeCut(items, state.ratingsA, state.ratingsB, splitByA);
+}
+
+async function runCut() {
+  if (state.step !== 2 || state.busy || state.placement.includes(null)) return;
+  state.busy = true;
+  $('cut-btn').disabled = true;
+  $('step-cut').classList.add('is-locked');
+  if (drag) endDrag(false);
+  try {
+    state.cut = describeFullCut();
+    const reduced = prefersReducedMotion();
+    await playCutSequence(cutEls(), { reduced });
+    resetCutSequence(cutEls());
+    // Crossfade into Choose: the new step fades in over a token duration (opacity only).
+    const next = $('step-choose');
+    next.classList.add('is-entering');
+    showStep(3);
+    void next.offsetWidth;
+    next.classList.remove('is-entering');
+    $('step-cut').classList.remove('is-locked');
+    state.busy = false;
+  } catch (err) {
+    resetCutSequence(cutEls());
+    $('step-cut').classList.remove('is-locked');
+    showKitError(err);
+  }
+}
+
+$('cut-btn').addEventListener('click', runCut);
+
+// ---------- Kit error fallback ----------
+// One prepared message. Any kit call that throws ends up here.
+function showKitError(err) {
+  console.error('Cleaver kit error:', err);
+  state.busy = false;
+  coachSeq++;
+  $('step-cut').classList.remove('is-locked');
+  for (const id of Object.values(STEP_SECTION_IDS)) $(id).hidden = true;
+  $('step-error').hidden = false;
+  $('step-error').querySelector('h1').focus();
+}
+
+$('error-restart').addEventListener('click', resetState);
+
+// ---------- Step 3: Choose ----------
+const bRatingOn = (plate) => state.placement
+  .map((p, i) => (p === plate ? i : -1))
+  .filter((i) => i >= 0);
+
+function renderChoose() {
+  state.chosenPlate = null;
+  state.allocation = null;
+  for (const plate of [1, 2]) {
+    const idx = bRatingOn(plate);
+    // B's totals come from the kit (describeCut on all 8), not from a sum here.
+    const total = state.cut.totalsB[plate - 1];
+    $(`choose-plate${plate}-summary`).textContent =
+      `${plural(idx.length, 'chore', 'chores')} \u00B7 Your dislike: ${total} pts`;
+    const list = $(`choose-list-${plate}`);
+    list.replaceChildren();
+    for (const i of idx) {
+      const li = document.createElement('li');
+      li.className = 'plate-item';
+      const name = document.createElement('span');
+      name.className = 'plate-item-name';
+      name.textContent = CHORES[i].name;
+      const note = document.createElement('span');
+      note.className = 'plate-item-note';
+      note.textContent = CHORES[i].note;
+      const rating = document.createElement('span');
+      rating.className = 'plate-item-rating';
+      rating.textContent = `${state.ratingsB[i]} / 5`;
+      li.append(name, note, rating);
+      list.append(li);
+    }
+    const plateEl = $(`choose-plate-${plate}`);
+    plateEl.classList.remove('is-dimmed', 'is-chosen');
+    const btn = $(`take-${plate}`);
+    btn.disabled = false;
+    btn.textContent = `Take Plate ${plate}`;
+  }
+}
+
+async function takePlate(n) {
+  if (state.step !== 3 || state.chosenPlate !== null) return;
+  try {
+    state.allocation = chooseFor(items, state.placement.map((p) => p === 1), n);
+  } catch (err) {
+    showKitError(err);
+    return;
+  }
+  state.chosenPlate = n;
+  const other = n === 1 ? 2 : 1;
+  $(`choose-plate-${n}`).classList.add('is-chosen');
+  $(`choose-plate-${other}`).classList.add('is-dimmed');
+  $(`take-${n}`).textContent = `Plate ${n} taken`;
+  for (const plate of [1, 2]) $(`take-${plate}`).disabled = true;
+  $('mascot').dataset.point = String(n);
+  setMascotLabel(`Cleaver knife mascot pointing at Plate ${n}`);
+  $('cut-status').textContent = `Roommate B takes Plate ${n}.`;
+  await sleep(900); // stays under reduced motion so the choice is seen
+  if (state.step === 3 && state.chosenPlate === n) showStep(4);
+}
+
+$('take-1').addEventListener('click', () => takePlate(1));
+$('take-2').addEventListener('click', () => takePlate(2));
+
+// ---------- Step 4: Result ----------
+function fillResultList(el, names) {
+  el.replaceChildren();
+  for (const name of names) {
+    const chore = CHORES.find((c) => c.name === name);
+    const li = document.createElement('li');
+    li.className = 'result-item';
+    const n = document.createElement('span');
+    n.className = 'result-item-name';
+    n.textContent = name;
+    const note = document.createElement('span');
+    note.className = 'result-item-note';
+    note.textContent = chore ? chore.note : '';
+    li.append(n, note);
+    el.append(li);
+  }
+}
+
+function renderResult() {
+  // Loads and envy come from the kit, judged on B's actual pick.
+  const ev = evaluateAllocation(items, state.ratingsA, state.ratingsB, state.allocation);
+  const { A, B } = state.allocation;
+  const bPlate = state.chosenPlate;
+  fillResultList($('result-a-list'), A);
+  fillResultList($('result-b-list'), B);
+  $('result-a-meta').textContent = `Plate ${3 - bPlate} \u00B7 ${plural(A.length, 'chore', 'chores')}`;
+  $('result-b-meta').textContent = `Plate ${bPlate} \u00B7 ${plural(B.length, 'chore', 'chores')}`;
+  $('result-a-load').textContent = `${ev.loadA} pts load`;
+  $('result-b-load').textContent = `${ev.loadB} pts load`;
+
+  const mascot = $('mascot');
+  mascot.classList.remove('mascot--hop');
+  // The check and its "checked" text exist only when the split is envy-free.
+  $('result-check')?.remove();
+  if (ev.envyFree) {
+    $('title-result').append($('check-template').content.cloneNode(true));
+  }
+  if (ev.envyFree) {
+    $('result-headline').textContent = 'Nobody would swap';
+    $('result-support').textContent = 'Each of you would keep your own chores instead of trading.';
+    setMascotLabel('Cleaver knife mascot celebrating a fair split');
+    mascot.dataset.mood = 'happy';
+    if (!prefersReducedMotion()) {
+      void mascot.getBoundingClientRect();
+      mascot.classList.add('mascot--hop');
+    }
+  } else {
+    const both = !ev.envyFreeA && !ev.envyFreeB;
+    $('result-headline').textContent = both ? 'Both of you would swap' : 'One of you would swap';
+    $('result-support').textContent = both
+      ? "Each of you would rather have the other's chores. You can split again with a different cut."
+      : `Roommate ${ev.envyFreeA ? 'B' : 'A'} would rather have the other's chores. You can split again with a different cut.`;
+    mascot.dataset.mood = 'ready';
+  }
+}
+
+$('mascot').addEventListener('animationend', (e) => {
+  if (e.animationName === 'hop') $('mascot').classList.remove('mascot--hop');
+});
+$('split-again').addEventListener('click', resetState);
 
 showStep(1, { moveFocus: false });

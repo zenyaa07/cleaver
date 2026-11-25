@@ -10,9 +10,9 @@
 - [x] 8. Build the Cut step layout and placement: pointer drag, tap-select, keyboard, tray and plates, counts, CUT enable rule _R3_
 - [x] 9. Add lift, settle (FLIP) and count-up of plate totals _R9.2, R9.3.1_
 - [x] 10. Create `coach.js` with `computeCoachText` and `getCoachText`, example tests (no placement, partial, tie, normal, no em dash), and the crossfade in the Coach strip _R7, R9.3.2_
-- [~] 11. Implement the CUT moment: sequence, input lock, Web Audio sound with silent fallback, reduced-motion crossfade _R4, R9.4_
-- [~] 12. Build the Choose step: plates with B's ratings and totals, "Take Plate N", either plate can be taken via `chooseFor`, mascot pointing, dimming, 900ms hold, hover lift _R5, R9.5_
-- [~] 13. Build the Result step: loads from `evaluateAllocation` on B's actual pick, envy-free headline or "would swap" headline, slide-in, check draw, mascot hop, "Split again" _R6, R9.6_
-- [~] 14. Add the kit-error fallback screen and console logging _R10.7_
-- [~] 15. Verify on a local static server: full flow with mouse, touch (device or emulation) and keyboard; reduced motion on for every step; no `AudioContext`; width 360px, 768px and 1280px; grep the app for em dashes and for `tailwind` _R1, R9, R11_
-- [~] 16. Run `npm test` and confirm the kit suite is green _R10_
+- [x] 11. Implement the CUT moment: sequence, input lock, Web Audio sound with silent fallback, reduced-motion crossfade _R4, R9.4_
+- [x] 12. Build the Choose step: plates with B's ratings and totals, "Take Plate N", either plate can be taken via `chooseFor`, mascot pointing, dimming, 900ms hold, hover lift _R5, R9.5_
+- [x] 13. Build the Result step: loads from `evaluateAllocation` on B's actual pick, envy-free headline or "would swap" headline, slide-in, check draw, mascot hop, "Split again" _R6, R9.6_
+- [x] 14. Add the kit-error fallback screen and console logging _R10.7_
+- [x] 15. Verify on a local static server: full flow with mouse, touch (device or emulation) and keyboard; reduced motion on for every step; no `AudioContext`; width 360px, 768px and 1280px; grep the app for em dashes and for `tailwind` _R1, R9, R11_
+- [x] 16. Run `npm test` and confirm the kit suite is green _R10_

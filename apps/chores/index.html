@@ -332,13 +332,15 @@
             <div class="mascot-slot mascot-slot--large" data-mascot-slot="result"></div>
             <h1 id="title-result" tabindex="-1">
               <span id="result-headline">Nobody would swap</span>
+            </h1>
+            <template id="check-template">
               <span class="check" id="result-check">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                   <path d="M4 12.5 9.5 18 20 6" pathLength="1"/>
                 </svg>
                 <span class="visually-hidden">checked</span>
               </span>
-            </h1>
+            </template>
             <p class="result-support" id="result-support">Each of you would keep your own chores instead of trading.</p>
           </div>
 
@@ -367,6 +369,15 @@
           </div>
         </section>
 
+        <!-- Kit error fallback -->
+        <section class="step step-error" id="step-error" aria-labelledby="title-error" hidden>
+          <div class="shell-intro">
+            <h1 id="title-error" tabindex="-1">Something went wrong with the split. Start again.</h1>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn" id="error-restart">Split again</button>
+          </div>
+        </section>
       </main>
     </div>
   </div>
