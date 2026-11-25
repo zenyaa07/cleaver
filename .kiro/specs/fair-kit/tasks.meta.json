@@ -1,0 +1,77 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Write `/kit/fair.test.js` (property and example tests, with cutAndChoose ratings as dislike scores) _Requirements: R1, R2, R3, R4, R6_": [
+      {
+        "executionId": "b8056458-e58f-4b08-9d00-b7e0440c3629",
+        "chatSessionId": "sess_f5327bab-ea61-4856-901e-484373d8d481",
+        "timestamp": 1795587658544
+      },
+      {
+        "executionId": "b8056458-e58f-4b08-9d00-b7e0440c3629",
+        "chatSessionId": "sess_f5327bab-ea61-4856-901e-484373d8d481",
+        "timestamp": 1795587688420
+      }
+    ],
+    "2. Implement `naiveSplit` in `/kit/fair.js` _R3, R5_": [
+      {
+        "executionId": "aa8cc14b-c40f-4da8-9116-d15e3c98dc9c",
+        "chatSessionId": "sess_c367d873-5e26-458b-af70-47ca2f85d266",
+        "timestamp": 1795587726795
+      },
+      {
+        "executionId": "aa8cc14b-c40f-4da8-9116-d15e3c98dc9c",
+        "chatSessionId": "sess_c367d873-5e26-458b-af70-47ca2f85d266",
+        "timestamp": 1795587874842
+      }
+    ],
+    "3. Implement `cutAndChoose` with dislike-score ratings: B takes the lower `ratingsB` plate, ties go to the higher `ratingsA` plate, then plate 1 _R1, R5_": [
+      {
+        "executionId": "db86282e-8518-42cb-94b5-6eb387220564",
+        "chatSessionId": "sess_5b502985-c28d-4d96-936b-46f78770eafe",
+        "timestamp": 1795587887211
+      },
+      {
+        "executionId": "db86282e-8518-42cb-94b5-6eb387220564",
+        "chatSessionId": "sess_5b502985-c28d-4d96-936b-46f78770eafe",
+        "timestamp": 1795588101230
+      }
+    ],
+    "4. Implement `roundRobin` _R2, R5_": [
+      {
+        "executionId": "a0387486-33d3-4276-97c8-59077c07ebc5",
+        "chatSessionId": "sess_9437acc4-af52-440d-a9bd-e5c09e1d93de",
+        "timestamp": 1795588115833
+      },
+      {
+        "executionId": "a0387486-33d3-4276-97c8-59077c07ebc5",
+        "chatSessionId": "sess_9437acc4-af52-440d-a9bd-e5c09e1d93de",
+        "timestamp": 1795588152725
+      }
+    ],
+    "5. Add `\"test\": \"vitest run\"` to `package.json` and run the suite": [
+      {
+        "executionId": "48f85708-00c3-4d36-b5cc-59f596e0e103",
+        "chatSessionId": "sess_4a609a62-6b2e-42c7-8844-1e7d549f16b2",
+        "timestamp": 1795588168427
+      },
+      {
+        "executionId": "48f85708-00c3-4d36-b5cc-59f596e0e103",
+        "chatSessionId": "sess_4a609a62-6b2e-42c7-8844-1e7d549f16b2",
+        "timestamp": 1795588200652
+      }
+    ],
+    "6. Decide on `\"type\": \"module\"` or leave as is (see design.md, Packaging note)": [
+      {
+        "executionId": "4d93eeda-92b8-45e0-8a97-1e9ac4728810",
+        "chatSessionId": "sess_1d6a7ab9-1c65-4196-a5cf-b709b77a076e",
+        "timestamp": 1795588219950
+      },
+      {
+        "executionId": "4d93eeda-92b8-45e0-8a97-1e9ac4728810",
+        "chatSessionId": "sess_1d6a7ab9-1c65-4196-a5cf-b709b77a076e",
+        "timestamp": 1795588246389
+      }
+    ]
+  }
+}
