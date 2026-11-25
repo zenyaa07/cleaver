@@ -48,6 +48,83 @@ function checkRatings(name, ratings, length) {
  * @returns {{A: Array, B: Array}}
  */
 export function cutAndChoose(items, ratingsA, ratingsB, splitByA) {
+  const { plate1, plate2, bPlate } = planCut(items, ratingsA, ratingsB, splitByA);
+  return bPlate === 1 ? { A: plate2, B: plate1 } : { A: plate1, B: plate2 };
+}
+
+/**
+ * Describe a cut: each person's rating totals per plate, and which plate B takes.
+ * `bPlate` comes from the same logic as `cutAndChoose`, tie rules included.
+ * Validates like `cutAndChoose`. Does not mutate its arguments.
+ * @param {Array} items
+ * @param {number[]} ratingsA
+ * @param {number[]} ratingsB
+ * @param {boolean[]} splitByA
+ * @returns {{totalsA: [number, number], totalsB: [number, number], bPlate: 1 | 2}}
+ */
+export function describeCut(items, ratingsA, ratingsB, splitByA) {
+  const { a1, a2, b1, b2, bPlate } = planCut(items, ratingsA, ratingsB, splitByA);
+  return { totalsA: [a1, a2], totalsB: [b1, b2], bPlate };
+}
+
+/**
+ * Judge a two-person allocation. Loads are each person's own dislike totals
+ * for their own bundle. A person is envy-free when their own bundle costs them
+ * no more than the other bundle does (by their own ratings).
+ * Items are matched to ratings by index in `items`. Does not mutate its arguments.
+ * @param {Array} items
+ * @param {number[]} ratingsA
+ * @param {number[]} ratingsB
+ * @param {{A: Array, B: Array}} allocation
+ * @returns {{loadA: number, loadB: number, envyFreeA: boolean, envyFreeB: boolean, envyFree: boolean}}
+ */
+export function evaluateAllocation(items, ratingsA, ratingsB, allocation) {
+  if (!Array.isArray(items)) {
+    throw new TypeError('items must be an array');
+  }
+  checkRatings('ratingsA', ratingsA, items.length);
+  checkRatings('ratingsB', ratingsB, items.length);
+  if (allocation === null || typeof allocation !== 'object' ||
+    !Array.isArray(allocation.A) || !Array.isArray(allocation.B)) {
+    throw new TypeError('allocation must be an object with array fields A and B');
+  }
+  const total = (ratings, bundle) =>
+    bundle.reduce((sum, item) => {
+      const i = items.indexOf(item);
+      if (i === -1) throw new RangeError('allocation holds an item that is not in items');
+      return sum + ratings[i];
+    }, 0);
+
+  const loadA = total(ratingsA, allocation.A);
+  const loadB = total(ratingsB, allocation.B);
+  const envyFreeA = loadA <= total(ratingsA, allocation.B);
+  const envyFreeB = loadB <= total(ratingsB, allocation.A);
+  return { loadA, loadB, envyFreeA, envyFreeB, envyFree: envyFreeA && envyFreeB };
+}
+
+/**
+ * The allocation when B takes plate `bPlate` of a cut, whatever the ratings.
+ * Plate 1 = items where splitByA[i] is true, plate 2 = false, original order kept.
+ * Does not mutate its arguments.
+ * @param {Array} items
+ * @param {boolean[]} splitByA
+ * @param {1 | 2} bPlate
+ * @returns {{A: Array, B: Array}}
+ */
+export function chooseFor(items, splitByA, bPlate) {
+  if (!Array.isArray(items)) {
+    throw new TypeError('items must be an array');
+  }
+  if (bPlate !== 1 && bPlate !== 2) {
+    throw new RangeError('bPlate must be 1 or 2');
+  }
+  const zeros = items.map(() => 0);
+  const { plate1, plate2 } = planCut(items, zeros, zeros, splitByA);
+  return bPlate === 1 ? { A: plate2, B: plate1 } : { A: plate1, B: plate2 };
+}
+
+// Shared by cutAndChoose, describeCut and chooseFor: validate, build plates, sum ratings, pick B's plate.
+function planCut(items, ratingsA, ratingsB, splitByA) {
   if (!Array.isArray(items)) {
     throw new TypeError('items must be an array');
   }
@@ -84,7 +161,7 @@ export function cutAndChoose(items, ratingsA, ratingsB, splitByA) {
   else if (a1 !== a2) bTakesPlate1 = a1 > a2;
   else bTakesPlate1 = true;
 
-  return bTakesPlate1 ? { A: plate2, B: plate1 } : { A: plate1, B: plate2 };
+  return { plate1, plate2, a1, a2, b1, b2, bPlate: bTakesPlate1 ? 1 : 2 };
 }
 
 /**

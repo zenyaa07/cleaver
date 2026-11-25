@@ -1,8 +1,8 @@
 # Tasks: Cleaver Chores app
 
-- [ ] 1. Add `describeCut` to `/kit/fair.js` with fast-check tests in `/kit/fair.test.js`, and add K1 to the fair-kit requirements _R10, K1_
-- [ ] 2. Add `evaluateAllocation` to `/kit/fair.js` with fast-check tests (including "`envyFreeB` is always true after `cutAndChoose`"), and add K2 to the fair-kit requirements _R10, K2_
-- [ ] 3. Add `chooseFor` to `/kit/fair.js` with fast-check tests (every item assigned once, B gets plate `bPlate`, order kept, agrees with `cutAndChoose` when `bPlate` matches, no mutation), and add K3 to the fair-kit requirements _R10, K3_
+- [x] 1. Add `describeCut` to `/kit/fair.js` with fast-check tests in `/kit/fair.test.js`, and add K1 to the fair-kit requirements _R10, K1_
+- [x] 2. Add `evaluateAllocation` to `/kit/fair.js` with fast-check tests (including "`envyFreeB` is always true after `cutAndChoose`"), and add K2 to the fair-kit requirements _R10, K2_
+- [x] 3. Add `chooseFor` to `/kit/fair.js` with fast-check tests (every item assigned once, B gets plate `bPlate`, order kept, agrees with `cutAndChoose` when `bPlate` matches, no mutation), and add K3 to the fair-kit requirements _R10, K3_
 - [ ] 4. Create `styles.css` with the tokens (colors, spacing, radius, type, duration, easing), page shell, walnut background, buttons (min 44px), focus ring, and the `prefers-reduced-motion` block _R1, R9.7, R11_
 - [ ] 5. Create `index.html` with the header, four step sections, and the inline mascot `<svg>` copied from `mockups/mascot.svg` with `data-part` attributes _R1, R8_
 - [ ] 6. In `app.js`, add state, chore data, step switching, step label, focus move, in-memory reset _R1_

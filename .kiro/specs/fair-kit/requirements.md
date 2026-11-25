@@ -76,3 +76,38 @@
 2. THE tests SHALL cover: every item assigned exactly once for all three functions (R1.6, R2.5, R3.3); B's plate never costs B more than A's plate (R1.7); `roundRobin` is EF1 (R2.7).
 3. THE tests SHALL generate small rating and cost ranges so that ties occur often.
 4. THE tests SHALL include example-based cases for empty items, one item, and ties (R4).
+
+### K1. describeCut
+
+**User story:** As an app developer, I want the rating totals of each plate and the plate B takes, so that an app can show a cut without computing any split itself.
+
+1. WHEN `describeCut(items, ratingsA, ratingsB, splitByA)` is called with valid arguments, THE SYSTEM SHALL return `{ totalsA: [p1, p2], totalsB: [p1, p2], bPlate }`, where `p1` is the sum of the ratings over the items whose `splitByA` entry is `true` (plate 1) and `p2` is the sum over the items whose entry is `false` (plate 2).
+2. THE SYSTEM SHALL set `bPlate` to `1` or `2`, the number of the plate that `cutAndChoose` gives B for the same arguments, including the tie rules of R1.4 and R1.5.
+3. THE SYSTEM SHALL validate its arguments as `cutAndChoose` does (R5.1 to R5.3) and SHALL NOT mutate any argument (R5.6).
+4. WHEN `items` is empty, THE SYSTEM SHALL return `totalsA: [0, 0]`, `totalsB: [0, 0]` and `bPlate: 1`.
+5. THE tests SHALL cover: totals equal the plate sums; each totals pair adds up to the overall rating sum; B's bundle from `cutAndChoose` equals the plate numbered `bPlate`; empty items; no mutation; validation errors match `cutAndChoose`.
+
+### K2. evaluateAllocation
+
+**User story:** As an app developer, I want each person's load and envy check for a finished split, so that an app can report the result without computing any fairness itself.
+
+1. WHEN `evaluateAllocation(items, ratingsA, ratingsB, { A, B })` is called with valid arguments, THE SYSTEM SHALL return `{ loadA, loadB, envyFreeA, envyFreeB, envyFree }`, where `loadA` is the sum of `ratingsA` over bundle `A` and `loadB` is the sum of `ratingsB` over bundle `B`. Each item is matched to its rating by its index in `items`.
+2. THE SYSTEM SHALL set `envyFreeA` to `true` WHEN `loadA` is less than or equal to the sum of `ratingsA` over bundle `B`, and SHALL set `envyFreeB` to `true` WHEN `loadB` is less than or equal to the sum of `ratingsB` over bundle `A`.
+3. THE SYSTEM SHALL set `envyFree` to `envyFreeA && envyFreeB`.
+4. WHEN the allocation is the `cutAndChoose` result for a cut, THE SYSTEM SHALL return `envyFreeB` as `true` (follows from R1.7). For other allocations `envyFreeB` MAY be `false`.
+5. IF a bundle holds an item that is not in `items`, THEN THE SYSTEM SHALL throw a `RangeError`.
+6. THE SYSTEM SHALL validate `items` and the ratings as `cutAndChoose` does (R5.1 to R5.3), SHALL throw a `TypeError` WHEN the allocation is not an object with array fields `A` and `B`, and SHALL NOT mutate any argument (R5.6).
+7. WHEN `items` is empty and both bundles are empty, THE SYSTEM SHALL return both loads as `0` and all three envy flags as `true`.
+8. THE tests SHALL cover: loads and envy flags match their definitions; `envyFreeB` is always `true` after `cutAndChoose`; an example where `envyFreeB` is `false`; empty items; an unknown item; validation errors; no mutation.
+
+### K3. chooseFor
+
+**User story:** As an app developer, I want the allocation for the plate B actually takes, so that an app can let B pick either plate without building the bundles itself.
+
+1. WHEN `chooseFor(items, splitByA, bPlate)` is called with valid arguments, THE SYSTEM SHALL return `{ A, B }`, forming plate 1 from the items whose `splitByA` entry is `true` and plate 2 from the items whose entry is `false`, keeping the original item order within each plate.
+2. THE SYSTEM SHALL give B the plate numbered `bPlate` (`1` or `2`) and give A the other plate, whatever the ratings.
+3. THE SYSTEM SHALL assign every item to exactly one of `A` or `B`.
+4. WHEN `bPlate` equals the `bPlate` from `describeCut` for the same cut, THE SYSTEM SHALL return the same `{ A, B }` as `cutAndChoose`.
+5. IF `items` or `splitByA` is not an array, THEN THE SYSTEM SHALL throw a `TypeError`. IF `splitByA` has a length different from `items.length`, or `bPlate` is not `1` or `2`, THEN THE SYSTEM SHALL throw a `RangeError`.
+6. THE SYSTEM SHALL NOT mutate any argument (R5.6), and SHALL return `{ A: [], B: [] }` WHEN `items` is empty.
+7. THE tests SHALL cover, for both values of `bPlate`: every item assigned exactly once; B's bundle equals the plate numbered `bPlate`; order kept; agreement with `cutAndChoose` (K3.4); no mutation; empty items; validation errors.
