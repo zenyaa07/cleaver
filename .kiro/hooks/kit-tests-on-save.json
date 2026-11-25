@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Kit tests on save",
+      "description": "Runs the fair-division property tests whenever a file in kit/ is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])kit[\\\\/]",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run kit"
+      },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}
