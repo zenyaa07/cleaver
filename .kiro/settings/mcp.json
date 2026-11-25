@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "cleaver-fair": {
+      "command": "node",
+      "args": ["C:/Users/user/Personal Projects/cleaver/mcp/server.js"],
+      "disabled": false,
+      "autoApprove": ["cut_and_choose", "round_robin"]
+    }
+  }
+}

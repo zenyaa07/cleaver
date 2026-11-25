@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { cutAndChoose, roundRobin, naiveSplit, describeCut, evaluateAllocation, chooseFor } from './fair.js';
+import { cutAndChoose, roundRobin, naiveSplit, describeCut, evaluateAllocation, chooseFor, evaluateEF1, compareSlowest, roundRobinPicks } from './fair.js';
 
 // ---------- helpers ----------
 
@@ -485,5 +485,304 @@ describe('chooseFor', () => {
     expect(() => chooseFor([1], [], 1)).toThrow(RangeError);
     expect(() => chooseFor([1], [true], 3)).toThrow(RangeError);
     expect(() => chooseFor([1], [true], undefined)).toThrow(RangeError);
+  });
+});
+
+// ---------- evaluateEF1 ----------
+
+describe('evaluateEF1', () => {
+  // Shuffle items into n bundles by assigning each item to a random agent.
+  const bundlesScenario = rrScenario.chain((s) =>
+    fc
+      .array(fc.integer({ min: 0, max: s.costsPerAgent.length - 1 }), {
+        minLength: s.items.length,
+        maxLength: s.items.length,
+      })
+      .map((owners) => {
+        const bundles = s.costsPerAgent.map(() => []);
+        s.items.forEach((item, i) => bundles[owners[i]].push(item));
+        return { ...s, bundles };
+      }),
+  );
+
+  /** Validates: Requirements 1.1, 16.1 */
+  it('is EF1 for every roundRobin result', () => {
+    fc.assert(
+      fc.property(rrScenario, ({ items, costsPerAgent }) => {
+        const result = evaluateEF1(items, costsPerAgent, roundRobin(items, costsPerAgent));
+        expect(result.ef1).toBe(true);
+        expect(result.pairs.every((p) => p.ef1)).toBe(true);
+      }),
+    );
+  });
+
+  /** Validates: Requirements 1.1 */
+  it('totals match an independent sum', () => {
+    fc.assert(
+      fc.property(bundlesScenario, ({ items, costsPerAgent, bundles }) => {
+        const { totals } = evaluateEF1(items, costsPerAgent, bundles);
+        expect(totals).toEqual(bundles.map((b, a) => bundleValue(b, items, costsPerAgent[a])));
+      }),
+    );
+  });
+
+  /** Validates: Requirements 1.1, 1.2, 1.3 */
+  it('pairs have the specified shape and consistent flags', () => {
+    fc.assert(
+      fc.property(bundlesScenario, ({ items, costsPerAgent, bundles }) => {
+        const n = costsPerAgent.length;
+        const r = evaluateEF1(items, costsPerAgent, bundles);
+        expect(r.pairs).toHaveLength((n * (n - 1)) / 2);
+        const expected = [];
+        for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) expected.push([a, b]);
+        expect(r.pairs.map((p) => [p.a, p.b])).toEqual(expected);
+        for (const p of r.pairs) {
+          expect(Object.keys(p).sort()).toEqual(['a', 'aToB', 'b', 'bToA', 'ef1']);
+          for (const d of [p.aToB, p.bToA]) {
+            expect(Object.keys(d).sort()).toEqual(['envy', 'ef1', 'otherCost', 'ownCost'].sort());
+            expect(d.envy).toBe(d.ownCost > d.otherCost);
+            if (!d.envy) expect(d.ef1).toBe(true);
+          }
+          expect(p.aToB.ownCost).toBe(r.totals[p.a]);
+          expect(p.aToB.otherCost).toBe(bundleValue(bundles[p.b], items, costsPerAgent[p.a]));
+          expect(p.bToA.ownCost).toBe(r.totals[p.b]);
+          expect(p.bToA.otherCost).toBe(bundleValue(bundles[p.a], items, costsPerAgent[p.b]));
+          expect(p.ef1).toBe(p.aToB.ef1 && p.bToA.ef1);
+        }
+        expect(r.ef1).toBe(r.pairs.every((p) => p.ef1));
+      }),
+    );
+  });
+
+  /** Validates: Requirements 1.2 */
+  it('flags an allocation where one agent hoards all the work', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 2, max: 8 }), fc.integer({ min: 1, max: 5 }), (count, cost) => {
+        const items = Array.from({ length: count }, (_, i) => i);
+        const costsPerAgent = [items.map(() => cost), items.map(() => cost)];
+        const r = evaluateEF1(items, costsPerAgent, [items, []]);
+        expect(r.ef1).toBe(false);
+        expect(r.pairs[0].aToB.envy).toBe(true);
+        expect(r.pairs[0].aToB.ef1).toBe(false);
+      }),
+    );
+  });
+
+  /** Validates: Requirements 1.9 */
+  it('does not mutate its inputs', () => {
+    fc.assert(
+      fc.property(bundlesScenario, (s) => {
+        const copy = structuredClone(s);
+        evaluateEF1(s.items, s.costsPerAgent, s.bundles);
+        expect(s).toEqual(copy);
+      }),
+    );
+  });
+
+  /** Validates: Requirements 1.8 */
+  describe('validation', () => {
+    const items = [1, 2];
+    const costs = [[1, 2], [2, 1]];
+    it('throws TypeError for non-arrays', () => {
+      expect(() => evaluateEF1('x', costs, [[1], [2]])).toThrow(TypeError);
+      expect(() => evaluateEF1(items, 'x', [[1], [2]])).toThrow(TypeError);
+      expect(() => evaluateEF1(items, costs, 'x')).toThrow(TypeError);
+    });
+    it('throws RangeError for bad costs or agent count', () => {
+      expect(() => evaluateEF1(items, [], [])).toThrow(RangeError);
+      expect(() => evaluateEF1(items, [[1], [2, 1]], [[1], [2]])).toThrow(RangeError);
+      expect(() => evaluateEF1(items, [[1, -1], [2, 1]], [[1], [2]])).toThrow(RangeError);
+      expect(() => evaluateEF1(items, [[1, Infinity], [2, 1]], [[1], [2]])).toThrow(RangeError);
+    });
+    it('throws RangeError for bad bundles', () => {
+      expect(() => evaluateEF1(items, costs, [[1, 2]])).toThrow(RangeError);
+      expect(() => evaluateEF1(items, costs, [[1], 2])).toThrow(RangeError);
+      expect(() => evaluateEF1(items, costs, [[1], [3]])).toThrow(RangeError);
+      expect(() => evaluateEF1(items, costs, [[1], [1]])).toThrow(RangeError);
+      expect(() => evaluateEF1(items, costs, [[1], []])).toThrow(RangeError);
+    });
+  });
+});
+
+// ---------- compareSlowest ----------
+
+describe('compareSlowest', () => {
+  // Two independent random allocations of the same items.
+  const twoBundles = (s, ownersA, ownersB) => {
+    const make = (owners) => {
+      const bundles = s.costsPerAgent.map(() => []);
+      s.items.forEach((item, i) => bundles[owners[i]].push(item));
+      return bundles;
+    };
+    return { ...s, baseline: make(ownersA), fair: make(ownersB) };
+  };
+  const scenario = rrScenario.chain((s) => {
+    const owners = fc.array(fc.integer({ min: 0, max: s.costsPerAgent.length - 1 }), {
+      minLength: s.items.length,
+      maxLength: s.items.length,
+    });
+    return fc.tuple(owners, owners).map(([a, b]) => twoBundles(s, a, b));
+  });
+  const slowest = (bundles, items, costsPerAgent) =>
+    Math.max(...bundles.map((b, a) => bundleValue(b, items, costsPerAgent[a])));
+
+  /** Validates: Requirements 1.4, 16.1 */
+  it('finishes and percent follow the formula', () => {
+    fc.assert(
+      fc.property(scenario, ({ items, costsPerAgent, baseline, fair }) => {
+        const r = compareSlowest(items, costsPerAgent, baseline, fair);
+        const base = slowest(baseline, items, costsPerAgent);
+        const fin = slowest(fair, items, costsPerAgent);
+        expect(r.baselineFinish).toBe(base);
+        expect(r.fairFinish).toBe(fin);
+        expect(r.percentSooner).toBe(base === 0 ? 0 : ((base - fin) / base) * 100);
+      }),
+    );
+  });
+
+  /** Validates: Requirements 1.4, 16.1 */
+  it('is 0 for equal bundles', () => {
+    fc.assert(
+      fc.property(scenario, ({ items, costsPerAgent, baseline }) => {
+        expect(compareSlowest(items, costsPerAgent, baseline, baseline).percentSooner).toBe(0);
+      }),
+    );
+  });
+
+  /** Validates: Requirements 1.4, 16.1 */
+  it('is at most 100', () => {
+    fc.assert(
+      fc.property(scenario, ({ items, costsPerAgent, baseline, fair }) => {
+        expect(compareSlowest(items, costsPerAgent, baseline, fair).percentSooner).toBeLessThanOrEqual(100);
+      }),
+    );
+  });
+
+  /** Validates: Requirements 1.4, 16.1 */
+  it('gives 0 when the baseline finish is 0', () => {
+    const items = [1, 2];
+    const zeros = [[0, 0], [0, 0]];
+    expect(compareSlowest(items, zeros, [[1], [2]], [[1, 2], []])).toEqual({
+      baselineFinish: 0,
+      fairFinish: 0,
+      percentSooner: 0,
+    });
+    expect(compareSlowest([], [[]], [[]], [[]]).percentSooner).toBe(0);
+  });
+
+  /** Validates: Requirements 1.4 */
+  it('matches a worked example', () => {
+    const items = [1, 2, 3, 4];
+    const costs = [[4, 4, 4, 4], [1, 1, 1, 1]];
+    const r = compareSlowest(items, costs, [[1, 2, 3], [4]], [[1], [2, 3, 4]]);
+    expect(r).toEqual({ baselineFinish: 12, fairFinish: 4, percentSooner: (8 / 12) * 100 });
+  });
+
+  /** Validates: Requirements 1.8 */
+  describe('validation', () => {
+    const items = [1, 2];
+    const costs = [[1, 2], [2, 1]];
+    const ok = [[1], [2]];
+    it('throws TypeError for non-arrays', () => {
+      expect(() => compareSlowest('x', costs, ok, ok)).toThrow(TypeError);
+      expect(() => compareSlowest(items, 'x', ok, ok)).toThrow(TypeError);
+      expect(() => compareSlowest(items, costs, 'x', ok)).toThrow(TypeError);
+      expect(() => compareSlowest(items, costs, ok, 'x')).toThrow(TypeError);
+    });
+    it('throws RangeError for bad costs or agent count', () => {
+      expect(() => compareSlowest(items, [], [], [])).toThrow(RangeError);
+      expect(() => compareSlowest(items, [[1], [2, 1]], ok, ok)).toThrow(RangeError);
+      expect(() => compareSlowest(items, [[1, -1], [2, 1]], ok, ok)).toThrow(RangeError);
+      expect(() => compareSlowest(items, [[1, Infinity], [2, 1]], ok, ok)).toThrow(RangeError);
+    });
+    it('throws RangeError for bad bundles in either argument', () => {
+      for (const bad of [[[1, 2]], [[1], [3]], [[1], [1]], [[1], []]]) {
+        expect(() => compareSlowest(items, costs, bad, ok)).toThrow(RangeError);
+        expect(() => compareSlowest(items, costs, ok, bad)).toThrow(RangeError);
+      }
+    });
+  });
+});
+
+// ---------- roundRobinPicks ----------
+
+describe('roundRobinPicks', () => {
+  // **Validates: Requirements 1.5, 1.6, 1.7, 1.9**
+  it('regrouped picks equal roundRobin, agent = turn mod n, every item once', () => {
+    fc.assert(
+      fc.property(rrScenario, ({ items, costsPerAgent }) => {
+        const n = costsPerAgent.length;
+        const picks = roundRobinPicks(items, costsPerAgent);
+        expect(picks).toHaveLength(items.length);
+        const grouped = Array.from({ length: n }, () => []);
+        picks.forEach((p, t) => {
+          expect(p.turn).toBe(t);
+          expect(p.agent).toBe(t % n);
+          grouped[p.agent].push(p.item);
+        });
+        expect(grouped).toEqual(roundRobin(items, costsPerAgent));
+        expect(sorted(picks.map((p) => p.item))).toEqual(sorted(items));
+      }),
+    );
+  });
+
+  // **Validates: Requirements 1.7**
+  it('only the picker\'s total changes, by its cost; totals never decrease; last equals evaluateEF1', () => {
+    fc.assert(
+      fc.property(rrScenario, ({ items, costsPerAgent }) => {
+        const n = costsPerAgent.length;
+        const picks = roundRobinPicks(items, costsPerAgent);
+        let prev = new Array(n).fill(0);
+        for (const p of picks) {
+          expect(p.totals).toHaveLength(n);
+          for (let a = 0; a < n; a++) {
+            const expected = a === p.agent
+              ? prev[a] + costsPerAgent[a][items.indexOf(p.item)]
+              : prev[a];
+            expect(p.totals[a]).toBe(expected);
+            expect(p.totals[a]).toBeGreaterThanOrEqual(prev[a]);
+          }
+          prev = p.totals;
+        }
+        const bundles = roundRobin(items, costsPerAgent);
+        expect(prev).toEqual(evaluateEF1(items, costsPerAgent, bundles).totals);
+      }),
+    );
+  });
+
+  // **Validates: Requirements 1.9**
+  it('returns separate totals arrays and does not mutate its arguments', () => {
+    fc.assert(
+      fc.property(rrScenario, ({ items, costsPerAgent }) => {
+        const itemsCopy = structuredClone(items);
+        const costsCopy = structuredClone(costsPerAgent);
+        const picks = roundRobinPicks(items, costsPerAgent);
+        expect(items).toEqual(itemsCopy);
+        expect(costsPerAgent).toEqual(costsCopy);
+        const arrays = picks.map((p) => p.totals);
+        expect(new Set(arrays).size).toBe(arrays.length);
+        const snapshot = structuredClone(arrays);
+        arrays.forEach((t) => t.fill(-1));
+        expect(roundRobinPicks(items, costsPerAgent).map((p) => p.totals)).toEqual(snapshot);
+      }),
+    );
+  });
+
+  // **Validates: Requirements 1.5, 1.7**
+  it('handles more agents than items, and no items', () => {
+    const picks = roundRobinPicks(['a', 'b'], [[1, 2], [2, 1], [5, 5], [0, 0]]);
+    expect(picks.map((p) => [p.turn, p.agent, p.item])).toEqual([[0, 0, 'a'], [1, 1, 'b']]);
+    expect(picks[1].totals).toEqual([1, 1, 0, 0]);
+    expect(roundRobinPicks([], [[], []])).toEqual([]);
+  });
+
+  // **Validates: Requirements 1.8**
+  it('validates like roundRobin', () => {
+    expect(() => roundRobinPicks('x', [[1]])).toThrow(TypeError);
+    expect(() => roundRobinPicks([1], 'x')).toThrow(TypeError);
+    expect(() => roundRobinPicks([1], [])).toThrow(RangeError);
+    expect(() => roundRobinPicks([1], [[1, 2]])).toThrow(RangeError);
+    expect(() => roundRobinPicks([1], [[-1]])).toThrow(RangeError);
+    expect(() => roundRobinPicks([1], [[Infinity]])).toThrow(RangeError);
   });
 });

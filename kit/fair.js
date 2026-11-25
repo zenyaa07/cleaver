@@ -199,3 +199,134 @@ export function roundRobin(items, costsPerAgent) {
   }
   return bundles;
 }
+
+/**
+ * The picks of `roundRobin`, one entry per task in turn order. `totals` holds
+ * every agent's running total right after that pick (a fresh array per pick).
+ * Same rules as `roundRobin`. Does not mutate its arguments.
+ * @param {Array} items
+ * @param {number[][]} costsPerAgent one row of costs per agent
+ * @returns {Array<{turn: number, agent: number, item: *, totals: number[]}>}
+ */
+export function roundRobinPicks(items, costsPerAgent) {
+  if (!Array.isArray(items)) {
+    throw new TypeError('items must be an array');
+  }
+  if (!Array.isArray(costsPerAgent)) {
+    throw new TypeError('costsPerAgent must be an array');
+  }
+  if (costsPerAgent.length === 0) {
+    throw new RangeError('costsPerAgent must have at least one agent');
+  }
+  costsPerAgent.forEach((row, a) => checkRatings(`costsPerAgent[${a}]`, row, items.length));
+
+  const agents = costsPerAgent.length;
+  const running = new Array(agents).fill(0);
+  const remaining = items.map((_, i) => i);
+  const picks = [];
+  for (let turn = 0; turn < items.length; turn++) {
+    const agent = turn % agents;
+    const row = costsPerAgent[agent];
+    let best = 0;
+    for (let k = 1; k < remaining.length; k++) {
+      if (row[remaining[k]] < row[remaining[best]]) best = k;
+    }
+    const [index] = remaining.splice(best, 1);
+    running[agent] += row[index];
+    picks.push({ turn, agent, item: items[index], totals: [...running] });
+  }
+  return picks;
+}
+
+/**
+ * Judge n bundles with the EF1 test. Agent i judging bundle j envies when
+ * i's cost for its own bundle is higher than i's cost for j's bundle. The pair
+ * is EF1 when removing one task from i's own bundle ends that envy.
+ * Costs are matched to items by `items.indexOf(item)`; items must be distinct.
+ * Does not mutate its arguments.
+ * @param {Array} items
+ * @param {number[][]} costsPerAgent one row of costs per agent
+ * @param {Array<Array>} bundles one bundle per agent
+ * @returns {{totals: number[], ef1: boolean, pairs: Array<{a: number, b: number, ef1: boolean,
+ *   aToB: {ownCost: number, otherCost: number, envy: boolean, ef1: boolean},
+ *   bToA: {ownCost: number, otherCost: number, envy: boolean, ef1: boolean}}>}}
+ */
+export function evaluateEF1(items, costsPerAgent, bundles) {
+  if (!Array.isArray(items)) {
+    throw new TypeError('items must be an array');
+  }
+  if (!Array.isArray(costsPerAgent)) {
+    throw new TypeError('costsPerAgent must be an array');
+  }
+  if (!Array.isArray(bundles)) {
+    throw new TypeError('bundles must be an array');
+  }
+  if (costsPerAgent.length === 0) {
+    throw new RangeError('costsPerAgent must have at least one agent');
+  }
+  costsPerAgent.forEach((row, a) => checkRatings(`costsPerAgent[${a}]`, row, items.length));
+  const agents = costsPerAgent.length;
+  if (bundles.length !== agents) {
+    throw new RangeError('bundles must hold exactly one array per agent');
+  }
+  const seen = new Set();
+  bundles.forEach((bundle, a) => {
+    if (!Array.isArray(bundle)) {
+      throw new RangeError(`bundles[${a}] must be an array`);
+    }
+    for (const item of bundle) {
+      if (!items.includes(item)) {
+        throw new RangeError('bundles hold an item that is not in items');
+      }
+      if (seen.has(item)) {
+        throw new RangeError('bundles must hold every item exactly once');
+      }
+      seen.add(item);
+    }
+  });
+  if (seen.size !== items.length) {
+    throw new RangeError('bundles must hold every item exactly once');
+  }
+
+  const costOf = (agent, item) => costsPerAgent[agent][items.indexOf(item)];
+  const load = (agent, bundle) => bundle.reduce((s, item) => s + costOf(agent, item), 0);
+  const totals = bundles.map((bundle, a) => load(a, bundle));
+
+  const judge = (i, j) => {
+    const ownCost = totals[i];
+    const otherCost = load(i, bundles[j]);
+    const envy = ownCost > otherCost;
+    const ef1 = !envy || bundles[i].some((item) => ownCost - costOf(i, item) <= otherCost);
+    return { ownCost, otherCost, envy, ef1 };
+  };
+
+  const pairs = [];
+  for (let a = 0; a < agents; a++) {
+    for (let b = a + 1; b < agents; b++) {
+      const aToB = judge(a, b);
+      const bToA = judge(b, a);
+      pairs.push({ a, b, aToB, bToA, ef1: aToB.ef1 && bToA.ef1 });
+    }
+  }
+  return { totals, pairs, ef1: pairs.every((p) => p.ef1) };
+}
+
+/**
+ * Compare how long the slowest agent takes under two allocations. A finish is
+ * the highest load among agents. `percentSooner` is unrounded and is 0 when
+ * the baseline finish is 0. Validates like `evaluateEF1`, for both bundle sets.
+ * Costs are matched to items by `items.indexOf(item)`; items must be distinct.
+ * Does not mutate its arguments.
+ * @param {Array} items
+ * @param {number[][]} costsPerAgent one row of costs per agent
+ * @param {Array<Array>} baselineBundles one bundle per agent
+ * @param {Array<Array>} fairBundles one bundle per agent
+ * @returns {{baselineFinish: number, fairFinish: number, percentSooner: number}}
+ */
+export function compareSlowest(items, costsPerAgent, baselineBundles, fairBundles) {
+  const baselineFinish = Math.max(...evaluateEF1(items, costsPerAgent, baselineBundles).totals);
+  const fairFinish = Math.max(...evaluateEF1(items, costsPerAgent, fairBundles).totals);
+  const percentSooner =
+    baselineFinish === 0 ? 0 : ((baselineFinish - fairFinish) / baselineFinish) * 100;
+  return { baselineFinish, fairFinish, percentSooner };
+}
