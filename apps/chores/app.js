@@ -1,9 +1,11 @@
 // Cleaver chores app: state, chore data and step switching.
 // Fairness logic lives in /kit/fair.js. This file never computes splits.
 
-import { describeCut, chooseFor, evaluateAllocation } from '../../kit/fair.js';
-import { playCutSequence, resetCutSequence, sleep } from './motion.js';
-import { computeCoachText, getCoachText, coachFigure } from './coach.js';
+import { plateTotals, pickOrder, nextCutter } from '../../kit/fair.js';
+import { buildBites } from './bites.js';
+import { cutterGhost } from './ghost.js';
+import { playCutSequence, resetCutSequence } from './motion.js';
+import { computeCoachText, computeHomeCoachText, computeStepCoachText, getCoachText } from './coach.js';
 
 export const CHORES = [
   { name: 'Dishes', note: 'Sink, drying rack, and kitchen counters.' },
@@ -15,40 +17,55 @@ export const CHORES = [
   { name: 'Groceries', note: 'Weekly staples list and market run.' },
   { name: 'Mopping', note: 'Kitchen, bath, and hardwood floors.' },
 ];
-export const items = CHORES.map((c) => c.name);
+
+// Rebuild state.bites from CHORES and state.chopped, keeping unchanged chores' ratings and plates.
+export function rebuildBites() {
+  state.bites = buildBites(CHORES, state.chopped, state.bites);
+}
 
 function initialState() {
   return {
-    step: 1,                              // 1..4
-    rater: 'A',                           // who is rating in step 1
-    ratingsA: Array(CHORES.length).fill(null),
-    ratingsB: Array(CHORES.length).fill(null),
-    placement: Array(CHORES.length).fill(null), // null | 1 | 2
-    selected: null,                       // ticket index selected by tap
-    chosenPlate: null,                    // 1 | 2 after B's tap
-    cut: null,                            // describeCut result for all 8 tickets
-    allocation: null,                     // { A, B } from chooseFor
-    busy: false,                          // true during the CUT moment
+    // Cut, Pick, Own shape (design section 3).
+    step: START_STEP,                     // 'home' | 'cut' | 'pick' | 'own'
+    n: null,                              // roommates 2..4; null until chosen
+    cutter: 0,                            // roommate index
+    chopped: Array(CHORES.length).fill(false),
+    bites: [],                            // { id, chore, name, rating, plate }
+    selectedId: null,                     // tap-selected bite id
+    order: [],                            // pickOrder result, set when the cut is confirmed
+    turn: 0,                              // index into order
+    owner: [],                            // owner[plate] = roommate index
+    agreed: [],                           // one flag per roommate
+    busy: false,                          // true during the cut animation
   };
 }
 
-// In memory only. Reload returns to Step 1 with no ratings.
+const START_STEP = 'home';
+
+// In memory only. Reload returns to the first step.
 export const state = initialState();
 
-const STEP_SECTION_IDS = { 1: 'step-rate', 2: 'step-cut', 3: 'step-choose', 4: 'step-result' };
-const STEP_SLOT_KEYS = { 1: 'rate', 2: 'cut', 3: 'choose', 4: 'result' };
+// Step name -> section id.
+const STEP_SECTION_IDS = {
+  home: 'step-home',
+  cut: 'step-cut',
+  pick: 'step-pick',
+  own: 'step-own',
+};
+const STEP_SLOT_KEYS = { home: 'home', cut: 'cut', pick: 'pick', own: 'own' };
 
 const MASCOT_LABEL_READY = 'Cleaver knife mascot ready to slice';
 
 const $ = (id) => document.getElementById(id);
 
-export function stepLabel(step = state.step, rater = state.rater) {
-  switch (step) {
-    case 1: return `Step 1 of 4 \u00B7 Roommate ${rater} rates`;
-    case 2: return 'Step 2 of 4 \u00B7 Roommate A cuts';
-    case 3: return 'Step 3 of 4 \u00B7 Roommate B chooses';
-    default: return 'Step 4 of 4 \u00B7 Result';
-  }
+// Step number for the pill.
+const STEP_NUMBER = { home: 1, cut: 2, pick: 3, own: 4 };
+const ROOMMATE_LETTERS = ['A', 'B', 'C', 'D'];
+
+// "Step X of 4 · Roommate L is the cutter", L from the cutter index.
+export function stepLabel(step = state.step, cutter = state.cutter) {
+  const num = STEP_NUMBER[step] ?? 1;
+  return `Step ${num} of 4 \u00B7 Roommate ${ROOMMATE_LETTERS[cutter] ?? 'A'} is the cutter`;
 }
 
 export function renderStepLabel() {
@@ -67,173 +84,208 @@ function moveMascotToStep(step) {
 }
 
 /**
- * Show one step, hide the others, update the label, move the mascot.
+ * Show one step by name, hide the others, update the label, move the mascot.
  * Focus moves to the new step's h1 unless `moveFocus` is false (first load).
  */
 export function showStep(step, { moveFocus = true } = {}) {
+  if (!STEP_SECTION_IDS[step]) throw new Error(`Unknown step: ${step}`);
   state.step = step;
-  for (const [n, id] of Object.entries(STEP_SECTION_IDS)) {
-    $(id).hidden = Number(n) !== step;
+  for (const [name, id] of Object.entries(STEP_SECTION_IDS)) {
+    const section = $(id);
+    if (section) section.hidden = name !== step;
   }
   $('step-error').hidden = true;
   renderStepLabel();
-  if (step === 1) renderRate();
-  if (step === 2) startCut();
+  if (step === 'home') { homeChoice = state.n ?? 2; renderHome(); }
+  if (step === 'cut') startCut();
+  if (step === 'pick') renderPick();
+  if (step === 'own') renderOwn();
   moveMascotToStep(step);
-  delete $('mascot').dataset.point;
   $('mascot').dataset.mood = 'ready';
   setMascotLabel(MASCOT_LABEL_READY);
-  try {
-    if (step === 3) renderChoose();
-    if (step === 4) renderResult();
-  } catch (err) {
-    showKitError(err);
-    return;
-  }
-  if (moveFocus) $(STEP_SECTION_IDS[step]).querySelector('h1').focus();
+  if (moveFocus) $(STEP_SECTION_IDS[step])?.querySelector('h1')?.focus();
 }
 
-// Clear all ratings and placements and return to Step 1 for Roommate A.
+// Clear everything and return to the first step.
 export function resetState() {
   Object.assign(state, initialState());
-  showStep(1);
+  showStep(START_STEP);
 }
 
-// ---------- Step 1: Rate ----------
+// ---------- Who's home ----------
+// Choice is held here until Confirm. Nothing is computed: n is the chosen count.
+const HOME_CHOICES = [2, 3, 4];
+let homeChoice = 2;
+
+export function roommateName(i) {
+  return `Roommate ${ROOMMATE_LETTERS[i]}`;
+}
+
+function renderHome() {
+  for (const b of document.querySelectorAll('#home-body .home-choice')) {
+    const on = Number(b.dataset.n) === homeChoice;
+    b.setAttribute('aria-pressed', String(on));
+    b.querySelector('.home-choice-state').textContent = on ? 'Selected' : '';
+  }
+  $('home-roster').textContent = ROOMMATE_LETTERS.slice(0, homeChoice)
+    .map((_, i) => roommateName(i)).join(', ');
+  // Prepared text through the same crossfade; it is a no-op when the text is unchanged.
+  showCoachText(computeHomeCoachText(homeChoice), $('home-coach-text'));
+}
+
+$('home-body').addEventListener('click', (e) => {
+  const b = e.target.closest('.home-choice');
+  if (!b || state.step !== 'home') return;
+  const n = Number(b.dataset.n);
+  if (!HOME_CHOICES.includes(n)) return;
+  homeChoice = n;
+  renderHome();
+});
+
+$('home-confirm').addEventListener('click', () => {
+  if (state.step !== 'home') return;
+  state.n = homeChoice;
+  state.cutter = 0;
+  showStep('cut');
+});
+
+// ---------- Rating helpers ----------
 const SCORES = [1, 2, 3, 4, 5];
-
-const currentRatings = () => (state.rater === 'A' ? state.ratingsA : state.ratingsB);
-
-function ratedCount() {
-  return currentRatings().filter((r) => r !== null).length;
-}
 
 function readoutText(rating) {
   return rating === null ? 'Unrated' : `${rating} / 5`;
 }
 
-function renderRateCopy() {
-  const who = state.rater;
-  $('title-rate').textContent = `Roommate ${who}, rate each chore`;
-  $('rate-guidance').textContent = who === 'A'
-    ? "Score how much you dislike each chore, from 1 (don't mind) to 5 (dread it). Roommate B rates next, without seeing your scores."
-    : "Score how much you dislike each chore, from 1 (don't mind) to 5 (dread it). Roommate A's scores are hidden.";
-  $('rate-next').textContent = who === 'A' ? 'Next: Roommate B' : 'Next: Cut';
-}
-
-function renderRateSummary() {
-  const n = ratedCount();
-  $('rate-summary').textContent = `${n} of ${CHORES.length} tickets rated \u00B7 1 = Don't mind, 5 = Dread it`;
-  $('rate-next').disabled = n < CHORES.length;
-}
-
-// Rebuild the grid for the current rater: every ticket Unrated, stagger replays.
-function renderRate() {
-  const grid = $('rate-grid');
-  grid.replaceChildren();
-  CHORES.forEach((chore, i) => {
-    const li = document.createElement('li');
-    li.className = 'ticket';
-    li.style.setProperty('--i', i);
-    li.dataset.index = i;
-
-    const head = document.createElement('div');
-    head.className = 'ticket-head';
-    const idx = document.createElement('span');
-    idx.className = 'ticket-index';
-    idx.textContent = `#${String(i + 1).padStart(2, '0')}`;
-    const readout = document.createElement('span');
-    readout.className = 'ticket-readout';
-    readout.textContent = 'Unrated';
-    head.append(idx, readout);
-
-    const name = document.createElement('h3');
-    name.className = 'ticket-name';
-    name.textContent = chore.name;
-    const note = document.createElement('p');
-    note.className = 'ticket-note';
-    note.textContent = chore.note;
-
-    const group = document.createElement('div');
-    group.className = 'score-group';
-    group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', `${chore.name} dislike rating`);
-    for (const score of SCORES) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'score';
-      b.dataset.score = score;
-      b.setAttribute('aria-pressed', 'false');
-      b.textContent = String(score);
-      group.append(b);
-    }
-
-    li.append(head, name, note, group);
-    grid.append(li);
-  });
-  renderRateCopy();
-  renderRateSummary();
-}
-
-function setRating(i, score, button) {
-  currentRatings()[i] = score;
-  const ticket = $('rate-grid').children[i];
-  for (const b of ticket.querySelectorAll('.score')) {
-    b.setAttribute('aria-pressed', String(Number(b.dataset.score) === score));
-  }
-  const readout = ticket.querySelector('.ticket-readout');
-  readout.textContent = readoutText(score);
-  readout.classList.add('is-rated');
-  // Press motion: CSS handles reduced motion; restart the keyframe on each click.
-  button.classList.remove('is-pressed');
-  void button.offsetWidth;
-  button.classList.add('is-pressed');
-  renderRateSummary();
-}
-
-$('rate-grid').addEventListener('click', (e) => {
-  const button = e.target.closest('.score');
-  if (!button || state.step !== 1) return;
-  const i = Number(button.closest('.ticket').dataset.index);
-  setRating(i, Number(button.dataset.score), button);
-});
-
-$('rate-grid').addEventListener('animationend', (e) => {
-  if (e.target.classList.contains('score')) e.target.classList.remove('is-pressed');
-});
-
-$('rate-next').addEventListener('click', () => {
-  if (state.step !== 1 || ratedCount() < CHORES.length) return;
-  if (state.rater === 'A') {
-    // Handoff: B starts with a cleared grid and sees none of A's scores.
-    state.rater = 'B';
-    renderStepLabel();
-    renderRate();
-    $('title-rate').focus();
-  } else {
-    showStep(2);
-  }
-});
-
-// ---------- Step 2: Cut (layout and placement) ----------
-// Display arithmetic only: plate totals are plain sums of A's own ratings.
-// No fairness decision is made here. The CUT moment and kit calls come in later tasks.
+// ---------- Cut (rate, chop and place bites) ----------
+// Plate totals come from the kit's plateTotals.
 const DRAG_THRESHOLD = 5;
 let drag = null;
 let suppressClick = false;
 
+// Bite list: one row per bite with name, rating text and a Chop button.
+function renderBiteList() {
+  const list = $('bite-list');
+  list.replaceChildren();
+  for (const bite of state.bites) {
+    const li = document.createElement('li');
+    li.className = 'bite-row';
+    li.dataset.biteId = bite.id;
+    const name = document.createElement('span');
+    name.className = 'bite-name';
+    name.textContent = bite.name;
+    const rating = document.createElement('span');
+    rating.className = 'bite-rating';
+    rating.textContent = readoutText(bite.rating);
+    if (bite.rating !== null) rating.classList.add('is-rated');
+    const choreIndex = CHORES.findIndex((c) => c.name === bite.chore);
+    const isChopped = state.chopped[choreIndex];
+    // One chop per chore: a bite from a chop offers Undo instead of Chop.
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.dataset.chore = String(choreIndex);
+    if (isChopped) {
+      action.className = 'btn btn-secondary undo-btn';
+      action.textContent = 'Undo chop';
+      action.setAttribute('aria-label', `Undo chop of ${bite.chore}`);
+    } else {
+      action.className = 'btn btn-secondary chop-btn';
+      action.textContent = 'Chop';
+      action.setAttribute('aria-label', `Chop ${bite.name}`);
+    }
+    li.append(name, rating, action, makeSkullRow(bite));
+    list.append(li);
+  }
+}
+
+// Chop or Undo: flip the chore's flag, rebuild bites (new bites are unrated and in the tray),
+// then put focus on the control that replaced the one just used.
+function setChopped(choreIndex, value) {
+  if (state.step !== 'cut' || state.busy) return;
+  if (!CHORES[choreIndex] || state.chopped[choreIndex] === value) return;
+  state.chopped[choreIndex] = value;
+  rebuildBites();
+  if (state.selectedId !== null && !state.bites.some((b) => b.id === state.selectedId)) {
+    state.selectedId = null;
+  }
+  const chore = CHORES[choreIndex].name;
+  renderBiteList();
+  renderCut();
+  $('cut-status').textContent = value
+    ? `${chore} chopped into 2 bites. Rate each bite.`
+    : `${chore} restored as one bite. Rate it.`;
+  const sel = value ? '.undo-btn' : '.chop-btn';
+  $('bite-list').querySelector(`${sel}[data-chore="${choreIndex}"]`)?.focus();
+}
+
+$('bite-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('.chop-btn, .undo-btn');
+  if (!btn) return;
+  setChopped(Number(btn.dataset.chore), btn.classList.contains('chop-btn'));
+});
+
+// Skull row: 5 buttons, filled up to the rating, aria-pressed on the chosen one.
+const SKULL_PATH = 'M12 2C7 2 3.5 5.6 3.5 10.2c0 2.8 1.3 4.7 3 5.9V20c0 .6.4 1 1 1H9v-2h2v2h2v-2h2v2h1.5c.6 0 1-.4 1-1v-3.9c1.7-1.2 3-3.100 3-5.900C20.500 5.600 17 2 12 2Z'
+  + 'M8.500 9.500a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600Zm7 0a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600Z';
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function makeSkullRow(bite) {
+  const group = document.createElement('div');
+  group.className = 'skull-group';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', `${bite.name} rating`);
+  for (const score of SCORES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'skull-btn';
+    b.dataset.score = score;
+    b.setAttribute('aria-label', `Rate ${bite.name} ${score} of 5`);
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', SKULL_PATH);
+    path.setAttribute('fill-rule', 'evenodd');
+    svg.append(path);
+    b.append(svg);
+    group.append(b);
+  }
+  syncSkulls(group, bite.rating);
+  return group;
+}
+
+function syncSkulls(group, rating) {
+  for (const b of group.querySelectorAll('.skull-btn')) {
+    const score = Number(b.dataset.score);
+    b.classList.toggle('is-filled', rating !== null && score <= rating);
+    b.setAttribute('aria-pressed', String(score === rating));
+  }
+}
+
+// Rating state only: set the bite's rating, then update that row's text and skulls in place.
+$('bite-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('.skull-btn');
+  if (!btn || state.step !== 'cut') return;
+  const row = btn.closest('.bite-row');
+  const bite = state.bites.find((b) => b.id === row.dataset.biteId);
+  if (!bite) return;
+  bite.rating = Number(btn.dataset.score);
+  const readout = row.querySelector('.bite-rating');
+  readout.textContent = readoutText(bite.rating);
+  readout.classList.add('is-rated');
+  syncSkulls(row.querySelector('.skull-group'), bite.rating);
+  renderCut();
+});
+
 function startCut() {
-  state.placement.fill(null);
-  state.selected = null;
+  if (state.bites.length === 0) rebuildBites();
+  renderBiteList();
   $('cut-status').textContent = '';
   state.busy = false;
   $('step-cut').classList.remove('is-locked');
   resetCutSequence(cutEls());
-  // New cut: totals start at 0 with no count-up from the last session.
-  for (const plate of [1, 2]) {
-    stopCount($(`plate${plate}-total`));
-    shownTotal[plate] = 0;
-  }
+  // New cut: build the plates from n. Totals start at 0 with no count-up from the last session.
+  buildPlates();
   renderCut();
 }
 
@@ -277,68 +329,17 @@ function countTo(el, from, to, ms) {
   countFrames.set(el, requestAnimationFrame(step));
 }
 
-// FLIP settle: the ticket was rebuilt at its new slot. Invert to where it was (still lifted), play to rest.
-function settleTicket(i, first) {
-  if (!first || prefersReducedMotion()) return;
-  const el = $('step-cut').querySelector(`.cut-ticket[data-index="${i}"]`);
-  if (!el || typeof el.animate !== 'function') return;
-  const last = el.getBoundingClientRect();
-  const dx = first.left - last.left;
-  const dy = first.top - last.top;
-  const lifted = first.lifted ? ' scale(1.04)' : '';
-  if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && !lifted) return;
-  el.classList.add('is-settling');
-  const anim = el.animate(
-    [{ transform: `translate(${dx}px, ${dy}px)${lifted}` }, { transform: 'none' }],
-    { duration: tokenMs('--duration-base', 240), easing: motionToken('--ease-out', 'ease-out') },
-  );
-  const done = () => el.classList.remove('is-settling');
-  anim.onfinish = done;
-  anim.oncancel = done;
-}
-
-function plateSum(plate) {
-  let sum = 0;
-  state.placement.forEach((p, i) => { if (p === plate) sum += state.ratingsA[i]; });
-  return sum;
-}
-
-function makeCutTicket(i) {
-  const chore = CHORES[i];
-  const p = state.placement[i];
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'cut-ticket';
-  b.dataset.index = i;
-  b.setAttribute('aria-pressed', String(state.selected === i));
-  b.setAttribute(
-    'aria-label',
-    `${chore.name}, dislike ${state.ratingsA[i]} of 5, ${p === null ? 'in the tray' : `on Plate ${p}`}`,
-  );
-  const name = document.createElement('span');
-  name.className = 'cut-ticket-name';
-  name.textContent = chore.name;
-  const note = document.createElement('span');
-  note.className = 'cut-ticket-note';
-  note.textContent = chore.note;
-  const rating = document.createElement('span');
-  rating.className = 'cut-ticket-rating';
-  rating.textContent = `${state.ratingsA[i]} / 5`;
-  b.append(name, note, rating);
-  return b;
-}
-
 // ---------- Coach strip ----------
 // Computed text shows first. getCoachText may swap in another text, never throws.
-let coachShown = null;
 let coachSeq = 0;
 
 // Crossfade: write into the hidden layer, then swap the live class (opacity only).
-function showCoachText(text) {
-  if (text === coachShown) return;
-  coachShown = text;
-  const live = document.querySelector('#coach-text .is-live');
-  const next = live.id === 'coach-layer-a' ? $('coach-layer-b') : $('coach-layer-a');
+// `region` is the aria-live element holding the two layers (Cut strip by default).
+function showCoachText(text, region = $('coach-text')) {
+  if (text === region.dataset.shown) return;
+  region.dataset.shown = text;
+  const live = region.querySelector('.is-live');
+  const next = region.querySelector('.coach-layer:not(.is-live)');
   next.textContent = text;
   next.classList.add('is-live');
   next.removeAttribute('aria-hidden');
@@ -346,26 +347,15 @@ function showCoachText(text) {
   live.setAttribute('aria-hidden', 'true');
 }
 
-function updateCoach() {
-  const idx = [];
-  state.placement.forEach((p, i) => { if (p !== null) idx.push(i); });
-  let ctx;
-  try {
-    // Only placed tickets go to the kit, so tray tickets stay out of the totals.
-    const d = idx.length
-      ? describeCut(
-        idx.map((i) => items[i]),
-        idx.map((i) => state.ratingsA[i]),
-        idx.map((i) => state.ratingsB[i]),
-        idx.map((i) => state.placement[i] === 1),
-      )
-      : { totalsB: [0, 0], bPlate: 1 };
-    ctx = { items, ratingsB: state.ratingsB, totalsB: d.totalsB, bPlate: d.bPlate, placedCount: idx.length };
-  } catch (err) {
-    showKitError(err);
-    return;
-  }
-  $('coach-figure').textContent = coachFigure(ctx.totalsB);
+// `totals` are the kit's plateTotals for the cutter's own ratings, computed by renderCut.
+function updateCoach(totals) {
+  const placedCount = state.bites.filter((b) => platePlacement(b) !== null).length;
+  const ctx = {
+    names: state.bites.map((b) => b.name),
+    ratings: state.bites.map((b) => b.rating ?? null),
+    totals,
+    placedCount,
+  };
   showCoachText(computeCoachText(ctx));
   const seq = ++coachSeq;
   getCoachText(ctx).then((text) => {
@@ -373,91 +363,271 @@ function updateCoach() {
   }).catch(() => { });
 }
 
+// Coach strip for Pick and Own: prepared text first, then the same optional seam.
+function updateStepCoach(ctx, region) {
+  showCoachText(computeStepCoachText(ctx), region);
+  const seq = ++coachSeq;
+  getCoachText(ctx).then((text) => {
+    if (seq === coachSeq && text) showCoachText(text, region);
+  }).catch(() => { });
+}
+
 // Rebuild tray and plates from state. Optionally put focus back on a ticket.
-function renderCut(focusIndex = null) {
-  const zones = { tray: $('tray'), 1: $('plate-1'), 2: $('plate-2') };
-  for (const z of Object.values(zones)) z.replaceChildren();
-  state.placement.forEach((p, i) => {
-    (p === null ? zones.tray : zones[p]).append(makeCutTicket(i));
-  });
+// Plate 0..n-1 (shown as "Plate 1".."Plate N"). Before Who's home is confirmed n is null, so it falls back to 2.
+const plateCount = () => (Number.isInteger(state.n) && state.n >= 1 ? state.n : 2);
 
-  const left = state.placement.filter((p) => p === null).length;
-  $('tray-count').textContent = `${plural(left, 'ticket', 'tickets')} left`;
-  for (const plate of [1, 2]) {
-    const n = state.placement.filter((p) => p === plate).length;
-    $(`plate${plate}-count`).textContent = plural(n, 'ticket', 'tickets');
-    const total = plateSum(plate);
-    countTo($(`plate${plate}-total`), shownTotal[plate], total, tokenMs('--duration-base', 240));
-    shownTotal[plate] = total;
-  }
+// A bite's plate index, or null when it is in the tray (or points past the current plate count).
+const platePlacement = (bite) => (
+  Number.isInteger(bite.plate) && bite.plate >= 0 && bite.plate < plateCount() ? bite.plate : null
+);
 
-  // Target buttons are live only while a ticket is selected and the move changes something.
-  const sel = state.selected;
-  for (const btn of document.querySelectorAll('#step-cut .place-btn')) {
-    const target = btn.dataset.drop === 'tray' ? null : Number(btn.dataset.drop);
-    btn.disabled = sel === null || state.placement[sel] === target;
-  }
+// Build the N plate shells (header, drop zone, place button, total). Contents come from renderCut.
+function buildPlates() {
+  const count = plateCount();
+  const container = $('cut-plates');
+  for (const el of container.querySelectorAll('.plate-total strong')) stopCount(el);
+  for (const key of Object.keys(shownTotal)) delete shownTotal[key];
+  container.replaceChildren();
+  container.style.setProperty('--plate-count', String(count));
+  for (let p = 0; p < count; p++) {
+    const label = `Plate ${p + 1}`;
+    const wrap = document.createElement('section');
+    wrap.className = 'plate-wrap';
+    wrap.setAttribute('aria-labelledby', `cut-plate${p}-title`);
 
-  updateCoach();
+    const plate = document.createElement('div');
+    plate.className = 'plate';
+    plate.dataset.plate = String(p);
 
-  const cut = $('cut-btn');
-  cut.disabled = left > 0 || state.busy;
-  $('cut-hint').textContent = left > 0 ? 'Place all tickets first' : '';
+    const head = document.createElement('header');
+    head.className = 'plate-head';
+    const title = document.createElement('h2');
+    title.id = `cut-plate${p}-title`;
+    title.textContent = label;
+    const countEl = document.createElement('span');
+    countEl.className = 'plate-count';
+    countEl.id = `plate${p}-count`;
+    countEl.textContent = '0 bites';
+    head.append(title, countEl);
 
-  if (focusIndex !== null) {
-    $('tray').closest('#step-cut').querySelector(`.cut-ticket[data-index="${focusIndex}"]`)?.focus();
+    const drop = document.createElement('div');
+    drop.className = 'plate-drop';
+    drop.id = `plate-${p}`;
+    drop.dataset.drop = String(p);
+
+    const foot = document.createElement('footer');
+    foot.className = 'plate-foot';
+    const place = document.createElement('button');
+    place.type = 'button';
+    place.className = 'btn btn-secondary place-btn';
+    place.dataset.drop = String(p);
+    place.setAttribute('aria-label', `Place selected bite on ${label}`);
+    place.disabled = true;
+    place.textContent = 'Place here';
+    foot.append(place);
+
+    plate.append(head, drop, foot);
+
+    const totalLine = document.createElement('p');
+    totalLine.className = 'plate-total';
+    const totalLabel = document.createElement('span');
+    totalLabel.textContent = `${label} running total`;
+    const total = document.createElement('strong');
+    total.id = `plate${p}-total`;
+    total.textContent = '0 pts';
+    totalLine.append(totalLabel, ' ', total);
+
+    wrap.append(plate, totalLine);
+    container.append(wrap);
   }
 }
 
-// `fromRect` is where the ticket visually is when released (the lifted drag ghost).
-// Without it, the ticket's current slot is the start of the settle.
-function placeTicket(i, target, refocus, fromRect = null) {
-  const to = target === 'tray' ? null : Number(target);
-  const first = fromRect
-    ?? $('step-cut').querySelector(`.cut-ticket[data-index="${i}"]`)?.getBoundingClientRect();
-  state.selected = null;
-  if (state.placement[i] !== to) {
-    state.placement[i] = to;
-    $('cut-status').textContent = `${CHORES[i].name} moved to ${to === null ? 'the tray' : `Plate ${to}`}.`;
+function makeBiteChip(bite) {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'bite-chip';
+  chip.dataset.biteId = bite.id;
+  const selected = state.selectedId === bite.id;
+  const unrated = bite.rating === null;
+  const where = platePlacement(bite);
+  chip.setAttribute('aria-pressed', String(selected));
+  chip.classList.toggle('is-selected', selected);
+  const name = document.createElement('span');
+  name.className = 'bite-chip-name';
+  name.textContent = bite.name;
+  const rating = document.createElement('span');
+  rating.className = 'bite-chip-rating';
+  rating.textContent = readoutText(bite.rating);
+  chip.append(name, rating);
+  if (unrated) {
+    // Stays focusable and readable; activating it only announces the hint.
+    const hint = document.createElement('span');
+    hint.className = 'bite-chip-hint';
+    hint.id = `hint-${chipDomId(bite.id)}`;
+    hint.textContent = RATE_FIRST;
+    chip.append(hint);
+    chip.setAttribute('aria-disabled', 'true');
+    chip.setAttribute('aria-describedby', hint.id);
   }
-  renderCut(refocus ? i : null);
-  settleTicket(i, first);
+  if (selected) {
+    const tag = document.createElement('span');
+    tag.className = 'bite-chip-tag';
+    tag.textContent = 'Selected';
+    chip.append(tag);
+  }
+  chip.setAttribute(
+    'aria-label',
+    `${bite.name}, ${bite.rating === null ? 'unrated' : `${bite.rating} of 5`}, ${where === null ? 'in the tray' : `on Plate ${where + 1}`}${selected ? ', selected' : ''}`,
+  );
+  return chip;
+}
+
+const RATE_FIRST = 'Rate this bite first';
+const chipDomId = (id) => id.replace(/[^A-Za-z0-9_-]/g, '_');
+const findChip = (id) => Array.from($('step-cut').querySelectorAll('.bite-chip'))
+  .find((el) => el.dataset.biteId === id) ?? null;
+
+// Enable each place button only while a bite is selected and is not already at that target.
+function syncPlaceButtons() {
+  const sel = state.bites.find((b) => b.id === state.selectedId);
+  const at = sel ? platePlacement(sel) : null;
+  for (const btn of $('step-cut').querySelectorAll('.place-btn')) {
+    const target = btn.dataset.drop === 'tray' ? null : Number(btn.dataset.drop);
+    btn.disabled = !sel || state.busy || at === target;
+  }
+}
+
+// Rebuild, then put focus back on a bite (by id) when asked.
+function refreshCut(focusId = null) {
+  renderCut();
+  if (focusId !== null) findChip(focusId)?.focus();
+}
+
+// Rebuild tray and plates from state.bites. Totals come from the kit's plateTotals.
+function renderCut() {
+  const count = plateCount();
+  if ($('cut-plates').children.length !== count) buildPlates();
+
+  const tray = $('tray');
+  tray.replaceChildren();
+  const drops = Array.from({ length: count }, (_, p) => $(`plate-${p}`));
+  for (const d of drops) d.replaceChildren();
+
+  const placed = Array(count).fill(0);
+  let inTray = 0;
+  for (const bite of state.bites) {
+    const p = platePlacement(bite);
+    if (p === null) { tray.append(makeBiteChip(bite)); inTray++; } else { drops[p].append(makeBiteChip(bite)); placed[p]++; }
+  }
+
+  $('tray-count').textContent = `${plural(inTray, 'bite', 'bites')} left`;
+
+  let totals;
+  try {
+    totals = plateTotals(
+      state.bites.map((b) => b.rating ?? 0),
+      state.bites.map(platePlacement),
+      count,
+    );
+  } catch (err) {
+    showKitError(err);
+    return;
+  }
+  for (let p = 0; p < count; p++) {
+    $(`plate${p}-count`).textContent = plural(placed[p], 'bite', 'bites');
+    countTo($(`plate${p}-total`), shownTotal[p] ?? 0, totals[p], tokenMs('--duration-base', 240));
+    shownTotal[p] = totals[p];
+  }
+
+  syncPlaceButtons();
+  updateCoach(totals);
+  syncCutButton(inTray, placed);
+}
+
+// Cut button rule (R2.12): enabled only when every bite is rated and placed and no plate is empty.
+// The first failing reason is the button's accessible description (via aria-describedby).
+const CUT_REASONS = {
+  unrated: 'Rate every bite first',
+  unplaced: 'Place every bite on a plate',
+  emptyPlate: 'Every plate needs at least one bite',
+  ready: 'Ready to cut',
+};
+
+function cutBlocker(bites, inTray, placed) {
+  if (bites.length === 0 || bites.some((b) => b.rating == null)) return 'unrated';
+  if (inTray > 0) return 'unplaced';
+  if (placed.some((c) => c === 0)) return 'emptyPlate';
+  return null;
+}
+
+function syncCutButton(inTray, placed) {
+  const blocker = cutBlocker(state.bites, inTray, placed);
+  $('cut-btn').disabled = state.busy || blocker !== null;
+  $('cut-hint').textContent = CUT_REASONS[blocker ?? 'ready'];
 }
 
 // Tap, mouse click and keyboard (Enter or Space on a button): select, then activate a target.
 $('step-cut').addEventListener('click', (e) => {
-  if (state.step !== 2 || state.busy || suppressClick) return;
-  const ticket = e.target.closest('.cut-ticket');
-  if (ticket) {
-    const i = Number(ticket.dataset.index);
-    state.selected = state.selected === i ? null : i;
-    renderCut(i);
+  if (state.step !== 'cut' || state.busy || suppressClick) return;
+  const chip = e.target.closest('.bite-chip');
+  if (chip) {
+    const bite = state.bites.find((b) => b.id === chip.dataset.biteId);
+    if (!bite) return;
+    if (bite.rating === null) {
+      $('cut-status').textContent = `${bite.name}: ${RATE_FIRST}.`;
+      return;
+    }
+    state.selectedId = state.selectedId === bite.id ? null : bite.id;
+    $('cut-status').textContent = state.selectedId
+      ? `${bite.name} selected. Choose a plate or the tray.`
+      : `${bite.name} selection cleared.`;
+    refreshCut(bite.id);
     return;
   }
   const target = e.target.closest('[data-drop]');
-  if (target && state.selected !== null) placeTicket(state.selected, target.dataset.drop, true);
+  if (!target || state.selectedId === null) return;
+  const bite = state.bites.find((b) => b.id === state.selectedId);
+  if (!bite) return;
+  placeBite(bite, target.dataset.drop, true);
 });
+
+// The one placement path for tap, keyboard and drag. `drop` is 'tray' or a plate index string.
+// Returns false when nothing moved (bad target, already there).
+function placeBite(bite, drop, refocus) {
+  const to = drop === 'tray' ? null : Number(drop);
+  if (to !== null && !(Number.isInteger(to) && to >= 0 && to < plateCount())) return false;
+  if (platePlacement(bite) === to) return false;
+  bite.plate = to;
+  state.selectedId = null;
+  $('cut-status').textContent = `${bite.name} moved to ${to === null ? 'the tray' : `Plate ${to + 1}`}.`;
+  refreshCut(refocus ? bite.id : null);
+  return true;
+}
 
 $('step-cut').addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || state.busy) return;
   if (drag?.active) {
     endDrag(false);
-  } else if (state.selected !== null) {
-    const i = state.selected;
-    state.selected = null;
-    renderCut(i);
+  } else if (state.selectedId !== null) {
+    // Focus stays where it was: rebuilding the chips drops it, so restore it by bite id.
+    const hadFocus = document.activeElement?.closest?.('.bite-chip')?.dataset.biteId ?? null;
+    state.selectedId = null;
+    $('cut-status').textContent = 'Selection cleared.';
+    refreshCut(hadFocus);
   }
 });
 
-// Pointer drag for mouse and pen. Touch uses tap-select.
+// Pointer drag for mouse and pen. Touch uses tap-select. Release outside any target returns the bite.
 $('step-cut').addEventListener('pointerdown', (e) => {
-  if (state.step !== 2 || state.busy || e.pointerType === 'touch' || e.button !== 0) return;
-  const ticket = e.target.closest('.cut-ticket');
-  if (!ticket) return;
-  const rect = ticket.getBoundingClientRect();
+  if (state.step !== 'cut' || state.busy || e.pointerType === 'touch' || e.button !== 0) return;
+  const chip = e.target.closest('.bite-chip');
+  if (!chip) return;
+  const bite = state.bites.find((b) => b.id === chip.dataset.biteId);
+  if (!bite || bite.rating === null) return; // unrated bites cannot be placed
+  const rect = chip.getBoundingClientRect();
   drag = {
-    index: Number(ticket.dataset.index),
-    el: ticket,
+    biteId: bite.id,
+    el: chip,
     startX: e.clientX,
     startY: e.clientY,
     offX: e.clientX - rect.left,
@@ -484,6 +654,7 @@ function onDragMove(e) {
     const ghost = drag.el.cloneNode(true);
     ghost.classList.add('drag-ghost');
     ghost.removeAttribute('aria-label');
+    ghost.removeAttribute('id');
     ghost.setAttribute('aria-hidden', 'true');
     ghost.tabIndex = -1;
     ghost.style.width = `${drag.width}px`;
@@ -527,19 +698,16 @@ function endDrag(commit, target = null) {
   document.removeEventListener('pointerup', onDragUp);
   document.removeEventListener('pointercancel', onDragCancel);
   if (!d.active) return;
-  // Unscaled box where the ticket was released: the start of the settle.
-  const released = {
-    left: parseFloat(d.ghost.style.left),
-    top: parseFloat(d.ghost.style.top),
-    lifted: true,
-  };
   d.ghost.remove();
   d.over?.classList.remove('is-over');
   d.el.classList.remove('is-drag-origin');
   // A drag must not also count as a click that selects a ticket.
   suppressClick = true;
   setTimeout(() => { suppressClick = false; }, 0);
-  if (commit && target) placeTicket(d.index, target.dataset.drop, false, released);
+  if (commit && target) {
+    const bite = state.bites.find((b) => b.id === d.biteId);
+    if (bite) placeBite(bite, target.dataset.drop, false);
+  }
 }
 
 // ---------- The CUT moment ----------
@@ -550,27 +718,303 @@ const cutEls = () => ({
   caption: $('cut-caption'),
 });
 
-// Kit call for the hand-over: B's totals per plate for Step 3. Errors are handled in the kit-error task.
-function describeFullCut() {
-  const splitByA = state.placement.map((p) => p === 1);
-  return describeCut(items, state.ratingsA, state.ratingsB, splitByA);
+// ---------- Pick ----------
+// Shows bites and counts only. No rating, skull or total is read or shown here.
+// A plate is taken by tapping its Take button.
+export function turnLine(roommate) {
+  return `${roommateName(roommate)}, take a plate`;
 }
 
+export function platesLeftText(left) {
+  return `${plural(left, 'plate', 'plates')} left`;
+}
+
+// Announcement of the last pick, shown inside the aria-live status. Reset on each new Pick step.
+let lastPickNote = '';
+
+// Give plate p to order[turn], pass the turn. After the last picker the one plate left goes
+// to the cutter (the kit puts the cutter last in order) and the app moves to Own.
+// Returns true when a plate was taken.
+export function takePlateFor(p) {
+  if (state.step !== 'pick') return false;
+  const count = plateCount();
+  if (!Number.isInteger(p) || p < 0 || p >= count) return false;
+  if (state.owner.length !== count) state.owner = Array(count).fill(null);
+  if (state.owner[p] !== null) return false;
+  const picker = state.order[state.turn];
+  // The cutter never picks; the last plate is given below.
+  if (picker === undefined || state.turn >= state.order.length - 1) return false;
+
+  state.owner[p] = picker;
+  state.turn += 1;
+  lastPickNote = `${roommateName(picker)} took Plate ${p + 1}.`;
+
+  const rest = state.owner.reduce((acc, o, i) => (o === null ? [...acc, i] : acc), []);
+  if (rest.length === 1 && state.turn >= state.order.length - 1) {
+    const last = rest[0];
+    state.owner[last] = state.cutter;
+    lastPickNote = '';
+    showStep('own');
+    return true;
+  }
+  renderPick();
+  $('pick-body').querySelector('.take-btn')?.focus();
+  return true;
+}
+
+$('pick-body').addEventListener('click', (e) => {
+  const btn = e.target.closest('.take-btn');
+  if (!btn || state.step !== 'pick') return;
+  takePlateFor(Number(btn.dataset.plate));
+});
+
+function renderPick() {
+  const count = plateCount();
+  if (state.owner.length !== count) state.owner = Array(count).fill(null);
+  const body = $('pick-body');
+  body.replaceChildren();
+
+  const left = state.owner.filter((o) => o === null).length;
+  const status = document.createElement('div');
+  status.className = 'pick-status';
+  status.id = 'pick-status';
+  status.setAttribute('aria-live', 'polite');
+  const turn = document.createElement('p');
+  turn.className = 'pick-turn';
+  turn.id = 'pick-turn';
+  turn.textContent = turnLine(state.order[state.turn] ?? state.cutter);
+  const remaining = document.createElement('p');
+  remaining.className = 'pick-left';
+  remaining.id = 'pick-left';
+  remaining.textContent = platesLeftText(left);
+  status.append(turn, remaining);
+  if (lastPickNote) {
+    const note = document.createElement('p');
+    note.className = 'pick-note';
+    note.id = 'pick-note';
+    note.textContent = lastPickNote;
+    status.append(note);
+  }
+
+  const plates = document.createElement('div');
+  plates.className = 'plates plates--pick';
+  plates.style.setProperty('--plate-count', String(count));
+  for (let p = 0; p < count; p++) {
+    const label = `Plate ${p + 1}`;
+    const bites = state.bites.filter((b) => b.plate === p);
+    const wrap = document.createElement('section');
+    wrap.className = 'plate-wrap';
+    wrap.setAttribute('aria-labelledby', `pick-plate${p}-title`);
+    const plate = document.createElement('div');
+    plate.className = 'plate plate--pick';
+    plate.dataset.plate = String(p);
+
+    const head = document.createElement('header');
+    head.className = 'plate-head';
+    const title = document.createElement('h2');
+    title.id = `pick-plate${p}-title`;
+    title.textContent = label;
+    const countEl = document.createElement('span');
+    countEl.className = 'plate-count';
+    countEl.textContent = plural(bites.length, 'bite', 'bites');
+    head.append(title, countEl);
+
+    const list = document.createElement('ul');
+    list.className = 'plate-list pick-bites';
+    for (const bite of bites) {
+      const li = document.createElement('li');
+      li.textContent = bite.name;
+      list.append(li);
+    }
+
+    const foot = document.createElement('footer');
+    foot.className = 'plate-foot';
+    const owner = state.owner[p];
+    if (owner === null) {
+      const take = document.createElement('button');
+      take.type = 'button';
+      take.className = 'btn take-btn';
+      take.dataset.plate = String(p);
+      take.textContent = `Take ${label}`;
+      foot.append(take);
+    } else {
+      const taken = document.createElement('p');
+      taken.className = 'pick-taken';
+      taken.textContent = `Taken by ${roommateName(owner)}`;
+      foot.append(taken);
+    }
+
+    plate.append(head, list, foot);
+    wrap.append(plate);
+    plates.append(wrap);
+  }
+  body.append(status, plates);
+  updateStepCoach(
+    { kind: 'pick', picker: roommateName(state.order[state.turn] ?? state.cutter), left },
+    $('pick-coach-text'),
+  );
+}
+
+// ---------- Own ----------
+// One card per roommate: their plate, "You picked this", the bites and an "I agree" button.
+// Skull totals come from the kit's plateTotals and show on the cutter's card only.
+export function skullTotalText(plate, total) {
+  return `Plate ${plate + 1}: ${total} ${total === 1 ? 'skull' : 'skulls'}`;
+}
+
+export function renderOwn() {
+  const count = plateCount();
+  if (state.agreed.length !== count) state.agreed = Array(count).fill(false);
+  const body = $('own-body');
+  body.replaceChildren();
+
+  let totals;
+  try {
+    totals = plateTotals(
+      state.bites.map((b) => b.rating ?? 0),
+      state.bites.map(platePlacement),
+      count,
+    );
+  } catch (err) {
+    showKitError(err);
+    return;
+  }
+
+  const cards = document.createElement('div');
+  cards.className = 'plates plates--own';
+  cards.style.setProperty('--plate-count', String(count));
+  // One card per roommate, in roommate order.
+  for (let r = 0; r < count; r++) {
+    const p = state.owner.indexOf(r);
+    if (p < 0) continue;
+    const bites = state.bites.filter((b) => platePlacement(b) === p);
+    const card = document.createElement('section');
+    card.className = 'plate-wrap own-card';
+    card.dataset.roommate = String(r);
+    card.setAttribute('aria-labelledby', `own-card${r}-title`);
+
+    const head = document.createElement('header');
+    head.className = 'plate-head';
+    const title = document.createElement('h2');
+    title.id = `own-card${r}-title`;
+    title.textContent = `${roommateName(r)}: Plate ${p + 1}`;
+    head.append(title);
+
+    const picked = document.createElement('p');
+    picked.className = 'own-picked';
+    picked.textContent = 'You picked this';
+
+    const list = document.createElement('ul');
+    list.className = 'plate-list own-bites';
+    for (const bite of bites) {
+      const li = document.createElement('li');
+      li.textContent = bite.name;
+      list.append(li);
+    }
+
+    card.append(head, picked, list);
+
+    if (r === state.cutter) {
+      const sums = document.createElement('ul');
+      sums.className = 'own-totals';
+      sums.setAttribute('aria-label', 'Skull totals for the cutter');
+      totals.forEach((t, i) => {
+        const li = document.createElement('li');
+        li.textContent = skullTotalText(i, t);
+        sums.append(li);
+      });
+      card.append(sums);
+
+      // Envy ghost on the cutter's own card only. The kit decides; this only displays.
+      const g = cutterGhost({ totals, owner: state.owner, cutter: state.cutter });
+      if (g.show) {
+        const slot = document.createElement('div');
+        slot.className = 'envy-ghost-slot envy-ghost-slot--own';
+        const ghost = $('envy-ghost-template').content.firstElementChild.cloneNode(true);
+        ghost.setAttribute('aria-label', g.label);
+        ghost.classList.add('envy-ghost--peek');
+        slot.append(ghost);
+        card.append(slot);
+      }
+    }
+
+    const agree = document.createElement('button');
+    agree.type = 'button';
+    agree.className = 'btn agree-btn';
+    agree.dataset.roommate = String(r);
+    const done = state.agreed[r] === true;
+    agree.disabled = done;
+    agree.textContent = done ? 'Agreed' : 'I agree';
+    card.append(agree);
+    cards.append(card);
+  }
+  body.append(cards);
+
+  // Always enabled, whether or not anyone has agreed.
+  const actions = document.createElement('div');
+  actions.className = 'result-actions own-actions';
+  const next = document.createElement('button');
+  next.type = 'button';
+  next.className = 'btn';
+  next.id = 'next-week';
+  next.textContent = 'Next week';
+  actions.append(next);
+  body.append(actions);
+  updateStepCoach({ kind: 'own' }, $('own-coach-text'));
+}
+
+// Next week: the kit picks the next cutter. Everything else for the round is cleared,
+// ratings included (bites rebuild from CHORES with nothing chopped). n stays the same.
+$('own-body').addEventListener('click', (e) => {
+  if (!e.target.closest('#next-week') || state.step !== 'own') return;
+  try {
+    state.cutter = nextCutter(state.cutter, state.n);
+  } catch (err) {
+    showKitError(err);
+    return;
+  }
+  state.chopped = Array(CHORES.length).fill(false);
+  state.bites = [];
+  rebuildBites();
+  state.selectedId = null;
+  state.order = [];
+  state.turn = 0;
+  state.owner = [];
+  state.agreed = [];
+  state.busy = false;
+  showStep('cut');
+});
+
+$('own-body').addEventListener('click', (e) => {
+  const btn = e.target.closest('.agree-btn');
+  if (!btn || state.step !== 'own') return;
+  const r = Number(btn.dataset.roommate);
+  if (!Number.isInteger(r) || r < 0 || r >= state.agreed.length) return;
+  state.agreed[r] = true;
+  btn.disabled = true;
+  btn.textContent = 'Agreed';
+});
+
+// Run the cut: lock input, get the pick order from the kit, play the animation
+// (sound only under reduced motion), then crossfade into Pick.
 async function runCut() {
-  if (state.step !== 2 || state.busy || state.placement.includes(null)) return;
+  if (state.step !== 'cut' || state.busy) return;
+  if (state.bites.length === 0 || state.bites.some((b) => b.rating == null || platePlacement(b) === null)) return;
   state.busy = true;
   $('cut-btn').disabled = true;
   $('step-cut').classList.add('is-locked');
   if (drag) endDrag(false);
   try {
-    state.cut = describeFullCut();
-    const reduced = prefersReducedMotion();
-    await playCutSequence(cutEls(), { reduced });
+    state.order = pickOrder(state.n, state.cutter);
+    state.turn = 0;
+    state.owner = [];
+    lastPickNote = '';
+    await playCutSequence(cutEls(), { reduced: prefersReducedMotion() });
     resetCutSequence(cutEls());
-    // Crossfade into Choose: the new step fades in over a token duration (opacity only).
-    const next = $('step-choose');
+    // Crossfade into Pick: the new step fades in over a token duration (opacity only).
+    const next = $('step-pick');
     next.classList.add('is-entering');
-    showStep(3);
+    showStep('pick');
     void next.offsetWidth;
     next.classList.remove('is-entering');
     $('step-cut').classList.remove('is-locked');
@@ -598,147 +1042,4 @@ function showKitError(err) {
 
 $('error-restart').addEventListener('click', resetState);
 
-// ---------- Step 3: Choose ----------
-const bRatingOn = (plate) => state.placement
-  .map((p, i) => (p === plate ? i : -1))
-  .filter((i) => i >= 0);
-
-function renderChoose() {
-  state.chosenPlate = null;
-  state.allocation = null;
-  for (const plate of [1, 2]) {
-    const idx = bRatingOn(plate);
-    // B's totals come from the kit (describeCut on all 8), not from a sum here.
-    const total = state.cut.totalsB[plate - 1];
-    $(`choose-plate${plate}-summary`).textContent =
-      `${plural(idx.length, 'chore', 'chores')} \u00B7 Your dislike: ${total} pts`;
-    const list = $(`choose-list-${plate}`);
-    list.replaceChildren();
-    for (const i of idx) {
-      const li = document.createElement('li');
-      li.className = 'plate-item';
-      const name = document.createElement('span');
-      name.className = 'plate-item-name';
-      name.textContent = CHORES[i].name;
-      const note = document.createElement('span');
-      note.className = 'plate-item-note';
-      note.textContent = CHORES[i].note;
-      const rating = document.createElement('span');
-      rating.className = 'plate-item-rating';
-      rating.textContent = `${state.ratingsB[i]} / 5`;
-      li.append(name, note, rating);
-      list.append(li);
-    }
-    const plateEl = $(`choose-plate-${plate}`);
-    plateEl.classList.remove('is-dimmed', 'is-chosen');
-    const btn = $(`take-${plate}`);
-    btn.disabled = false;
-    btn.textContent = `Take Plate ${plate}`;
-  }
-}
-
-async function takePlate(n) {
-  if (state.step !== 3 || state.chosenPlate !== null) return;
-  try {
-    state.allocation = chooseFor(items, state.placement.map((p) => p === 1), n);
-  } catch (err) {
-    showKitError(err);
-    return;
-  }
-  state.chosenPlate = n;
-  const other = n === 1 ? 2 : 1;
-  $(`choose-plate-${n}`).classList.add('is-chosen');
-  $(`choose-plate-${other}`).classList.add('is-dimmed');
-  $(`take-${n}`).textContent = `Plate ${n} taken`;
-  for (const plate of [1, 2]) $(`take-${plate}`).disabled = true;
-  $('mascot').dataset.point = String(n);
-  setMascotLabel(`Cleaver knife mascot pointing at Plate ${n}`);
-  $('cut-status').textContent = `Roommate B takes Plate ${n}.`;
-  await sleep(900); // stays under reduced motion so the choice is seen
-  if (state.step === 3 && state.chosenPlate === n) showStep(4);
-}
-
-$('take-1').addEventListener('click', () => takePlate(1));
-$('take-2').addEventListener('click', () => takePlate(2));
-
-// ---------- Step 4: Result ----------
-function fillResultList(el, names) {
-  el.replaceChildren();
-  for (const name of names) {
-    const chore = CHORES.find((c) => c.name === name);
-    const li = document.createElement('li');
-    li.className = 'result-item';
-    const n = document.createElement('span');
-    n.className = 'result-item-name';
-    n.textContent = name;
-    const note = document.createElement('span');
-    note.className = 'result-item-note';
-    note.textContent = chore ? chore.note : '';
-    li.append(n, note);
-    el.append(li);
-  }
-}
-
-// Envy ghost: reflects the evaluateAllocation result only. Nothing is computed here.
-function placeEnvyGhost(slotId, label, className) {
-  const slot = $(slotId);
-  slot.replaceChildren();
-  const ghost = $('envy-ghost-template').content.firstElementChild.cloneNode(true);
-  ghost.setAttribute('aria-label', label);
-  ghost.classList.add(className);
-  slot.append(ghost);
-}
-function renderEnvyGhost(ev) {
-  for (const id of ['ghost-slot-free', 'ghost-slot-a', 'ghost-slot-b']) $(id).replaceChildren();
-  if (ev.envyFree) {
-    placeEnvyGhost('ghost-slot-free', 'Envy ghost: nobody would swap', 'envy-ghost--leave');
-    return;
-  }
-  if (!ev.envyFreeA) placeEnvyGhost('ghost-slot-a', 'Envy ghost: A would swap', 'envy-ghost--peek');
-  if (!ev.envyFreeB) placeEnvyGhost('ghost-slot-b', 'Envy ghost: B would swap', 'envy-ghost--peek');
-}
-function renderResult() {
-  // Loads and envy come from the kit, judged on B's actual pick.
-  const ev = evaluateAllocation(items, state.ratingsA, state.ratingsB, state.allocation);
-  const { A, B } = state.allocation;
-  const bPlate = state.chosenPlate;
-  fillResultList($('result-a-list'), A);
-  fillResultList($('result-b-list'), B);
-  $('result-a-meta').textContent = `Plate ${3 - bPlate} \u00B7 ${plural(A.length, 'chore', 'chores')}`;
-  $('result-b-meta').textContent = `Plate ${bPlate} \u00B7 ${plural(B.length, 'chore', 'chores')}`;
-  $('result-a-load').textContent = `${ev.loadA} pts load`;
-  $('result-b-load').textContent = `${ev.loadB} pts load`;
-
-  renderEnvyGhost(ev);
-  const mascot = $('mascot');
-  mascot.classList.remove('mascot--hop');
-  // The check and its "checked" text exist only when the split is envy-free.
-  $('result-check')?.remove();
-  if (ev.envyFree) {
-    $('result-title-row').append($('check-template').content.cloneNode(true));
-  }
-  if (ev.envyFree) {
-    $('result-headline').textContent = 'Nobody would swap';
-    $('result-support').textContent = 'Each of you would keep your own chores instead of trading.';
-    setMascotLabel('Cleaver knife mascot celebrating a fair split');
-    mascot.dataset.mood = 'happy';
-    if (!prefersReducedMotion()) {
-      void mascot.getBoundingClientRect();
-      mascot.classList.add('mascot--hop');
-    }
-  } else {
-    const both = !ev.envyFreeA && !ev.envyFreeB;
-    $('result-headline').textContent = both ? 'Both of you would swap' : 'One of you would swap';
-    $('result-support').textContent = both
-      ? "Each of you would rather have the other's chores. You can split again with a different cut."
-      : `Roommate ${ev.envyFreeA ? 'B' : 'A'} would rather have the other's chores. You can split again with a different cut.`;
-    mascot.dataset.mood = 'ready';
-  }
-}
-
-$('mascot').addEventListener('animationend', (e) => {
-  if (e.animationName === 'hop') $('mascot').classList.remove('mascot--hop');
-});
-$('split-again').addEventListener('click', resetState);
-
-showStep(1, { moveFocus: false });
+showStep(START_STEP, { moveFocus: false });

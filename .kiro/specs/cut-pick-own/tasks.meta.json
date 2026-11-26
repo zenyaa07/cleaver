@@ -1,0 +1,363 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Add `plateTotals(ratings, plateOf, n)` to `kit/fair.js` with unit tests for every error in design section 1 and a fast-check property: each total equals the sum of its bites' ratings, all totals sum to the sum of the placed ratings, `null` entries count nowhere, no mutation _R2.11, R7.1, R7.2, R7.4_": [
+      {
+        "executionId": "636ddc24-a349-425c-8506-d4e33054e05c",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795673762511
+      },
+      {
+        "executionId": "636ddc24-a349-425c-8506-d4e33054e05c",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795673812168
+      }
+    ],
+    "2. Add `pickOrder(n, cutter)` to `kit/fair.js` with unit tests (n = 1, 2, 4, wrap from D to A, every error) and a fast-check property: a permutation of `0..n-1`, first is `(cutter + 1) % n` when n > 1, cutter last _R3.2, R3.3, R7.1, R7.4_": [
+      {
+        "executionId": "7d747c18-fdc0-4f64-9c79-c6d5922b9922",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795674390613
+      },
+      {
+        "executionId": "7d747c18-fdc0-4f64-9c79-c6d5922b9922",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795674432898
+      }
+    ],
+    "3. Add `cutterEnvies(totals, cutterPlate)` to `kit/fair.js` with unit tests (equal totals give `false`, every error) and the plate-index test: `totals = [5, 4, 1]`, `cutterPlate = 2` gives `false` while `0` would give `true`. Add a fast-check property: never `true` when `totals[cutterPlate]` is a minimum, `true` exactly when another plate is strictly lower _R5.1, R5.2, R5.4, R7.1, R7.4_": [
+      {
+        "executionId": "7d747c18-fdc0-4f64-9c79-c6d5922b9922",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795674436364
+      },
+      {
+        "executionId": "7d747c18-fdc0-4f64-9c79-c6d5922b9922",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795674485174
+      }
+    ],
+    "4. Add `nextCutter(cutter, n)` to `kit/fair.js` with unit tests (wrap from last to 0, n = 1, every error) and a fast-check property: applying it n times returns to the start, and every step stays in `0..n-1` _R6.2, R6.5, R7.1, R7.4_": [
+      {
+        "executionId": "7d747c18-fdc0-4f64-9c79-c6d5922b9922",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795674488110
+      },
+      {
+        "executionId": "7d747c18-fdc0-4f64-9c79-c6d5922b9922",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795674530534
+      }
+    ],
+    "5. Run `npx vitest run kit` and confirm the whole kit suite is green, and that `cutAndChoose`, `describeCut`, `evaluateAllocation` and `chooseFor` are unchanged (`git diff` shows only additions) _R7.4, R7.6_": [
+      {
+        "executionId": "7d747c18-fdc0-4f64-9c79-c6d5922b9922",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795674533653
+      },
+      {
+        "executionId": "7d747c18-fdc0-4f64-9c79-c6d5922b9922",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795674555896
+      }
+    ],
+    "6. In `app.js`, replace `state` with the new shape (`step` as a name, `n`, `cutter`, `chopped`, `bites`, `selectedId`, `order`, `turn`, `owner`, `agreed`, `busy`) and `resetState`. Make `showStep` take a step name, keep focus-to-h1 and the mascot slot move. Keep the old code that still compiles until task 26 _R1.6, R9.4_": [
+      {
+        "executionId": "7d747c18-fdc0-4f64-9c79-c6d5922b9922",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795674559168
+      },
+      {
+        "executionId": "7d747c18-fdc0-4f64-9c79-c6d5922b9922",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795674630972
+      }
+    ],
+    "7. Update the step pill to \"Step X of 4 · Roommate L is the cutter\" (L from `cutter`) and add `index.html` sections for Who's home, Cut, Pick and Own with empty bodies _R6.4, R9.4_": [
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675041794
+      },
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675091749
+      }
+    ],
+    "8. Build Who's home: three choices 2, 3, 4 (one pressed, shown with text), Confirm sets `n`, `cutter = 0` and goes to Cut. Roommates shown as \"Roommate A\" to \"Roommate D\" _R1.1 to R1.6_": [
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675092651
+      },
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675160726
+      }
+    ],
+    "9. Add the Coach strip to Who's home with a prepared text, rendered through the existing crossfade and `aria-live=\"polite\"` region _R8.1, R8.5_": [
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675164204
+      },
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675230275
+      }
+    ],
+    "10. Add the prepared bite-name table (design section 2) and the `buildBites` function that rebuilds `bites` from `CHORES` and `chopped`, keeping ratings and plates of unchanged chores. Add example tests in `apps/chores/` for the table and the `\"<Chore> 1\"` fallback _R2.5, R2.7, R2.9_": [
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675233414
+      },
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675279252
+      }
+    ],
+    "11. Build the Cut step bite list: one row per bite with name and rating text (\"N / 5\" or \"Unrated\") and a \"Chop\" button _R2.1, R2.3_": [
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675280033
+      },
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675330322
+      }
+    ],
+    "12. Add the skull row: 5 inline SVG skull buttons per bite, filled up to the rating, `aria-pressed` on the chosen one, accessible name \"Rate <bite name> N of 5\" _R2.2, R2.3, R9.8, R9.10_": [
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675331217
+      },
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675385625
+      }
+    ],
+    "13. Wire Chop and Undo: Chop replaces a chore with 2 unrated bites, only once per chore, discards the chore's rating, returns affected bites to the tray; Undo restores one unrated bite _R2.4, R2.5, R2.6, R2.9_": [
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675384777
+      },
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675438964
+      }
+    ],
+    "14. Build N plates and the \"Ready to place\" tray from `state.n`, with bite count and live total per plate from `plateTotals`, in a one-column stack under 768px _R2.8, R2.11, R9.6_": [
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675439838
+      },
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675599677
+      }
+    ],
+    "15. Add tap-to-place with keyboard (design section 4): selectable bite buttons, place buttons on plates and tray, focus returns to the moved bite, status announcement, Escape clears, unrated bites are `aria-disabled` with a hint _R2.8, R2.10, R9.7, R9.8_": [
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675600530
+      },
+      {
+        "executionId": "28c79bc3-a61e-45f6-bc32-25c6231243c1",
+        "chatSessionId": "sess_8a594a23-9859-43b0-bdd5-6957ad71c558",
+        "timestamp": 1795675676451
+      }
+    ],
+    "16. Re-attach the existing pointer drag to the N-plate layout, with release outside any target returning the bite. Tap-to-place (task 15) already covers mouse, touch and keyboard _R2.10_": [
+      {
+        "executionId": "32a445d6-2ee5-4166-8e09-986cc8f42ed1",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677397446
+      },
+      {
+        "executionId": "32a445d6-2ee5-4166-8e09-986cc8f42ed1",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677528284
+      }
+    ],
+    "17. Add the Cut button rule: disabled until every bite is rated and placed and no plate is empty, with the three `aria-describedby` reasons _R2.12_": [
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677554536
+      },
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677598978
+      }
+    ],
+    "18. Rewrite `computeCoachText` in `coach.js` for the cutter's own ratings and totals only, keep `getCoachText` as the seam with its fallback, and update `coach.test.js` (no pickers' view, no em dash, no speed or \"nobody envies\" claims). Remove `coachFigure` and the \"B's view\" element _R8.2, R8.3, R8.4, R8.6_": [
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677603442
+      },
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677684533
+      }
+    ],
+    "19. Run the cut: lock input, set `order = pickOrder(n, cutter)`, play the existing animation (or the 200ms crossfade under reduced motion), go to Pick. Show a prepared message if a kit call throws _R2.13, R3.2, R3.3_": [
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677688289
+      },
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677746302
+      }
+    ],
+    "20. Build Pick: N plates with bites and counts only, no skull, rating or total anywhere, and a turn line \"Roommate X, take a plate\" with plates left in an `aria-live=\"polite\"` region _R3.1, R3.2, R3.6, R3.7, R9.9_": [
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677750197
+      },
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677809453
+      }
+    ],
+    "21. Wire picks: a tap on an untaken plate gives it to `order[turn]`, marks it taken (text, not color alone) and passes the turn. After the last picker, give the remaining plate to the cutter and go to Own. No claim that pickers picked fast, well or without envy _R3.4, R3.5, R3.8_": [
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677812473
+      },
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677861707
+      }
+    ],
+    "22. Build Own: one card per roommate with \"You picked this\", the bites, and an \"I agree\" button that disables and shows \"Agreed\" text. The cutter's skull totals (\"Plate N: X skulls\") show on the cutter's plate only, from `plateTotals`. No \"Nobody would swap\" copy _R4.1, R4.2, R4.3, R4.5, R9.8_": [
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677865292
+      },
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677924354
+      }
+    ],
+    "23. Add the Coach strip to Pick and Own with prepared text computed locally in `coach.js`, rendered first through the same crossfade and `aria-live=\"polite\"` region. Pick text says whose turn it is and how many plates are left. Own text says \"I agree\" is optional and that \"Next week\" passes the cutter role to the next roommate. No claim of speed or that nobody envies, no em dash. Add example tests for both texts _R8.1, R8.5, R8.6_": [
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795677927956
+      },
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795678000540
+      }
+    ],
+    "24. Add the envy ghost on the cutter's plate only: find `cutterPlate` where `owner[p] === cutter`, call `cutterEnvies(plateTotals(...), cutterPlate)`, label \"Envy ghost: Roommate A would swap\" (cutter's letter), keep the reduced-motion path. Test with the cutter holding plate 2 _R5.1 to R5.5_": [
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795678004845
+      },
+      {
+        "executionId": "e2fe7d20-3afe-4eea-96c7-a8ce9a1fd3c5",
+        "chatSessionId": "sess_5cf6992d-447b-417c-888c-407b86aabe00",
+        "timestamp": 1795678065170
+      }
+    ],
+    "25. Add \"Next week\", always enabled: `cutter = nextCutter(cutter, n)`, clear chopped, bites, selection, order, turn, owner and agreed, go to Cut with the same `n`. Pick starts after the new cutter _R4.4, R6.1 to R6.6_": [
+      {
+        "executionId": "48bd4e3e-6105-4d38-bf03-379c970f1f14",
+        "chatSessionId": "sess_d7e29d93-00f7-46d5-b46b-45a1b95ce5e4",
+        "timestamp": 1795679303463
+      },
+      {
+        "executionId": "48bd4e3e-6105-4d38-bf03-379c970f1f14",
+        "chatSessionId": "sess_d7e29d93-00f7-46d5-b46b-45a1b95ce5e4",
+        "timestamp": 1795679355525
+      }
+    ],
+    "26. Remove the old 2-person code: `rater`, `ratingsA`, `ratingsB`, `placement`, `chosenPlate`, `cut`, `allocation`, Rate and Choose steps, `describeFullCut`, `renderChoose`, `takePlate`, old `renderResult`, `split-again`, the `describeCut`, `chooseFor` and `evaluateAllocation` imports in `app.js`, and their markup and unused CSS. Leave the kit exports and `mockups/` _R1, R7.5, R7.6_": [
+      {
+        "executionId": "b4e40328-86f7-408d-8143-6deadc9a4d62",
+        "chatSessionId": "sess_cc99a9b2-9e04-43ab-a9b3-81b4371fe3bb",
+        "timestamp": 1795680875459
+      },
+      {
+        "executionId": "b4e40328-86f7-408d-8143-6deadc9a4d62",
+        "chatSessionId": "sess_cc99a9b2-9e04-43ab-a9b3-81b4371fe3bb",
+        "timestamp": 1795681185442
+      }
+    ],
+    "27. Grep `apps/chores` for leftovers: `ratingsB`, `B's view`, `Nobody would swap`, `nobody envies`, `describeCut`, `evaluateAllocation`, `chooseFor`, em dashes in UI text, `tailwind`. Confirm no fairness math (sums, sorting plates, modulo for rotation) is in `apps/chores` _R3.3, R4.5, R5.4, R6.5, R7.5, R9.5_": [
+      {
+        "executionId": "50d6a4fb-1e96-41e9-ab76-52bde55aab52",
+        "chatSessionId": "sess_4a47c6ac-507e-4a98-851e-d5d8fdc33246",
+        "timestamp": 1795682362429
+      },
+      {
+        "executionId": "50d6a4fb-1e96-41e9-ab76-52bde55aab52",
+        "chatSessionId": "sess_4a47c6ac-507e-4a98-851e-d5d8fdc33246",
+        "timestamp": 1795682400978
+      },
+      {
+        "executionId": "4c06c1f4-64ae-49f6-b72c-0174ac871097",
+        "chatSessionId": "sess_2eb8192c-00c6-4178-aea9-5c05d55266a8",
+        "timestamp": 1795682409858
+      },
+      {
+        "executionId": "4c06c1f4-64ae-49f6-b72c-0174ac871097",
+        "chatSessionId": "sess_2eb8192c-00c6-4178-aea9-5c05d55266a8",
+        "timestamp": 1795682439371
+      }
+    ],
+    "28. Check on a local static server: 2, 3 and 4 roommates, full flow by mouse, touch emulation and keyboard alone; reduced motion on for every step; widths 360px, 768px and 1280px; every button at least 44px; visible focus ring; focus lands on each step's `h1` _R9.3, R9.4, R9.6, R9.7_": [
+      {
+        "executionId": "0a65b1e4-2a66-427a-a5f0-75c60c30e86a",
+        "chatSessionId": "sess_4a47c6ac-507e-4a98-851e-d5d8fdc33246",
+        "timestamp": 1795682450964
+      },
+      {
+        "executionId": "0a65b1e4-2a66-427a-a5f0-75c60c30e86a",
+        "chatSessionId": "sess_4a47c6ac-507e-4a98-851e-d5d8fdc33246",
+        "timestamp": 1795683130736
+      }
+    ],
+    "29. Run `npm test` and confirm the kit and app suites are green _R7.4_": [
+      {
+        "executionId": "0a65b1e4-2a66-427a-a5f0-75c60c30e86a",
+        "chatSessionId": "sess_4a47c6ac-507e-4a98-851e-d5d8fdc33246",
+        "timestamp": 1795683133405
+      },
+      {
+        "executionId": "0a65b1e4-2a66-427a-a5f0-75c60c30e86a",
+        "chatSessionId": "sess_4a47c6ac-507e-4a98-851e-d5d8fdc33246",
+        "timestamp": 1795683156881
+      }
+    ]
+  }
+}
