@@ -1,20 +1,40 @@
 // Agents app. All splits, totals and EF1 results come from /kit; this file only renders them.
-// Later tasks add: animation (17), headline (18), badges (19),
-// error fallback (20).
-
-import { naiveSplit, roundRobin, roundRobinPicks, evaluateEF1, compareSlowest } from '../../kit/fair.js';
-import { TASKS, AGENTS, COSTS_PER_AGENT } from './data.js';
-import { ghostSvg } from './ghosts.js';
 
 const $ = (id) => document.getElementById(id);
 
-// ---------- Kit wrapper (task 20 adds the visible fallback) ----------
+// ---------- Kit import and error fallback (R15.1) ----------
+
+// Dynamic imports, so a failed kit import is caught here instead of stopping the module silently.
+let naiveSplit, roundRobin, roundRobinPicks, evaluateEF1, compareSlowest;
+let TASKS, AGENTS, COSTS_PER_AGENT;
+let ghostSvg;
+let importFailed = false;
+
+// Replaces the columns (and the result headline) with the alert message and logs the error.
+function showKitError(error) {
+  console.error('Kit call failed', error);
+  const message = $('error-message');
+  if (message) message.hidden = false;
+  const columns = $('columns');
+  if (columns) columns.hidden = true;
+  const headline = $('headline-block');
+  if (headline) headline.hidden = true;
+}
+
+try {
+  ({ naiveSplit, roundRobin, roundRobinPicks, evaluateEF1, compareSlowest } = await import('../../kit/fair.js'));
+  ({ TASKS, AGENTS, COSTS_PER_AGENT } = await import('./data.js'));
+  ({ ghostSvg } = await import('./ghosts.js'));
+} catch (error) {
+  importFailed = true;
+  showKitError(error);
+}
 
 function callKit(fn) {
   try {
     return fn();
   } catch (error) {
-    console.error('Kit call failed', error);
+    showKitError(error);
     return null;
   }
 }
@@ -338,6 +358,14 @@ function setControls({ deal, skip, replay }) {
   $('replay-btn').disabled = !replay;
 }
 
+// A control that was just disabled or hidden drops focus to <body>. Hand focus to the next
+// usable control, but only when focus was on one of the three buttons (or lost).
+function moveFocusTo(id) {
+  const active = document.activeElement;
+  const lost = !active || active === document.body || ['deal-btn', 'skip-btn', 'replay-btn'].includes(active.id);
+  if (lost) $(id).focus();
+}
+
 function setCounter(text) {
   $('pick-counter').textContent = text;
 }
@@ -409,6 +437,7 @@ function finish({ skipped }) {
   player.phase = 'done';
   setCounter('');
   setControls({ deal: false, skip: false, replay: true });
+  moveFocusTo('replay-btn');
   onFinished({ skipped });
 }
 
@@ -424,6 +453,7 @@ function deal() {
   const run = player.run;
   player.phase = 'playing';
   setControls({ deal: false, skip: true, replay: false });
+  moveFocusTo('skip-btn');
   renderRight(0);
   for (let k = 1; k <= total; k += 1) {
     const start = (k - 1) * (PICK_MS + GAP_MS);
@@ -456,12 +486,14 @@ function replay() {
   setCounter('');
   renderRight(0);
   setControls({ deal: true, skip: false, replay: false });
+  moveFocusTo('deal-btn');
 }
 
 function init() {
+  if (importFailed) return; // the fallback message is already showing
   renderHoursTable();
   const state = buildState();
-  if (!state) return; // task 20: show the error fallback
+  if (!state) return; // callKit already showed the fallback
   currentState = state;
   renderNaive(state);
   renderRight(0);

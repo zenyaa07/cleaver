@@ -231,6 +231,57 @@
         "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
         "timestamp": 1795649387578
       }
+    ],
+    "20. Add the kit-error fallback message and console logging _R15_": [
+      {
+        "executionId": "8cd1420a-eba3-4e0c-b580-8d5294b88185",
+        "chatSessionId": "sess_2e88b548-93fa-4d75-b1ae-69bcf67b4efc",
+        "timestamp": 1795657230243
+      },
+      {
+        "executionId": "8cd1420a-eba3-4e0c-b580-8d5294b88185",
+        "chatSessionId": "sess_2e88b548-93fa-4d75-b1ae-69bcf67b4efc",
+        "timestamp": 1795657281038
+      }
+    ],
+    "21. Verify on a local static server: full run, Skip, Replay, reduced motion, keyboard only, widths 360px, 768px and 1280px; grep `apps/agents` for em dashes and `tailwind`; grep for hard-coded `39`, `38` and `18 h`, and confirm no EF1 badge appears under the left column _R7 to R14, R16.6_": [
+      {
+        "executionId": "3f9609bb-119d-456d-8455-514673a11006",
+        "chatSessionId": "sess_2e88b548-93fa-4d75-b1ae-69bcf67b4efc",
+        "timestamp": 1795657552355
+      },
+      {
+        "executionId": "3f9609bb-119d-456d-8455-514673a11006",
+        "chatSessionId": "sess_2e88b548-93fa-4d75-b1ae-69bcf67b4efc",
+        "timestamp": 1795657991879
+      }
+    ],
+    "22. Run `npm test` and confirm the kit, MCP and preset suites are green _R16.5_": [
+      {
+        "executionId": "2fb21dee-253d-4f94-8127-c5d7920801cb",
+        "chatSessionId": "sess_9caeb8f4-16b3-48cd-8391-b769d0e80d85",
+        "timestamp": 1795659338486
+      },
+      {
+        "executionId": "2fb21dee-253d-4f94-8127-c5d7920801cb",
+        "chatSessionId": "sess_9caeb8f4-16b3-48cd-8391-b769d0e80d85",
+        "timestamp": 1795659389415
+      },
+      {
+        "executionId": "1167a69a-09ba-4841-a71c-f693fa4fed20",
+        "chatSessionId": "sess_6a656f08-eafd-4a63-b090-0c2599c692ba",
+        "timestamp": 1795659395912
+      },
+      {
+        "executionId": "28b71075-4487-4f1b-a602-bbef4276a811",
+        "chatSessionId": "sess_ab82a3a6-520c-4168-bd4d-61a102a6d116",
+        "timestamp": 1795659548253
+      },
+      {
+        "executionId": "491e9a58-36a2-4deb-bb1d-6f457356a801",
+        "chatSessionId": "sess_9caeb8f4-16b3-48cd-8391-b769d0e80d85",
+        "timestamp": 1795659563801
+      }
     ]
   }
 }

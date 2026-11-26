@@ -25,6 +25,6 @@
 - [x] 17. Add the pick animation: Deal, Skip to end, Replay, pick counter, ghost hop and eye look, bar growth from each pick's `totals` (the app sums nothing), 900ms and 300ms timing, reduced-motion path _R9.5 to R9.9, R10.4, R13.5_
 - [x] 18. Add the headline from `compareSlowest` (rounded, with "Naive: A h. Fair: B h."), the not-finished state, the not-greater-than-zero state, the live announcements _R11, R14.2_
 - [x] 19. Add EF1 badges per pair under the right column only, with pass and fail icons, the detail reveal on focus or activation, and the delayed appearance after the last pick _R12_
-- [ ] 20. Add the kit-error fallback message and console logging _R15_
-- [ ] 21. Verify on a local static server: full run, Skip, Replay, reduced motion, keyboard only, widths 360px, 768px and 1280px; grep `apps/agents` for em dashes and `tailwind`; grep for hard-coded `39`, `38` and `18 h`, and confirm no EF1 badge appears under the left column _R7 to R14, R16.6_
-- [ ] 22. Run `npm test` and confirm the kit, MCP and preset suites are green _R16.5_
+- [x] 20. Add the kit-error fallback message and console logging _R15_
+- [x] 21. Verify on a local static server: full run, Skip, Replay, reduced motion, keyboard only, widths 360px, 768px and 1280px; grep `apps/agents` for em dashes and `tailwind`; grep for hard-coded `39`, `38` and `18 h`, and confirm no EF1 badge appears under the left column _R7 to R14, R16.6_
+- [x] 22. Run `npm test` and confirm the kit, MCP and preset suites are green _R16.5_

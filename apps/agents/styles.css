@@ -122,7 +122,8 @@
 
 /* Agents-only tokens, built on the shared ones */
 :root {
-  --duration-pick: 900ms; /* one pick; the 300ms gap between picks is sequenced in JS */
+  --duration-pick: 900ms;
+  /* one pick; the 300ms gap between picks is sequenced in JS */
   --size-bar-height: 16px;
   --size-ghost: 56px;
   --size-pick-badge: 24px;
@@ -400,6 +401,11 @@ button {
     box-shadow var(--duration-fast) var(--ease-out);
 }
 
+/* display: inline-flex above would otherwise override the hidden attribute (Skip must be hidden) */
+.btn[hidden] {
+  display: none;
+}
+
 .btn:hover {
   background-color: var(--color-brass);
 }
@@ -462,9 +468,17 @@ button {
   background-color: var(--color-surface-container-low);
 }
 
-.agent-row[data-agent="0"] { --accent: var(--accent-pixel); }
-.agent-row[data-agent="1"] { --accent: var(--accent-sage); }
-.agent-row[data-agent="2"] { --accent: var(--accent-bolt); }
+.agent-row[data-agent="0"] {
+  --accent: var(--accent-pixel);
+}
+
+.agent-row[data-agent="1"] {
+  --accent: var(--accent-sage);
+}
+
+.agent-row[data-agent="2"] {
+  --accent: var(--accent-bolt);
+}
 
 /* Picker gets a brass ring, so the cue is not motion alone */
 .agent-row.is-picking {
@@ -496,10 +510,23 @@ button {
 }
 
 @keyframes ghost-hop {
-  0%, 100% { transform: translateY(0); }
-  25% { transform: translateY(calc(var(--space-sm) * -1)); }
-  50% { transform: translateY(0); }
-  75% { transform: translateY(calc(var(--space-xs) * -1)); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  25% {
+    transform: translateY(calc(var(--space-sm) * -1));
+  }
+
+  50% {
+    transform: translateY(0);
+  }
+
+  75% {
+    transform: translateY(calc(var(--space-xs) * -1));
+  }
 }
 
 .agent-body {
@@ -556,6 +583,8 @@ button {
 }
 
 .ticket-hours {
+  flex: none;
+  white-space: nowrap;
   color: var(--color-on-paper-dim);
   font-size: var(--font-size-label-md);
   font-weight: var(--font-weight-semibold);
@@ -582,8 +611,15 @@ button {
 }
 
 @keyframes ticket-arrive {
-  from { opacity: 0; transform: translateY(var(--space-md)); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-md));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ---------- Unassigned pool ---------- */
@@ -754,7 +790,7 @@ button {
 
 .ef1-item:focus-within .ef1-detail,
 .ef1-item.is-open .ef1-detail,
-.ef1-badge[aria-expanded="true"] + .ef1-detail {
+.ef1-badge[aria-expanded="true"]+.ef1-detail {
   display: block;
 }
 
@@ -830,6 +866,8 @@ button {
   color: var(--color-on-paper);
 }
 
+.columns[hidden],
+.headline-block[hidden],
 .error-message[hidden] {
   display: none;
 }
