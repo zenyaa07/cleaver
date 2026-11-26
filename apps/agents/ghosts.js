@@ -1,4 +1,4 @@
-// Ghost art for the Kiro crew. Pure markup: no fairness logic, no DOM access at import time.
+// Ghost art for Ghost Crew. Pure markup: no fairness logic, no DOM access at import time.
 // Style follows apps/chores/mockups/mascot.svg: pale metal body gradient, dark outline,
 // bevel highlight, brass rivet, white eyes with a dark pupil and glints, rosy cheeks.
 // Each ghost has its own silhouette (three unequal hem lobes, one stubby arm) and a tilted
