@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { cutAndChoose, roundRobin, naiveSplit, describeCut, evaluateAllocation, chooseFor, evaluateEF1, compareSlowest, roundRobinPicks } from './fair.js';
+import { cutAndChoose, roundRobin, naiveSplit, describeCut, evaluateAllocation, chooseFor, evaluateEF1, compareSlowest, roundRobinPicks, plateTotals, pickOrder, cutterEnvies, nextCutter } from './fair.js';
 
 // ---------- helpers ----------
 
@@ -784,5 +784,212 @@ describe('roundRobinPicks', () => {
     expect(() => roundRobinPicks([1], [[1, 2]])).toThrow(RangeError);
     expect(() => roundRobinPicks([1], [[-1]])).toThrow(RangeError);
     expect(() => roundRobinPicks([1], [[Infinity]])).toThrow(RangeError);
+  });
+});
+
+// ---------- plateTotals ----------
+
+describe('plateTotals', () => {
+  it('sums ratings per plate, skips null, empty plates are 0', () => {
+    expect(plateTotals([1, 2, 3, 4], [0, 2, null, 0], 3)).toEqual([5, 0, 2]);
+    expect(plateTotals([], [], 2)).toEqual([0, 0]);
+  });
+
+  it('throws TypeError for non-array ratings or plateOf', () => {
+    expect(() => plateTotals('x', [], 1)).toThrow(TypeError);
+    expect(() => plateTotals([], undefined, 1)).toThrow(TypeError);
+  });
+
+  it('throws RangeError for bad ratings or length mismatch', () => {
+    expect(() => plateTotals([1], [0, 0], 1)).toThrow(RangeError);
+    expect(() => plateTotals([-1], [0], 1)).toThrow(RangeError);
+    expect(() => plateTotals([NaN], [0], 1)).toThrow(RangeError);
+    expect(() => plateTotals([Infinity], [0], 1)).toThrow(RangeError);
+  });
+
+  it('throws RangeError for bad n', () => {
+    expect(() => plateTotals([], [], 0)).toThrow(RangeError);
+    expect(() => plateTotals([], [], 1.5)).toThrow(RangeError);
+    expect(() => plateTotals([], [], '2')).toThrow(RangeError);
+  });
+
+  it('throws RangeError for bad plateOf entries', () => {
+    expect(() => plateTotals([1], [2], 2)).toThrow(RangeError);
+    expect(() => plateTotals([1], [-1], 2)).toThrow(RangeError);
+    expect(() => plateTotals([1], [0.5], 2)).toThrow(RangeError);
+    expect(() => plateTotals([1], [undefined], 2)).toThrow(RangeError);
+  });
+
+  // **Validates: Requirements 2.11, 7.1, 7.2, 7.4**
+  it('totals equal per-plate sums, add up to the placed ratings, ignore null, and do not mutate', () => {
+    const scenario = fc.integer({ min: 1, max: 5 }).chain((n) =>
+      fc.array(
+        fc.record({
+          r: fc.integer({ min: 0, max: 100 }),
+          p: fc.option(fc.integer({ min: 0, max: n - 1 }), { nil: null }),
+        }),
+        { maxLength: 20 },
+      ).map((bites) => ({ n, ratings: bites.map((b) => b.r), plateOf: bites.map((b) => b.p) })),
+    );
+    fc.assert(
+      fc.property(scenario, ({ n, ratings, plateOf }) => {
+        const r0 = [...ratings];
+        const p0 = [...plateOf];
+        const totals = plateTotals(ratings, plateOf, n);
+        expect(totals).toHaveLength(n);
+        for (let p = 0; p < n; p++) {
+          expect(totals[p]).toBe(ratings.reduce((s, r, i) => (plateOf[i] === p ? s + r : s), 0));
+        }
+        const placed = ratings.reduce((s, r, i) => (plateOf[i] === null ? s : s + r), 0);
+        expect(totals.reduce((s, t) => s + t, 0)).toBe(placed);
+        expect(ratings).toEqual(r0);
+        expect(plateOf).toEqual(p0);
+      }),
+    );
+  });
+});
+
+// ---------- pickOrder ----------
+
+describe('pickOrder', () => {
+  it('n = 1 gives [0]', () => {
+    expect(pickOrder(1, 0)).toEqual([0]);
+  });
+
+  it('n = 2 gives the other roommate, then the cutter', () => {
+    expect(pickOrder(2, 0)).toEqual([1, 0]);
+    expect(pickOrder(2, 1)).toEqual([0, 1]);
+  });
+
+  it('n = 4 walks forward from the cutter and ends on the cutter', () => {
+    expect(pickOrder(4, 0)).toEqual([1, 2, 3, 0]);
+    expect(pickOrder(4, 1)).toEqual([2, 3, 0, 1]);
+  });
+
+  it('wraps from D to A when D cuts', () => {
+    expect(pickOrder(4, 3)).toEqual([0, 1, 2, 3]);
+  });
+
+  it('rejects bad input', () => {
+    for (const n of [0, -1, 1.5, NaN, Infinity, '2', undefined, null]) {
+      expect(() => pickOrder(n, 0)).toThrow(RangeError);
+    }
+    for (const cutter of [-1, 2, 1.5, NaN, '0', undefined, null]) {
+      expect(() => pickOrder(2, cutter)).toThrow(RangeError);
+    }
+  });
+
+  // **Validates: Requirements 3.2, 3.3**
+  it('is a permutation of 0..n-1, starts after the cutter, cutter last', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 12 }).chain((n) =>
+          fc.record({ n: fc.constant(n), cutter: fc.integer({ min: 0, max: n - 1 }) }),
+        ),
+        ({ n, cutter }) => {
+          const order = pickOrder(n, cutter);
+          expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: n }, (_, i) => i));
+          expect(order[n - 1]).toBe(cutter);
+          if (n > 1) expect(order[0]).toBe((cutter + 1) % n);
+        },
+      ),
+    );
+  });
+});
+
+// ---------- cutterEnvies ----------
+
+describe('cutterEnvies', () => {
+  it('equal totals give false', () => {
+    expect(cutterEnvies([3, 3, 3], 1)).toBe(false);
+    expect(cutterEnvies([0, 0], 0)).toBe(false);
+  });
+
+  it('true when another plate is strictly lower, false when own is the minimum', () => {
+    expect(cutterEnvies([2, 5], 1)).toBe(true);
+    expect(cutterEnvies([2, 5], 0)).toBe(false);
+    expect(cutterEnvies([7], 0)).toBe(false);
+  });
+
+  it('uses the plate index, not the roommate index', () => {
+    const totals = [5, 4, 1];
+    expect(cutterEnvies(totals, 2)).toBe(false);
+    expect(cutterEnvies(totals, 0)).toBe(true);
+  });
+
+  it('rejects bad input', () => {
+    for (const totals of [undefined, null, 'abc', 5, {}]) {
+      expect(() => cutterEnvies(totals, 0)).toThrow(TypeError);
+    }
+    for (const totals of [[], [-1, 2], [NaN], [Infinity, 1], ['1', 2]]) {
+      expect(() => cutterEnvies(totals, 0)).toThrow(RangeError);
+    }
+    for (const cutterPlate of [-1, 2, 1.5, NaN, '0', undefined, null]) {
+      expect(() => cutterEnvies([1, 2], cutterPlate)).toThrow(RangeError);
+    }
+  });
+
+  // **Validates: Requirements 5.1, 5.2, 5.4**
+  it('never true when own plate is a minimum, true exactly when another is strictly lower', () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.integer({ min: 0, max: 20 }), { minLength: 1, maxLength: 8 }).chain((totals) =>
+          fc.record({
+            totals: fc.constant(totals),
+            cutterPlate: fc.integer({ min: 0, max: totals.length - 1 }),
+          }),
+        ),
+        ({ totals, cutterPlate }) => {
+          const copy = [...totals];
+          const result = cutterEnvies(totals, cutterPlate);
+          expect(totals).toEqual(copy);
+          if (totals[cutterPlate] === Math.min(...totals)) expect(result).toBe(false);
+          expect(result).toBe(totals.some((t, j) => j !== cutterPlate && t < totals[cutterPlate]));
+        },
+      ),
+    );
+  });
+});
+
+// ---------- nextCutter ----------
+
+describe('nextCutter', () => {
+  it('moves to the next roommate', () => {
+    expect(nextCutter(0, 4)).toBe(1);
+    expect(nextCutter(2, 4)).toBe(3);
+  });
+  it('wraps from the last roommate to 0', () => {
+    expect(nextCutter(3, 4)).toBe(0);
+    expect(nextCutter(1, 2)).toBe(0);
+  });
+  it('returns 0 for n = 1', () => {
+    expect(nextCutter(0, 1)).toBe(0);
+  });
+  it('throws RangeError for a bad n or cutter', () => {
+    for (const n of [0, -1, 1.5, NaN, Infinity, '3', undefined, null]) {
+      expect(() => nextCutter(0, n)).toThrow(RangeError);
+    }
+    for (const cutter of [-1, 3, 1.5, NaN, '0', undefined, null]) {
+      expect(() => nextCutter(cutter, 3)).toThrow(RangeError);
+    }
+  });
+  // **Validates: Requirements 6.2, 6.5**
+  it('stays in 0..n-1 and returns to the start after n weeks', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 12 }).chain((n) =>
+          fc.record({ n: fc.constant(n), start: fc.integer({ min: 0, max: n - 1 }) }),
+        ),
+        ({ n, start }) => {
+          let c = start;
+          for (let k = 0; k < n; k++) {
+            c = nextCutter(c, n);
+            expect(c).toBeGreaterThanOrEqual(0);
+            expect(c).toBeLessThan(n);
+          }
+          expect(c).toBe(start);
+        },
+      ),
+    );
   });
 });

@@ -330,3 +330,91 @@ export function compareSlowest(items, costsPerAgent, baselineBundles, fairBundle
     baselineFinish === 0 ? 0 : ((baselineFinish - fairFinish) / baselineFinish) * 100;
   return { baselineFinish, fairFinish, percentSooner };
 }
+
+/**
+ * Sum ratings per plate. `plateOf[i]` is the plate index of bite i, or `null`
+ * when the bite is still in the tray (counts nowhere). Empty plates total 0.
+ * Does not mutate its arguments.
+ * @param {number[]} ratings one rating per bite
+ * @param {Array<number|null>} plateOf plate index (0..n-1) or null per bite
+ * @param {number} n integer >= 1, the number of plates
+ * @returns {number[]} n totals
+ */
+export function plateTotals(ratings, plateOf, n) {
+  if (!Array.isArray(ratings)) {
+    throw new TypeError('ratings must be an array');
+  }
+  if (!Array.isArray(plateOf)) {
+    throw new TypeError('plateOf must be an array');
+  }
+  checkRatings('ratings', ratings, plateOf.length);
+  if (!Number.isInteger(n) || n < 1) {
+    throw new RangeError('n must be an integer >= 1');
+  }
+  const totals = new Array(n).fill(0);
+  for (let i = 0; i < plateOf.length; i++) {
+    const p = plateOf[i];
+    if (p === null) continue;
+    if (!Number.isInteger(p) || p < 0 || p >= n) {
+      throw new RangeError('plateOf must hold null or an integer in 0..n-1');
+    }
+    totals[p] += ratings[i];
+  }
+  return totals;
+}
+
+/**
+ * The order roommates pick plates in: the roommate after the cutter first,
+ * wrapping around, with the cutter last. For n = 1 it returns [0].
+ * @param {number} n integer >= 1, the number of roommates
+ * @param {number} cutter integer in 0..n-1
+ * @returns {number[]} n roommate indexes
+ */
+export function pickOrder(n, cutter) {
+  if (!Number.isInteger(n) || n < 1) {
+    throw new RangeError('n must be an integer >= 1');
+  }
+  if (!Number.isInteger(cutter) || cutter < 0 || cutter >= n) {
+    throw new RangeError('cutter must be an integer in 0..n-1');
+  }
+  return Array.from({ length: n }, (_, k) => (cutter + 1 + k) % n);
+}
+
+/**
+ * Whether the cutter would swap plates: true exactly when some other plate has
+ * a strictly lower total than the cutter's own. Equal totals return false.
+ * `cutterPlate` is the index of the plate the cutter holds, not the cutter's
+ * roommate index. Does not mutate `totals`.
+ * @param {number[]} totals one total per plate
+ * @param {number} cutterPlate integer in 0..totals.length-1
+ * @returns {boolean}
+ */
+export function cutterEnvies(totals, cutterPlate) {
+  if (!Array.isArray(totals)) {
+    throw new TypeError('totals must be an array');
+  }
+  if (totals.length === 0) {
+    throw new RangeError('totals must not be empty');
+  }
+  checkRatings('totals', totals, totals.length);
+  if (!Number.isInteger(cutterPlate) || cutterPlate < 0 || cutterPlate >= totals.length) {
+    throw new RangeError('cutterPlate must be an integer in 0..totals.length-1');
+  }
+  return totals.some((t, j) => j !== cutterPlate && t < totals[cutterPlate]);
+}
+
+/**
+ * The next cutter: `(cutter + 1) % n`, wrapping from the last roommate to 0.
+ * @param {number} cutter integer in 0..n-1
+ * @param {number} n integer >= 1, the number of roommates
+ * @returns {number}
+ */
+export function nextCutter(cutter, n) {
+  if (!Number.isInteger(n) || n < 1) {
+    throw new RangeError('n must be an integer >= 1');
+  }
+  if (!Number.isInteger(cutter) || cutter < 0 || cutter >= n) {
+    throw new RangeError('cutter must be an integer in 0..n-1');
+  }
+  return (cutter + 1) % n;
+}
