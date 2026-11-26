@@ -125,6 +125,112 @@
         "chatSessionId": "sess_cbb0f55b-a2fa-4f38-82af-48c29797cc8c",
         "timestamp": 1795598465099
       }
+    ],
+    "12. Create `styles.css`: tokens copied from the chores app, walnut shell, tickets, bars, badges, focus ring, buttons at least 44px, single reduced-motion block _R7, R14.3_": [
+      {
+        "executionId": "a54dece2-fda5-4cec-8a95-1afc7b11f4da",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795647802693
+      },
+      {
+        "executionId": "a54dece2-fda5-4cec-8a95-1afc7b11f4da",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795648117442
+      },
+      {
+        "executionId": "4e2543d8-11dd-4745-ac4a-d16b5a0e3dc8",
+        "chatSessionId": "sess_afef8045-ad22-4bac-b179-34a98a2e831e",
+        "timestamp": 1795648136327
+      },
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795648572622
+      }
+    ],
+    "13. Create `ghosts.js` and review the three ghosts against `mockups/mascot.svg` for style and against the Kiro logo for difference: unique gradient ids, accessory per role, accessible names _R13_": [
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795648583119
+      },
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795648676819
+      }
+    ],
+    "14. Create `index.html`: header with \"Simulated\" label, headline area, two columns, hours table with the \"Simulated estimates\" heading, EF1 explainer, live region _R7, R8.3, R8.4, R11.4, R12.7_": [
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795648742421
+      },
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795648851431
+      }
+    ],
+    "15. In `app.js`, render the naive column and its bars from `naiveSplit` and `evaluateEF1` (no EF1 badges on this column), with the shared scale and the \"Slowest\" mark _R9.1 to R9.4, R10, R12.8_": [
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795648856890
+      },
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795648948651
+      }
+    ],
+    "16. Render the fair column from `roundRobinPicks` and `roundRobin`: pool, pick numbers, `renderRight(picksShown)` as a pure render _R9.2, R9.4, R9.10_": [
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795648953266
+      },
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795649044207
+      }
+    ],
+    "17. Add the pick animation: Deal, Skip to end, Replay, pick counter, ghost hop and eye look, bar growth from each pick's `totals` (the app sums nothing), 900ms and 300ms timing, reduced-motion path _R9.5 to R9.9, R10.4, R13.5_": [
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795649049371
+      },
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795649183750
+      }
+    ],
+    "18. Add the headline from `compareSlowest` (rounded, with \"Naive: A h. Fair: B h.\"), the not-finished state, the not-greater-than-zero state, the live announcements _R11, R14.2_": [
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795649188312
+      },
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795649298183
+      }
+    ],
+    "19. Add EF1 badges per pair under the right column only, with pass and fail icons, the detail reveal on focus or activation, and the delayed appearance after the last pick _R12_": [
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795649302605
+      },
+      {
+        "executionId": "a1816929-020f-4f26-b493-c4c383424181",
+        "chatSessionId": "sess_b06dbc3b-2070-4afe-a20e-e13049787282",
+        "timestamp": 1795649387578
+      }
     ]
   }
 }

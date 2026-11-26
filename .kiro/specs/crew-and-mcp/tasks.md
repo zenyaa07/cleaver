@@ -17,14 +17,14 @@
 
 ## Part 2: Agents app
 - [x] 11. Create `apps/agents/data.js` with the 9 tasks, 3 agents and hours, and `data.test.js` for the preset guard (order, shape, `percentSooner >= 25`, EF1 pass, different strengths) _R8, R16.4_
-- [ ] 12. Create `styles.css`: tokens copied from the chores app, walnut shell, tickets, bars, badges, focus ring, buttons at least 44px, single reduced-motion block _R7, R14.3_
-- [ ] 13. Create `ghosts.js` and review the three ghosts against `mockups/mascot.svg` for style and against the Kiro logo for difference: unique gradient ids, accessory per role, accessible names _R13_
-- [ ] 14. Create `index.html`: header with "Simulated" label, headline area, two columns, hours table with the "Simulated estimates" heading, EF1 explainer, live region _R7, R8.3, R8.4, R11.4, R12.7_
-- [ ] 15. In `app.js`, render the naive column and its bars from `naiveSplit` and `evaluateEF1` (no EF1 badges on this column), with the shared scale and the "Slowest" mark _R9.1 to R9.4, R10, R12.8_
-- [ ] 16. Render the fair column from `roundRobinPicks` and `roundRobin`: pool, pick numbers, `renderRight(picksShown)` as a pure render _R9.2, R9.4, R9.10_
-- [ ] 17. Add the pick animation: Deal, Skip to end, Replay, pick counter, ghost hop and eye look, bar growth from each pick's `totals` (the app sums nothing), 900ms and 300ms timing, reduced-motion path _R9.5 to R9.9, R10.4, R13.5_
-- [ ] 18. Add the headline from `compareSlowest` (rounded, with "Naive: A h. Fair: B h."), the not-finished state, the not-greater-than-zero state, the live announcements _R11, R14.2_
-- [ ] 19. Add EF1 badges per pair under the right column only, with pass and fail icons, the detail reveal on focus or activation, and the delayed appearance after the last pick _R12_
+- [x] 12. Create `styles.css`: tokens copied from the chores app, walnut shell, tickets, bars, badges, focus ring, buttons at least 44px, single reduced-motion block _R7, R14.3_
+- [x] 13. Create `ghosts.js` and review the three ghosts against `mockups/mascot.svg` for style and against the Kiro logo for difference: unique gradient ids, accessory per role, accessible names _R13_
+- [x] 14. Create `index.html`: header with "Simulated" label, headline area, two columns, hours table with the "Simulated estimates" heading, EF1 explainer, live region _R7, R8.3, R8.4, R11.4, R12.7_
+- [x] 15. In `app.js`, render the naive column and its bars from `naiveSplit` and `evaluateEF1` (no EF1 badges on this column), with the shared scale and the "Slowest" mark _R9.1 to R9.4, R10, R12.8_
+- [x] 16. Render the fair column from `roundRobinPicks` and `roundRobin`: pool, pick numbers, `renderRight(picksShown)` as a pure render _R9.2, R9.4, R9.10_
+- [x] 17. Add the pick animation: Deal, Skip to end, Replay, pick counter, ghost hop and eye look, bar growth from each pick's `totals` (the app sums nothing), 900ms and 300ms timing, reduced-motion path _R9.5 to R9.9, R10.4, R13.5_
+- [x] 18. Add the headline from `compareSlowest` (rounded, with "Naive: A h. Fair: B h."), the not-finished state, the not-greater-than-zero state, the live announcements _R11, R14.2_
+- [x] 19. Add EF1 badges per pair under the right column only, with pass and fail icons, the detail reveal on focus or activation, and the delayed appearance after the last pick _R12_
 - [ ] 20. Add the kit-error fallback message and console logging _R15_
 - [ ] 21. Verify on a local static server: full run, Skip, Replay, reduced motion, keyboard only, widths 360px, 768px and 1280px; grep `apps/agents` for em dashes and `tailwind`; grep for hard-coded `39`, `38` and `18 h`, and confirm no EF1 badge appears under the left column _R7 to R14, R16.6_
 - [ ] 22. Run `npm test` and confirm the kit, MCP and preset suites are green _R16.5_

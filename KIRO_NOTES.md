@@ -21,3 +21,4 @@ A log of where Kiro was right, where it was wrong, and what I learned.
 - Checked by comparing the vitest results cache time with the file save time.
 - Learned: PostFileSave fires only when the agent edits a file with its file-edit tool. Editor saves and shell writes do not count.
 - Workaround: `npx vitest --watch kit` for live red/green feedback.
+- Kiro blocks malformed MCP tool calls client-side, so bad-input checks live in server tests.

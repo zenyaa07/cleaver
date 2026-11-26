@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cleaver · The Kiro crew</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page" id="page">
+    <div class="shell">
+
+      <header class="shell-header">
+        <div class="shell-bar">
+          <div class="brand">
+            <h1 class="brand-title" id="page-title">The Kiro crew</h1>
+            <span class="sim-label" id="sim-label">Simulated</span>
+          </div>
+        </div>
+        <p class="guidance" id="guidance">Three simulated coding agents split nine sprint tasks. Compare dealing tasks in order with a fair round robin. No real agents run.</p>
+      </header>
+
+      <main class="shell-main" id="main">
+
+        <!-- Headline block: app.js fills the text once the right column has finished -->
+        <section class="headline-block" id="headline-block" aria-labelledby="headline-title">
+          <h2 class="visually-hidden" id="headline-title">Result</h2>
+          <p class="headline-figure" id="headline">Deal the picks to see the result</p>
+          <p class="headline-support" id="headline-support"></p>
+        </section>
+
+        <!-- Visually hidden polite live region for pick and result announcements -->
+        <p class="visually-hidden" id="live-region" role="status" aria-live="polite" aria-atomic="true"></p>
+
+        <!-- Error fallback (task 20 shows it and hides the columns) -->
+        <p class="error-message" id="error-message" role="alert" hidden>The crew could not be loaded. Reload the page.</p>
+
+        <div class="columns" id="columns">
+
+          <!-- Left: naive split (first in DOM, so it stacks first on narrow screens) -->
+          <section class="column column-naive" id="column-naive" aria-labelledby="naive-title">
+            <div class="column-head">
+              <h2 id="naive-title">Naive split</h2>
+            </div>
+            <p class="column-caption">Tasks dealt in order, hours ignored</p>
+            <ul class="agent-list" id="naive-agents" aria-label="Naive split, by agent"></ul>
+          </section>
+
+          <!-- Right: fair split -->
+          <section class="column column-fair" id="column-fair" aria-labelledby="fair-title">
+            <div class="column-head">
+              <h2 id="fair-title">Fair split</h2>
+              <div class="controls" id="fair-controls">
+                <button type="button" class="btn" id="deal-btn">Deal the picks</button>
+                <button type="button" class="btn btn-secondary" id="skip-btn" hidden>Skip to end</button>
+                <button type="button" class="btn btn-secondary" id="replay-btn" disabled>Replay</button>
+              </div>
+            </div>
+            <p class="column-caption">Round robin: each agent picks the task that costs it least</p>
+            <p class="column-caption" id="pick-counter" aria-hidden="true"></p>
+
+            <div class="pool" id="pool">
+              <h3 class="pool-label" id="pool-label">Unassigned</h3>
+              <ul class="ticket-list" id="pool-tickets" aria-labelledby="pool-label"></ul>
+            </div>
+
+            <ul class="agent-list" id="fair-agents" aria-label="Fair split, by agent"></ul>
+
+            <!-- EF1 badges: right column only, shown after the last pick settles -->
+            <ul class="ef1-list" id="ef1-badges" aria-label="EF1 check per agent pair" hidden></ul>
+          </section>
+        </div>
+
+        <!-- Hours table: app.js renders the header and rows from data.js -->
+        <section class="hours" id="hours" aria-labelledby="hours-title">
+          <div class="column-head">
+            <h2 id="hours-title">Estimated hours per task</h2>
+            <span class="sim-label" id="hours-sim-label">Simulated estimates</span>
+          </div>
+          <div class="table-wrap">
+            <table class="hours-table" id="hours-table">
+              <caption class="visually-hidden">Simulated estimates of hours each agent needs for each task. No real agents run.</caption>
+              <thead>
+                <tr id="hours-head"></tr>
+              </thead>
+              <tbody id="hours-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- EF1 explainer -->
+        <section class="explainer" id="ef1-explainer" aria-labelledby="ef1-explainer-title">
+          <h3 class="visually-hidden" id="ef1-explainer-title">What EF1 means</h3>
+          <p>EF1 means nobody would prefer another agent's bundle after dropping one of their own tasks.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
