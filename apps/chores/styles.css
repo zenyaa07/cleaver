@@ -554,10 +554,12 @@ button {
   gap: var(--space-md);
   text-align: center;
 }
-.result-head h1 {
+.result-title-row {
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
+}
+.result-head h1 {
   animation: fade-in var(--duration-base) var(--ease-out) both;
 }
 .result-support {
@@ -630,6 +632,56 @@ button {
   justify-content: center;
 }
 
+/* Envy ghost */
+.result-head {
+  position: relative;
+}
+.envy-ghost-slot--free {
+  position: absolute;
+  top: var(--space-xl);
+  left: calc(50% + 120px);
+  pointer-events: none;
+}
+.result-card {
+  position: relative;
+}
+.envy-ghost-slot--peek {
+  position: absolute;
+  top: -56px;
+  height: 56px;
+  width: 64px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.result-a .envy-ghost-slot--peek {
+  left: var(--space-lg);
+}
+.result-b .envy-ghost-slot--peek {
+  right: var(--space-lg);
+}
+.envy-ghost {
+  display: block;
+  margin-inline: auto;
+}
+.envy-ghost--peek {
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  transform: translateY(8px);
+  animation: ghost-peek var(--duration-slow) var(--ease-out) var(--duration-slow) backwards;
+}
+@keyframes ghost-peek {
+  from { transform: translateY(100%); }
+  to { transform: translateY(8px); }
+}
+.envy-ghost--leave {
+  opacity: 0;
+  animation: ghost-leave 600ms ease-in both;
+}
+@keyframes ghost-leave {
+  from { opacity: 1; transform: translate(0, 0); }
+  to { opacity: 0; transform: translate(var(--space-lg), calc(var(--space-xl) * -1)); }
+}
 /* ---------- Reduced motion (the only such block) ---------- */
 @media (prefers-reduced-motion: reduce) {
 
@@ -649,6 +701,17 @@ button {
 
   /* No lift scale under reduced motion. The ghost still shows the shadow so the held ticket reads. */
   .drag-ghost.is-lifted {
+    transform: none;
+  }
+  .envy-ghost--peek,
+  .envy-ghost--leave {
+    animation: none !important;
+  }
+  .envy-ghost--peek {
+    transform: translateY(8px);
+  }
+  .envy-ghost--leave {
+    opacity: 0;
     transform: none;
   }
 }

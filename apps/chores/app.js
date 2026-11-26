@@ -679,6 +679,24 @@ function fillResultList(el, names) {
   }
 }
 
+// Envy ghost: reflects the evaluateAllocation result only. Nothing is computed here.
+function placeEnvyGhost(slotId, label, className) {
+  const slot = $(slotId);
+  slot.replaceChildren();
+  const ghost = $('envy-ghost-template').content.firstElementChild.cloneNode(true);
+  ghost.setAttribute('aria-label', label);
+  ghost.classList.add(className);
+  slot.append(ghost);
+}
+function renderEnvyGhost(ev) {
+  for (const id of ['ghost-slot-free', 'ghost-slot-a', 'ghost-slot-b']) $(id).replaceChildren();
+  if (ev.envyFree) {
+    placeEnvyGhost('ghost-slot-free', 'Envy ghost: nobody would swap', 'envy-ghost--leave');
+    return;
+  }
+  if (!ev.envyFreeA) placeEnvyGhost('ghost-slot-a', 'Envy ghost: A would swap', 'envy-ghost--peek');
+  if (!ev.envyFreeB) placeEnvyGhost('ghost-slot-b', 'Envy ghost: B would swap', 'envy-ghost--peek');
+}
 function renderResult() {
   // Loads and envy come from the kit, judged on B's actual pick.
   const ev = evaluateAllocation(items, state.ratingsA, state.ratingsB, state.allocation);
@@ -691,12 +709,13 @@ function renderResult() {
   $('result-a-load').textContent = `${ev.loadA} pts load`;
   $('result-b-load').textContent = `${ev.loadB} pts load`;
 
+  renderEnvyGhost(ev);
   const mascot = $('mascot');
   mascot.classList.remove('mascot--hop');
   // The check and its "checked" text exist only when the split is envy-free.
   $('result-check')?.remove();
   if (ev.envyFree) {
-    $('title-result').append($('check-template').content.cloneNode(true));
+    $('result-title-row').append($('check-template').content.cloneNode(true));
   }
   if (ev.envyFree) {
     $('result-headline').textContent = 'Nobody would swap';

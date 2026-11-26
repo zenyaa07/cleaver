@@ -330,9 +330,11 @@
         <section class="step step-result" id="step-result" aria-labelledby="title-result" data-step="4" hidden>
           <div class="result-head">
             <div class="mascot-slot mascot-slot--large" data-mascot-slot="result"></div>
-            <h1 id="title-result" tabindex="-1">
-              <span id="result-headline">Nobody would swap</span>
-            </h1>
+            <div class="result-title-row" id="result-title-row">
+              <h1 id="title-result" tabindex="-1">
+                <span id="result-headline">Nobody would swap</span>
+              </h1>
+            </div>
             <template id="check-template">
               <span class="check" id="result-check">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -341,11 +343,26 @@
                 <span class="visually-hidden">checked</span>
               </span>
             </template>
+            <template id="envy-ghost-template">
+              <svg class="envy-ghost" viewBox="0 0 64 72" width="56" height="63" fill="none" role="img" focusable="false">
+                <path d="M10 66 V32 C10 16 20 6 32 6 C44 6 54 16 54 32 V66 L46.5 59 L39 66 L32 59 L25 66 L17.5 59 Z" fill="#FBF7EE" stroke="#3B240A" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M16 30 C17 19 23 12 31 11" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="24" cy="31" r="6" fill="#3FAE5A" stroke="#3B240A" stroke-width="1.8"/>
+                <circle cx="41" cy="31" r="6" fill="#3FAE5A" stroke="#3B240A" stroke-width="1.8"/>
+                <circle cx="25.4" cy="32" r="2.4" fill="#10321A"/>
+                <circle cx="42.4" cy="32" r="2.4" fill="#10321A"/>
+                <circle cx="22.8" cy="29" r="1.3" fill="#FFFFFF"/>
+                <circle cx="39.8" cy="29" r="1.3" fill="#FFFFFF"/>
+                <path d="M26 44 C29 41.5 36 41.5 39 44" stroke="#3B240A" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </template>
+            <div class="envy-ghost-slot envy-ghost-slot--free" id="ghost-slot-free"></div>
             <p class="result-support" id="result-support">Each of you would keep your own chores instead of trading.</p>
           </div>
 
           <div class="columns result-columns">
             <section class="result-card result-a" aria-labelledby="result-a-title">
+              <div class="envy-ghost-slot envy-ghost-slot--peek" id="ghost-slot-a"></div>
               <header class="result-card-head">
                 <h2 id="result-a-title">Roommate A</h2>
                 <span class="result-meta" id="result-a-meta">Plate 1 · 0 chores</span>
@@ -355,6 +372,7 @@
             </section>
 
             <section class="result-card result-b" aria-labelledby="result-b-title">
+              <div class="envy-ghost-slot envy-ghost-slot--peek" id="ghost-slot-b"></div>
               <header class="result-card-head">
                 <h2 id="result-b-title">Roommate B</h2>
                 <span class="result-meta" id="result-b-meta">Plate 2 · 0 chores</span>
