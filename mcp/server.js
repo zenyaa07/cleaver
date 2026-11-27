@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { cutAndChoose, describeCut, roundRobin, evaluateEF1 } from '../kit/fair.js';
+import { cutAndChoose, describeCut, roundRobin, evaluateEF1, autoFillPlates, plateTotals } from '../kit/fair.js';
 
 export const SERVER_NAME = 'cleaver-fair';
 export const SERVER_VERSION = '1.0.0';
@@ -93,6 +93,11 @@ export const roundRobinInputSchema = z
       if (row.length !== v.items.length) lengthIssue(ctx, ['costsPerAgent', i], v.items.length);
     });
   });
+
+export const autoFillPlatesInputSchema = z.strictObject({
+  ratings: z.array(scoreSchema).max(100),
+  plateCount: z.number().int().min(1).max(LIMITS.maxAgents),
+});
 
 // ---- error formatting (R6.7) ----
 
@@ -248,12 +253,45 @@ export function registerRoundRobin(server) {
   );
 }
 
+// ---- auto_fill_plates ----
+// Loose registered shape for the same reason as cut_and_choose.
+const autoFillPlatesShape = {
+  ratings: z.unknown().describe(
+    `Array of 0 to 100 bite ratings (how much each bite is disliked), finite numbers from 0 to ${LIMITS.maxValue}.`,
+  ),
+  plateCount: z.unknown().describe(
+    `Number of plates to fill, an integer from 1 to ${LIMITS.maxAgents}.`,
+  ),
+};
+
+export const AUTO_FILL_PLATES_DESCRIPTION =
+  'Fill plates evenly for the Cut, Pick, Own rule. Bites go in order of rating, highest first, ' +
+  'each onto the plate with the lowest running total. Returns { plateOf, totals }: plateOf is the plate ' +
+  'index (from 0) of each bite in input order, and totals is the rating total of each plate.';
+
+export function registerAutoFillPlates(server) {
+  const handler = makeHandler('auto_fill_plates', autoFillPlatesInputSchema, (v) => {
+    const plateOf = autoFillPlates(v.ratings, v.plateCount);
+    const totals = plateTotals(v.ratings, plateOf, v.plateCount);
+    return { plateOf, totals };
+  });
+  server.registerTool(
+    'auto_fill_plates',
+    {
+      description: AUTO_FILL_PLATES_DESCRIPTION,
+      inputSchema: z.object(autoFillPlatesShape).passthrough(),
+    },
+    handler,
+  );
+}
+
 // ---- server ----
 
 export function createServer() {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
   registerCutAndChoose(server);
   registerRoundRobin(server);
+  registerAutoFillPlates(server);
   return server;
 }
 

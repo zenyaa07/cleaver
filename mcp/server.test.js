@@ -48,9 +48,9 @@ const validRR = {
 };
 
 describe('tool listing', () => {
-  it('lists both tools', async () => {
+  it('lists all three tools', async () => {
     const { tools } = await ctx.client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['cut_and_choose', 'round_robin']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['auto_fill_plates', 'cut_and_choose', 'round_robin']);
   });
 });
 
@@ -254,6 +254,36 @@ describe('R6 validation', () => {
   });
 });
 
+describe('auto_fill_plates validation', () => {
+  const bad = async (args, ...fragments) => {
+    const res = await call('auto_fill_plates', args);
+    expect(res.isError).toBe(true);
+    for (const f of fragments) expect(res.content[0].text).toContain(f);
+  };
+  it('rejects an unknown argument', async () => {
+    await bad({ ratings: [1], plateCount: 1, extra: 1 }, 'extra', 'unknown');
+  });
+  it('rejects plateCount 0 and 21, accepts 1 and 20', async () => {
+    await bad({ ratings: [1], plateCount: 0 }, 'plateCount');
+    await bad({ ratings: [1], plateCount: 21 }, 'plateCount');
+    for (const plateCount of [1, 20]) {
+      expect((await call('auto_fill_plates', { ratings: [1], plateCount })).isError).toBeFalsy();
+    }
+  });
+  it('rejects a negative rating with its path', async () => {
+    await bad({ ratings: [1, -1], plateCount: 2 }, 'ratings[1]');
+  });
+  it('rejects wrong types with paths', async () => {
+    await bad({ ratings: [1, 'x'], plateCount: 2 }, 'ratings[1]');
+    await bad({ ratings: 'abc', plateCount: 2 }, 'ratings');
+    await bad({ ratings: [1], plateCount: '2' }, 'plateCount');
+    await bad({ ratings: [1], plateCount: 1.5 }, 'plateCount');
+  });
+  it('rejects more than 100 ratings', async () => {
+    await bad({ ratings: new Array(101).fill(1), plateCount: 2 }, 'ratings');
+  });
+});
+
 describe('error mapping (R6.8, R6.9)', () => {
   const schema = z.strictObject({ x: z.number() });
   let stderrSpy;
@@ -322,7 +352,7 @@ describe('stdout hygiene', () => {
 });
 
 describe('stdio smoke test', () => {
-  it('spawns node mcp/server.js and lists both tools', async () => {
+  it('spawns node mcp/server.js and lists all three tools', async () => {
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: [serverPath],
@@ -332,7 +362,34 @@ describe('stdio smoke test', () => {
     try {
       await client.connect(transport);
       const { tools } = await client.listTools();
-      expect(tools.map((t) => t.name).sort()).toEqual(['cut_and_choose', 'round_robin']);
+      expect(tools.map((t) => t.name).sort()).toEqual(['auto_fill_plates', 'cut_and_choose', 'round_robin']);
+    } finally {
+      await client.close();
+    }
+  }, 20000);
+
+  it('calls auto_fill_plates over stdio and keeps stdout protocol-only', async () => {
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: [serverPath],
+      stderr: 'pipe',
+    });
+    const client = new Client({ name: 'smoke', version: '1.0.0' });
+    const stdoutLines = [];
+    try {
+      await client.connect(transport);
+      transport.onmessage = ((orig) => (msg) => {
+        stdoutLines.push(msg);
+        orig?.(msg);
+      })(transport.onmessage);
+      const res = await client.callTool({
+        name: 'auto_fill_plates',
+        arguments: { ratings: [5, 4, 3, 3, 2, 1], plateCount: 2 },
+      });
+      expect(res.isError).toBeFalsy();
+      expect(res.structuredContent).toEqual({ plateOf: [0, 1, 1, 0, 1, 0], totals: [9, 9] });
+      expect(JSON.parse(res.content[0].text)).toEqual(res.structuredContent);
+      expect(stdoutLines.every((m) => m.jsonrpc === '2.0')).toBe(true);
     } finally {
       await client.close();
     }

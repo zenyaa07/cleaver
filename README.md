@@ -36,6 +36,7 @@ The template splits by concern: `data.js` (constants), `state.js` (state and tra
 - `pickOrder`: who picks when, with the cutter last.
 - `cutterEnvies`: true if the cutter would swap for a lighter plate.
 - `nextCutter`: the next person to cut.
+- `autoFillPlates`: fills plates evenly, highest-rated bites first, each onto the lightest plate.
 
 ## MCP server
 
@@ -45,6 +46,7 @@ Tools:
 
 - `cut_and_choose`: takes `items`, `ratingsA`, `ratingsB` (dislike scores, higher is worse) and `splitByA` (true puts an item on plate 1). Returns `{ A, B, cut }`: the items each person gets, plus plate totals and the plate B took.
 - `round_robin`: takes `items` and `costsPerAgent` (one row of costs per agent, lower is better, row order is turn order). Returns `{ bundles, totals, ef1 }`: the tasks and total cost per agent, plus an envy-free-up-to-one-task check for every pair of agents.
+- `auto_fill_plates`: takes `ratings` (0 to 100 bite ratings, higher is worse) and `plateCount` (1 to 20). Returns `{ plateOf, totals }`: the plate index of each bite, and the rating total of each plate.
 
 **Use in Kiro.** The server is already configured in `.kiro/settings/mcp.json` and starts automatically in this workspace.
 
@@ -86,6 +88,18 @@ Result (the per-pair details under `ef1.pairs` are left out here):
   "totals": [4, 5, 1],
   "ef1": { "ef1": true, "pairs": [ "..." ] }
 }
+```
+
+An `auto_fill_plates` call, from a real run:
+
+```json
+{ "ratings": [5, 4, 3, 3, 2, 1], "plateCount": 2 }
+```
+
+Result:
+
+```json
+{ "plateOf": [0, 1, 1, 0, 1, 0], "totals": [9, 9] }
 ```
 
 ## Tests
