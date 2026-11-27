@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check new app folder",
+      "description": "When a new app folder appears under apps/, report missing kit import or README entry. Read-only.",
+      "trigger": "PostFileCreate",
+      "matcher": "apps[/\\\\][^/\\\\]+[/\\\\][^/\\\\]+$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file was created under apps/. If it is the first file of a new app folder apps/<name>/ (check with git status or by listing the folder), verify two things: (1) some JS or HTML file in that folder imports ../../kit/fair.js; (2) README.md lists <name>. Report which of these is missing. Do NOT edit any files; report only. If the folder already existed before, do nothing."
+      },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}

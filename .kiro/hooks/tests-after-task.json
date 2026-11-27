@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests after task",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run"
+      },
+      "description": "Runs npx vitest run after each task and reports pass or fail.",
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}
