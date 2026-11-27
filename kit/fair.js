@@ -418,3 +418,34 @@ export function nextCutter(cutter, n) {
   }
   return (cutter + 1) % n;
 }
+
+/**
+ * Fill plates greedily: bites go in order of rating, highest first (ties by
+ * lower index), each onto the plate with the lowest running total (ties to
+ * the lowest plate index). Returns the plate index of every bite.
+ * Does not mutate `ratings`.
+ * @param {number[]} ratings one rating per bite
+ * @param {number} plateCount integer >= 1
+ * @returns {number[]} plate index (0..plateCount-1) per bite
+ */
+export function autoFillPlates(ratings, plateCount) {
+  if (!Array.isArray(ratings)) {
+    throw new TypeError('ratings must be an array');
+  }
+  checkRatings('ratings', ratings, ratings.length);
+  if (!Number.isInteger(plateCount) || plateCount < 1) {
+    throw new RangeError('plateCount must be an integer >= 1');
+  }
+  const order = ratings.map((_, i) => i).sort((a, b) => ratings[b] - ratings[a] || a - b);
+  const totals = new Array(plateCount).fill(0);
+  const result = new Array(ratings.length);
+  for (const i of order) {
+    let best = 0;
+    for (let p = 1; p < plateCount; p++) {
+      if (totals[p] < totals[best]) best = p;
+    }
+    result[i] = best;
+    totals[best] += ratings[i];
+  }
+  return result;
+}

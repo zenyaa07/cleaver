@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { cutAndChoose, roundRobin, naiveSplit, describeCut, evaluateAllocation, chooseFor, evaluateEF1, compareSlowest, roundRobinPicks, plateTotals, pickOrder, cutterEnvies, nextCutter } from './fair.js';
+import { cutAndChoose, roundRobin, naiveSplit, describeCut, evaluateAllocation, chooseFor, evaluateEF1, compareSlowest, roundRobinPicks, plateTotals, pickOrder, cutterEnvies, nextCutter, autoFillPlates } from './fair.js';
 
 // ---------- helpers ----------
 
@@ -991,5 +991,68 @@ describe('nextCutter', () => {
         },
       ),
     );
+  });
+});
+
+// ---------- autoFillPlates ----------
+describe('autoFillPlates', () => {
+  it('gives a fixed array for [5,4,3,3,2,1] on 2 plates', () => {
+    const plateOf = autoFillPlates([5, 4, 3, 3, 2, 1], 2);
+    expect(plateOf).toEqual([0, 1, 1, 0, 1, 0]);
+    expect(plateTotals([5, 4, 3, 3, 2, 1], plateOf, 2)).toEqual([9, 9]);
+  });
+  it('breaks ties by index', () => {
+    expect(autoFillPlates([3, 3, 3], 2)).toEqual([0, 1, 0]);
+  });
+  it('returns [] for empty input', () => {
+    expect(autoFillPlates([], 3)).toEqual([]);
+  });
+  it('leaves plates empty when there are fewer bites than plates', () => {
+    expect(autoFillPlates([2, 1], 4)).toEqual([0, 1]);
+  });
+  it('throws TypeError for a non-array', () => {
+    expect(() => autoFillPlates('123', 2)).toThrow(TypeError);
+    expect(() => autoFillPlates(null, 2)).toThrow(TypeError);
+  });
+  it('throws RangeError for bad ratings or plate counts', () => {
+    expect(() => autoFillPlates([1, NaN], 2)).toThrow(RangeError);
+    expect(() => autoFillPlates([1, Infinity], 2)).toThrow(RangeError);
+    expect(() => autoFillPlates([1, -1], 2)).toThrow(RangeError);
+    expect(() => autoFillPlates([1], 0)).toThrow(RangeError);
+    expect(() => autoFillPlates([1], 1.5)).toThrow(RangeError);
+    expect(() => autoFillPlates([1], '2')).toThrow(RangeError);
+  });
+  it('does not mutate its input', () => {
+    const ratings = [1, 5, 3, 3];
+    const copy = [...ratings];
+    autoFillPlates(ratings, 2);
+    expect(ratings).toEqual(copy);
+  });
+  const ratingsArb = fc.array(fc.integer({ min: 0, max: 5 }), { maxLength: 24 });
+  const platesArb = fc.integer({ min: 1, max: 4 });
+  it('places every bite once with an in-range index', () => {
+    fc.assert(fc.property(ratingsArb, platesArb, (ratings, n) => {
+      const plateOf = autoFillPlates(ratings, n);
+      expect(plateOf).toHaveLength(ratings.length);
+      expect(plateOf.every((p) => Number.isInteger(p) && p >= 0 && p < n)).toBe(true);
+    }));
+  });
+  it('is deterministic', () => {
+    fc.assert(fc.property(ratingsArb, platesArb, (ratings, n) => {
+      expect(autoFillPlates(ratings, n)).toEqual(autoFillPlates(ratings, n));
+    }));
+  });
+  it('keeps max total minus min total within the largest rating', () => {
+    fc.assert(fc.property(fc.array(fc.integer({ min: 0, max: 5 }), { minLength: 1, maxLength: 24 }), fc.integer({ min: 2, max: 4 }), (ratings, n) => {
+      const totals = plateTotals(ratings, autoFillPlates(ratings, n), n);
+      expect(Math.max(...totals) - Math.min(...totals)).toBeLessThanOrEqual(Math.max(...ratings));
+    }));
+  });
+  it('gives equal totals on 2 plates for an even count of equal ratings', () => {
+    fc.assert(fc.property(fc.integer({ min: 0, max: 5 }), fc.integer({ min: 0, max: 12 }), (v, half) => {
+      const ratings = Array(half * 2).fill(v);
+      const totals = plateTotals(ratings, autoFillPlates(ratings, 2), 2);
+      expect(totals[0]).toBe(totals[1]);
+    }));
   });
 });
