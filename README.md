@@ -13,8 +13,10 @@ One person cuts the work into plates, one for each person. Everyone else picks a
 ## Make a new app
 
 1. Copy `apps/_template` to `apps/<name>`.
-2. Rename the title in `index.html` and change the item wording in `index.html` and `app.js`.
-3. Change which kit functions `app.js` calls. The template uses `plateTotals`, `pickOrder`, `cutterEnvies` and `nextCutter`. Apps never do the fairness math themselves.
+2. Rename the title in `index.html` and change the item wording in `index.html`, `data.js` and `render.js`.
+3. Change which kit functions `state.js` calls. The template uses `plateTotals`, `pickOrder`, `cutterEnvies` and `nextCutter`. Apps never do the fairness math themselves.
+
+The template splits by concern: `data.js` (constants), `state.js` (state and transitions, calls the kit), `render.js` (builds the DOM), `events.js` (listeners) and a thin `app.js` that only wires them.
 4. Run `npx http-server -p 5173 -c-1 .` from the repo root and open `/apps/<name>/`. Opening the file directly (`file://`) does not work, because browsers block ES module imports there.
 
 ## Kit

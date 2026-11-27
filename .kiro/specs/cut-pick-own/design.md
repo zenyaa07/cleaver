@@ -1,6 +1,6 @@
 # Design: Cut, Pick, Own
 
-Implements `requirements.md` in this folder (R1 to R13). Section 6 covers the editable chore list (R10). Sections 7 to 9 cover auto-fill (R11, R12), pick focus and the narrow dock (R13). Changes `kit/fair.js`, `kit/fair.test.js` and `apps/chores/`. Plain ES modules, no dependencies.
+Implements `requirements.md` in this folder (R1 to R14). Section 6 covers the editable chore list (R10). Sections 7 to 9 cover auto-fill (R11, R12), pick focus and the narrow dock (R13). Changes `kit/fair.js`, `kit/fair.test.js` and `apps/chores/`. Plain ES modules, no dependencies.
 
 ## 1. Kit helpers (`kit/fair.js`)
 
@@ -243,3 +243,24 @@ The speech-tail `.dock .coach::before` is already hidden under 768px. The existi
 
 ## 10. Bug: trailing separator on the parent label (R10.18)
 `biteRowLines` returns `parent: bite.chore` for a chopped bite. The "·" is removed from the string and the row shows "Dishes". `bites.test.js` assertions that expect "Bathroom ·" and "Fridge: deep clean ·" change to "Bathroom" and "Fridge: deep clean". R10.18 in `requirements.md` is amended to match.
+
+## 11. Separation of concerns (R14)
+### 11.1 Dependency direction
+`app.js` imports `events.js` and `render.js`. `events.js` imports `state.js`, `render.js`, `data.js` and the pure modules. `render.js` imports `data.js` and pure modules, and receives state as an argument. `state.js` imports `data.js`, pure modules and `kit/`. Nothing imports `app.js`. No cycles.
+### 11.2 Where chores code goes
+| Module | Holds | Must not hold |
+| --- | --- | --- |
+| `data.js` | constants, strings, step ids, note strings | logic, DOM |
+| `state.js` | `state`, `initialState`, `resetState`, `rebuildBites`, transitions (confirm, rate, chop, undo, place, select, rename, chore edits, cut, `takePlate`, last plate, agree, next week, `applyAutoFill`) | `document`, `window`, timers, listeners, `focus()` |
+| `render.js` | DOM building and updating from state, DOM-effect helpers (`flyToChip`, FLIP) | assigning to state, listeners, `focus()` |
+| `events.js` | `bindEvents()`, listeners, keyboard, pointer drag, all `focus()` calls, async sequencing (cut animation, pick flight, `deliverLast`) | state shape, DOM construction beyond a call to `render.js` |
+| `app.js` | imports, first render, `bindEvents()` (under 60 lines) | everything else |
+| `autofill.js`, `pickfocus.js` (new) | pure helpers for R11 and R13 | DOM, state |
+`takePlateFor` is the main mixed function today. It splits into `state.takePlate(p)` (changes `owner` and `turn`, returns `{ ok, picker, finalPlate }`), a `render.js` re-render and flight, and `events.js` sequencing and focus.
+### 11.3 Agents and template
+`apps/agents` follows the same four modules, with its `data.js` and `ghosts.js` kept. `apps/_template` has state variables, element builders and a listener in 112 lines, so it gets the same split and stays the model for new apps.
+### 11.4 Checks
+`separation.test.js` per app reads source text and imports modules in Node. It asserts R14.3, R14.4 and the thin `app.js`. The original 198 tests are not edited.
+
+### 11.5 Effect on sections 7 to 9
+Wherever sections 7 to 9 say `app.js`, read the module from 11.2: the auto-fill state change is `state.js`, button state and messages are `render.js`, the click handler and focus moves are `events.js`, and the helpers `canAutoFill`, `autoFillMessage`, `autoFillRatings` and `nextPickFocus` live in `autofill.js` and `pickfocus.js`. Coach texts stay in `coach.js`.

@@ -1,0 +1,82 @@
+// Separation guard (design 11.2, R14.3, R14.4, R14.6). Written before the split, so it fails now.
+//
+// Missing-file policy:
+//  - Modules that the split creates (REQUIRED below) must exist. While they are missing, their tests FAIL.
+//  - Modules planned for later tasks (OPTIONAL below) are skipped while the file does not exist,
+//    and start guarding as soon as it appears.
+//
+// Reading choices: comments are stripped before searching source text, so a comment may mention a banned
+// word. "No top-level state" means no top-level `let`, and no top-level `const` initialised with an object,
+// array, Map, Set or similar. Top-level `const` functions and primitives are allowed.
+import { describe, it, expect } from 'vitest';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+
+const DIR = fileURLToPath(new URL('.', import.meta.url));
+const PURE = ['state.js', 'data.js', 'bites.js', 'chorelist.js', 'round.js', 'ghost.js', 'coach.js']; // must exist
+const OPTIONAL_PURE = ['autofill.js', 'pickfocus.js']; // skipped until the file exists
+const APP_MAX_LINES = 60;
+const BANNED = ['document', 'window', 'localStorage', 'requestAnimationFrame', 'addEventListener', 'matchMedia'];
+
+const read = (f) => readFileSync(join(DIR, f), 'utf8');
+const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"`])\/\/.*$/gm, '$1');
+const code = (f) => strip(read(f));
+const has = (f) => existsSync(join(DIR, f));
+const importsOf = (src) =>
+  [...src.matchAll(/(?:from\s*|import\s*\(\s*|import\s+)['"]([^'"]+)['"]/g)].map((m) => m[1]);
+
+describe('pure modules touch no browser API', () => {
+  for (const f of PURE) {
+    it(`${f} exists, imports in plain Node, has no browser API`, async () => {
+      expect(has(f), `${f} must exist after the split`).toBe(true);
+      await import(pathToFileURL(join(DIR, f)).href);
+      const src = code(f);
+      for (const word of BANNED) expect(src, `${f} mentions ${word}`).not.toMatch(new RegExp(`\\b${word}\\b`));
+    });
+  }
+  for (const f of OPTIONAL_PURE) {
+    it.skipIf(!has(f))(`${f} imports in plain Node, has no browser API`, async () => {
+      await import(pathToFileURL(join(DIR, f)).href);
+      const src = code(f);
+      for (const word of BANNED) expect(src, `${f} mentions ${word}`).not.toMatch(new RegExp(`\\b${word}\\b`));
+    });
+  }
+});
+
+describe('render.js', () => {
+  it('has no addEventListener', () => {
+    expect(code('render.js')).not.toMatch(/\baddEventListener\b/);
+  });
+  it('imports nothing from events.js', () => {
+    expect(importsOf(code('render.js')).filter((p) => /(^|\/)events(\.js)?$/.test(p))).toEqual([]);
+  });
+});
+
+describe('events.js and render.js hold no top-level state', () => {
+  for (const f of ['events.js', 'render.js']) {
+    it(`${f} has no top-level let or state object`, () => {
+      const src = code(f);
+      expect(src).not.toMatch(/^let\s/m);
+      expect(src).not.toMatch(/^(?:export\s+)?const\s+\w+\s*=\s*(?:\{|\[|new\s|Object\.|Array\.)/m);
+    });
+  }
+});
+
+describe('app.js is thin wiring', () => {
+  it(`is under ${APP_MAX_LINES} lines`, () => {
+    expect(read('app.js').trimEnd().split('\n').length).toBeLessThan(APP_MAX_LINES);
+  });
+  it('has at most one document. call (the bootstrap)', () => {
+    expect((code('app.js').match(/\bdocument\./g) || []).length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('nothing imports app.js', () => {
+  it('no module or test imports app.js', () => {
+    const offenders = readdirSync(DIR)
+      .filter((f) => f.endsWith('.js') && f !== 'separation.test.js')
+      .filter((f) => importsOf(code(f)).some((p) => /(^|\/)app(\.js)?$/.test(p)));
+    expect(offenders).toEqual([]);
+  });
+});

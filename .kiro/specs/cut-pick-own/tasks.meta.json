@@ -358,6 +358,138 @@
         "chatSessionId": "sess_4a47c6ac-507e-4a98-851e-d5d8fdc33246",
         "timestamp": 1795683156881
       }
+    ],
+    "47. Refactor baseline, no behavior change (design 11). Run `npx vitest run` and record the result (10 files, 198 tests, all passing). List every top-level symbol of `apps/chores/app.js`, `apps/agents/app.js` and `apps/_template/app.js` and assign each to exactly one module in the table in design 11.2. Record which symbols other files import from `app.js` today (no test imports it) _R14.1, R14.2_": [
+      {
+        "executionId": "c9dc6232-947a-422c-90d7-9af84c668ce5",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795757249487
+      },
+      {
+        "executionId": "c9dc6232-947a-422c-90d7-9af84c668ce5",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795757378617
+      }
+    ],
+    "48. Add `apps/chores/separation.test.js` first, so it fails before the split and guards the result: (a) each pure module (`state.js`, `data.js`, `autofill.js`, `pickfocus.js`, `bites.js`, `chorelist.js`, `round.js`, `ghost.js`, `coach.js`) imports in plain Node and its source text contains none of `document`, `window`, `localStorage`, `requestAnimationFrame`, `addEventListener`, `matchMedia`; (b) `render.js` has no `addEventListener` and imports nothing from `events.js`; (c) `events.js` and `render.js` hold no top-level `let` or `const` state object; (d) `app.js` is under 60 lines and holds no `document.` call other than the single bootstrap; (e) no module imports `app.js`. Repeat the same checks for the `agents` and `_template` modules in their own test files _R14.3, R14.4, R14.6_": [
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795757450868
+      },
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795757549577
+      }
+    ],
+    "49. Move data to `apps/chores/data.js` (constants only, no logic): `ROOMMATE_LETTERS`, the sample chore `note` strings, step ids (`STEP_SECTION_IDS`), UI strings and reasons such as `RATE_FIRST`, and the skull SVG markup if it is a constant. `app.js` imports from it. Run `npx vitest run`: 198 pass _R14.1, R14.5_": [
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795757549750
+      },
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795757635597
+      }
+    ],
+    "50. Move state to `apps/chores/state.js`: the `state` object, `initialState`, `resetState`, `rebuildBites`, and every transition as a function that changes `state` and returns a plain result, with no DOM and no timers: confirm roommates, set rating, chop, undo, place, select, rename bite, rename or edit chore (calls `chorelist.js`), cut (sets `order` via `pickOrder`), `takePlate(p)` (returns `{ ok, picker, finalPlate }` and sets `owner`, `turn`), give the last plate, agree, next week. Fairness maths stays in `kit/`. Code that today reads `document` inside these functions stays behind in `app.js` for tasks 51 to 53. Run `npx vitest run`: 198 pass _R14.1, R14.3, R7.5_": [
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795757636884
+      },
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795757923276
+      }
+    ],
+    "51. Move rendering to `apps/chores/render.js`: every function that builds or updates DOM from state, such as step pill, chore editor, Cut rows, plates, tray, Pick, Own, coach strip, status text, ghost and DOM-effect helpers (`flyToChip`, FLIP). Each takes the state or the values it needs as arguments and returns or mutates only DOM. It never assigns to `state`, never adds listeners and never calls `focus()`. Where a render function also focused an element, return the element or an id and let `events.js` focus it. Run `npx vitest run`: 198 pass _R14.1, R14.5_": [
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795757924613
+      },
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795758185000
+      }
+    ],
+    "52. Move events to `apps/chores/events.js`: every `addEventListener`, keyboard handling (Escape, Enter, Space, arrows), pointer drag, every `focus()` call (focus-to-`h1` in `showStep`, focus after place, rename, add and remove), and async sequencing (cut animation, the pick flight and `deliverLast`). A handler calls a `state.js` transition, then a `render.js` function, then moves focus. Export one `bindEvents()`. Run `npx vitest run`: 198 pass _R14.1, R14.5_": [
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795758188299
+      },
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795758311326
+      }
+    ],
+    "53. Reduce `apps/chores/app.js` to a thin wiring file (under 60 lines): import the modules, call `renderAll()` for the first step and `bindEvents()`. No state, no DOM building, no listeners and no constants of its own. Confirm the old exports of `app.js` that other files used are gone or re-pointed. Run `npx vitest run`: all 198 original tests pass unchanged, plus `separation.test.js` _R14.1, R14.5, R14.6_": [
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795758312771
+      },
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795758388776
+      }
+    ],
+    "54. Apply the same split to `apps/agents/app.js` (506 lines): `state.js` (pure state and transitions around `roundRobin` results), `render.js`, `events.js`, a thin `app.js`. `data.js`, `ghosts.js` and `data.test.js` stay as they are. Add `apps/agents/separation.test.js` with the same checks as task 48. The kit stays the only place that runs `roundRobin` _R14.1 to R14.6_": [
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795758390144
+      },
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795758491674
+      }
+    ],
+    "55. Check `apps/_template/app.js` (112 lines). It mixes module-level state (`items`, `n`, `ratings`, `plateOf`, `picks`), DOM building (`option`, `select`, `setup`, `render`) and a listener. Split it into `state.js`, `render.js`, `events.js` and a thin `app.js`. This keeps the template a correct example for new apps. `template.test.js` stays unchanged and passes. Add the same separation checks as task 48 _R14.1 to R14.6_": [
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795758492916
+      },
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795758560322
+      }
+    ],
+    "56. Behavior check of the refactor on a local static server, compared with the version before task 47: Chores full flow with 2, 3 and 4 roommates by keyboard alone, chore editor, chop, rename, place by tap and drag, cut animation, Pick, Own, Next week, reduced motion on; Agents and the template page load and run a full flow. No console errors. Focus lands where it did before (step `h1`, moved bite, Rename button) _R14.1_": [
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795758561400
+      },
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795790567444
+      }
+    ],
+    "57. Run `npm test`. All 198 original tests pass unchanged and the new separation tests pass. Grep `apps/` for `import ... from './app.js'`, for `document` or `window` in `state.js`, `data.js` and the pure modules, and for fairness maths in any `apps/` file. Add the rule to `.kiro/steering/cleaver-rules.md`: \"Separation of concerns is mandatory. No file may mix state, rendering, events and data.\" _R14.4, R14.7_": [
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795790568794
+      },
+      {
+        "executionId": "13201311-5cd6-4196-b3e1-5a5180308e91",
+        "chatSessionId": "sess_8690e195-5689-4d82-988f-5a77d92e017c",
+        "timestamp": 1795790639222
+      }
     ]
   }
 }

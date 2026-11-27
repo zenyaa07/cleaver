@@ -151,3 +151,20 @@ It changes `apps/chores/` and adds pure helpers to `kit/fair.js` with tests in `
 3. THE focus move SHALL happen whether the pick came from a click, Enter or Space, and SHALL NOT scroll the page abruptly (`preventScroll`).
 4. AT widths under 480px, THE APP SHALL stack the dock (mascot, coach bubble) in one column: the mascot above the bubble, and the bubble using the full width of the dock. The existing wrap at 768px otherwise stays. The Cut button layout of R11 is unaffected.
 5. THE stacked dock SHALL keep the coach text readable (contrast, no truncation) and the `aria-live` region unchanged.
+
+### R14. Separation of concerns
+**User story:** As a maintainer, I want each file to do one kind of work, so that logic is testable without a browser and changes stay small.
+1. THE apps SHALL be split by concern with no change in behavior. In `apps/chores` and `apps/agents`, and in `apps/_template` where it mixes concerns: `state.js` (state shape and transitions), `render.js` (DOM building from state), `events.js` (listeners, keyboard, pointer, focus, async sequencing), `data.js` (constants and strings), and a thin `app.js` that only wires them.
+2. THE pure modules that already exist (`bites.js`, `chorelist.js`, `round.js`, `ghost.js`, `coach.js`, `motion.js` in chores, `data.js` and `ghosts.js` in agents) SHALL stay where they are.
+3. `state.js` and every other pure module SHALL NOT use `document`, `window`, timers, `localStorage` or listeners, and SHALL import in plain Node.
+4. `render.js` SHALL NOT assign to state, add listeners or call `focus()`. `events.js` calls a state transition, then a render function, then moves focus. `app.js` SHALL hold no state, constants, DOM building or listeners.
+5. THE refactor SHALL NOT change behavior, markup, styles or the kit. The existing 198 tests SHALL pass unchanged.
+6. A test SHALL check that state and pure modules do not touch `document` or `window`, and that `app.js` stays thin.
+7. FOR all later work, no file SHALL mix state, rendering, events and data. New logic goes in a pure module (for example `autofill.js`), never in `app.js`.
+
+
+### R15. MCP tool
+**User story:** As an AI agent user, I want the auto-fill placement over MCP, so that an agent can balance plates without the app.
+1. THE MCP server SHALL register `auto_fill_plates` in `mcp/server.js` with a zod schema and error format like `round_robin`, taking `ratings` and `plateCount` and returning `{ plateOf, totals }`.
+2. THE tool SHALL call only `autoFillPlates` and `plateTotals` from the kit and SHALL NOT compute the placement itself.
+3. THE existing two tools SHALL behave as before. A real call SHALL be tested over stdio, and the README MCP section SHALL list the tool.
