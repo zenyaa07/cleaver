@@ -1,7 +1,7 @@
 // Coach text for the Cut step. Pure and local. It words the cutter's own ratings and the plate
 // totals the kit computed (plateTotals). It never shows the pickers' view and makes no fairness decision.
 
-export const COACH_EMPTY = 'Rate a bite and place it on a plate to see your plate totals.';
+export const COACH_EMPTY = 'Rate a chore, then place it on a plate to see your plate totals.';
 
 // The cutter's two highest-rated bites, ties by list order. Wording only, not an allocation decision.
 function topTwo(names, ratings) {

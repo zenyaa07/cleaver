@@ -21,9 +21,9 @@
       <header class="shell-header">
         <div class="shell-bar">
           <div class="brand">
-            <!-- The single mascot svg (below) is moved into the active step's slot by app.js.
-                 It starts here as the logo mark on Who's home. -->
-            <div class="mascot-slot mascot-slot--logo" id="mascot-home" data-mascot-slot="home">
+            <!-- The single mascot svg (below) is moved into the active step's dock slot by app.js
+                 on load, so every step shows it beside the coach bubble. -->
+            <div class="mascot-slot mascot-slot--logo" id="mascot-home">
               <svg class="mascot" id="mascot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" width="360"
                 height="440" fill="none" role="img" aria-label="Cleaver knife mascot ready to slice" data-part="body"
                 data-mood="ready">
@@ -214,7 +214,7 @@
             </div>
           </div>
 
-          <p class="step-pill" id="step-pill">Step 1 of 4 · Roommate A is the cutter</p>
+          <p class="step-pill" id="step-pill">Setup</p>
         </div>
       </header>
 
@@ -222,11 +222,13 @@
 
         <!-- Who's home, Cut, Pick, Own. Bodies are filled in by app.js. -->
         <section class="step step-home" id="step-home" aria-labelledby="title-home" data-step="1" hidden>
-          <div class="shell-intro">
-            <h1 id="title-home" tabindex="-1">Who's home</h1>
-            <p>Choose how many roommates are splitting chores. Roommate A cuts first.</p>
-          </div>
           <div id="home-body">
+            <div class="home-layout">
+            <div class="home-roommates home-card">
+            <div class="shell-intro">
+              <h1 id="title-home" tabindex="-1">Who's home</h1>
+              <p>Choose how many roommates are splitting chores. Roommate A cuts first.</p>
+            </div>
             <div class="home-choices" role="group" aria-label="Number of roommates">
               <button type="button" class="home-choice" data-n="2" aria-pressed="true">
                 <span class="home-choice-num">2</span>
@@ -245,10 +247,60 @@
               </button>
             </div>
             <p class="home-roster" id="home-roster" aria-live="polite">Roommate A, Roommate B</p>
-            <div class="rate-footer">
+            </div>
+            <section class="chore-editor home-card" aria-labelledby="chore-editor-title">
+              <h2 id="chore-editor-title">Chores</h2>
+              <p class="chore-editor-hint" id="chore-editor-hint">Add, rename or remove chores. Keep 3 to 12.</p>
+              <form class="chore-add" id="chore-add-form" novalidate>
+                <label class="chore-add-label" for="chore-add-input">New chore</label>
+                <div class="chore-add-row">
+                  <input class="chore-input" id="chore-add-input" type="text" autocomplete="off"
+                    aria-describedby="chore-editor-hint chore-add-error chore-add-note">
+                  <button type="submit" class="btn" id="chore-add-btn" aria-describedby="chore-add-note">Add</button>
+                </div>
+                <p class="chore-note" id="chore-add-error"></p>
+                <p class="chore-note" id="chore-add-note"></p>
+              </form>
+              <ul class="chore-list" id="chore-list"></ul>
+              <p class="chore-note" id="chore-remove-note"></p>
+              <p class="visually-hidden" id="chore-status" aria-live="polite"></p>
+            </section>
+            </div>
+            <div class="home-actions">
               <button type="button" class="btn" id="home-confirm">Confirm</button>
             </div>
-            <aside class="coach" id="home-coach" aria-label="Coach">
+            <div class="dock">
+              <div class="mascot-slot mascot-slot--dock" data-mascot-slot="home"></div>
+              <aside class="coach" id="home-coach" aria-label="Coach">
+                <svg class="icon coach-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M9 18h6M10 21h4" />
+                  <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" />
+                </svg>
+                <div class="coach-body">
+                  <p class="coach-label">Coach</p>
+                  <div class="coach-text" id="home-coach-text" aria-live="polite">
+                    <p class="coach-layer is-live" id="home-coach-layer-a"></p>
+                    <p class="coach-layer" id="home-coach-layer-b" aria-hidden="true"></p>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <section class="step step-pick" id="step-pick" aria-labelledby="title-pick" data-step="3" hidden>
+          <div class="stage-banner" id="banner-pick">
+            <div class="stage-text">
+              <p class="stage-step">Step 2 · Pick</p>
+              <h1 id="title-pick" tabindex="-1">Take a plate</h1>
+            </div>
+            <p class="stage-progress" id="progress-pick" aria-live="polite"></p>
+          </div>
+          <div class="step-body" id="pick-body"></div>
+          <div class="dock">
+            <div class="mascot-slot mascot-slot--dock" data-mascot-slot="pick"></div>
+            <aside class="coach" id="pick-coach" aria-label="Coach">
               <svg class="icon coach-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                 <path d="M9 18h6M10 21h4" />
@@ -256,116 +308,92 @@
               </svg>
               <div class="coach-body">
                 <p class="coach-label">Coach</p>
-                <div class="coach-text" id="home-coach-text" aria-live="polite">
-                  <p class="coach-layer is-live" id="home-coach-layer-a"></p>
-                  <p class="coach-layer" id="home-coach-layer-b" aria-hidden="true"></p>
+                <div class="coach-text" id="pick-coach-text" aria-live="polite">
+                  <p class="coach-layer is-live" id="pick-coach-layer-a"></p>
+                  <p class="coach-layer" id="pick-coach-layer-b" aria-hidden="true"></p>
                 </div>
               </div>
             </aside>
           </div>
         </section>
-
-        <section class="step step-pick" id="step-pick" aria-labelledby="title-pick" data-step="3" hidden>
-          <div class="shell-intro">
-            <h1 id="title-pick" tabindex="-1">Pick a plate</h1>
-          </div>
-          <div id="pick-body"></div>
-          <aside class="coach" id="pick-coach" aria-label="Coach">
-            <svg class="icon coach-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M9 18h6M10 21h4" />
-              <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" />
-            </svg>
-            <div class="coach-body">
-              <p class="coach-label">Coach</p>
-              <div class="coach-text" id="pick-coach-text" aria-live="polite">
-                <p class="coach-layer is-live" id="pick-coach-layer-a"></p>
-                <p class="coach-layer" id="pick-coach-layer-b" aria-hidden="true"></p>
-              </div>
-            </div>
-          </aside>
-        </section>
-
         <section class="step step-own" id="step-own" aria-labelledby="title-own" data-step="4" hidden>
-          <div class="shell-intro">
-            <h1 id="title-own" tabindex="-1">Own your plate</h1>
-          </div>
-          <div id="own-body"></div>
-          <aside class="coach" id="own-coach" aria-label="Coach">
-            <svg class="icon coach-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M9 18h6M10 21h4" />
-              <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" />
-            </svg>
-            <div class="coach-body">
-              <p class="coach-label">Coach</p>
-              <div class="coach-text" id="own-coach-text" aria-live="polite">
-                <p class="coach-layer is-live" id="own-coach-layer-a"></p>
-                <p class="coach-layer" id="own-coach-layer-b" aria-hidden="true"></p>
-              </div>
+          <div class="stage-banner" id="banner-own">
+            <div class="stage-text">
+              <p class="stage-step">Step 3 · Own</p>
+              <h1 id="title-own" tabindex="-1">Check your plate. Agree if it feels fair, then go to next week.</h1>
             </div>
-          </aside>
-        </section>
-
-        <!-- Step 2: Cut -->
-        <section class="step step-cut" id="step-cut" aria-labelledby="title-cut" data-step="2" hidden>
-          <div class="shell-intro">
-            <h1 id="title-cut" tabindex="-1">Divide the bites onto plates</h1>
-            <p id="cut-intro">Rate each bite, then place every bite on a plate. The other roommates pick a plate after
-              the cut.</p>
+            <p class="stage-progress" id="progress-own" aria-live="polite"></p>
           </div>
-
-          <p class="visually-hidden" id="cut-status" aria-live="polite"></p>
-
-          <section class="bite-area" aria-label="Chores and bites to rate">
-            <ul class="bite-list" id="bite-list"></ul>
-          </section>
-
-          <section class="tray-area" aria-label="Unplaced chore tickets">
-            <div class="tray-head">
-              <span class="tray-label">Ready to place</span>
-              <span class="tray-count" id="tray-count" aria-live="polite">8 tickets left</span>
-              <button type="button" class="btn btn-secondary place-btn" id="tray-return" data-drop="tray"
-                aria-label="Return selected ticket to the tray" disabled>Return to tray</button>
-            </div>
-            <div class="tray" id="tray" data-drop="tray"></div>
-          </section>
-
-          <div class="plates-center cut-center">
-            <div class="mascot-slot mascot-slot--large" data-mascot-slot="cut"></div>
-            <p class="plates-caption" id="cut-caption">Ready to slice</p>
-            <button type="button" class="btn btn-cut" id="cut-btn" disabled aria-describedby="cut-hint">
-              <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          <div class="step-body" id="own-body"></div>
+          <div class="dock">
+            <div class="mascot-slot mascot-slot--dock" data-mascot-slot="own"></div>
+            <aside class="coach" id="own-coach" aria-label="Coach">
+              <svg class="icon coach-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <circle cx="6" cy="6" r="3" />
-                <circle cx="6" cy="18" r="3" />
-                <path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" />
+                <path d="M9 18h6M10 21h4" />
+                <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" />
               </svg>
-              <span>CUT</span>
-            </button>
-            <p class="visually-hidden" id="cut-hint">Rate every bite first</p>
-          </div>
-
-          <div class="plates plates--cut" id="cut-plates"></div>
-
-          <aside class="coach" id="coach" aria-label="Coach">
-            <svg class="icon coach-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
-              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M9 18h6M10 21h4" />
-              <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" />
-            </svg>
-            <div class="coach-body">
-              <p class="coach-label">Coach</p>
-              <div class="coach-text" id="coach-text" aria-live="polite">
-                <p class="coach-layer is-live" id="coach-layer-a">Rate a bite and place it on a plate to see your
-                  plate totals.</p>
-                <p class="coach-layer" id="coach-layer-b" aria-hidden="true"></p>
+              <div class="coach-body">
+                <p class="coach-label">Coach</p>
+                <div class="coach-text" id="own-coach-text" aria-live="polite">
+                  <p class="coach-layer is-live" id="own-coach-layer-a"></p>
+                  <p class="coach-layer" id="own-coach-layer-b" aria-hidden="true"></p>
+                </div>
               </div>
-            </div>
-          </aside>
+            </aside>
+          </div>
         </section>
-
-
+        <!-- Step 1: Cut -->
+        <section class="step step-cut" id="step-cut" aria-labelledby="title-cut" data-step="2" hidden>
+          <div class="stage-banner" id="banner-cut">
+            <div class="stage-text">
+              <p class="stage-step">Step 1 · Cut</p>
+              <h1 id="title-cut" tabindex="-1">Rate every chore with 1 to 5 skulls</h1>
+            </div>
+            <p class="stage-progress" id="progress-cut" aria-live="polite"></p>
+            <div class="cut-action">
+              <button type="button" class="btn btn-cut" id="cut-btn" disabled aria-describedby="cut-caption">
+                <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <circle cx="6" cy="6" r="3" />
+                  <circle cx="6" cy="18" r="3" />
+                  <path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12" />
+                </svg>
+                <span>CUT</span>
+              </button>
+              <p class="plates-caption" id="cut-caption">Rate every chore first</p>
+            </div>
+          </div>
+          <p class="visually-hidden" id="cut-status" aria-live="polite"></p>
+          <div class="step-body cut-body">
+            <section class="tray" id="tray" data-tray-drop aria-labelledby="tray-title">
+              <div class="tray-head">
+                <h2 class="tray-title" id="tray-title">Chores</h2>
+                <p class="tray-note">Chopping is optional. It splits a chore into 2 bites.</p>
+              </div>
+              <ul class="cut-list" id="cut-list"></ul>
+            </section>
+            <div class="plates plates--cut" id="cut-plates"></div>
+          </div>
+          <div class="dock">
+            <div class="mascot-slot mascot-slot--dock" data-mascot-slot="cut"></div>
+            <aside class="coach" id="coach" aria-label="Coach">
+              <svg class="icon coach-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M9 18h6M10 21h4" />
+                <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" />
+              </svg>
+              <div class="coach-body">
+                <p class="coach-label">Coach</p>
+                <div class="coach-text" id="coach-text" aria-live="polite">
+                  <p class="coach-layer is-live" id="coach-layer-a"></p>
+                  <p class="coach-layer" id="coach-layer-b" aria-hidden="true"></p>
+                </div>
+              </div>
+            </aside>
+            
+          </div>
+        </section>
         <!-- Reused by the Own step: check mark and envy ghost (cutter's card only). -->
         <template id="check-template">
           <span class="check" id="result-check">
