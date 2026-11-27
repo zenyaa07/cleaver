@@ -107,7 +107,7 @@ describe('colons are plain text', () => {
   });
   it('gives the two row lines from the fields', () => {
     const [a] = buildBites([name, 'B', 'C'], [true, false, false]);
-    expect(biteRowLines(a, true)).toEqual({ parent: 'Fridge: deep clean \u00B7', main: 'Fridge: deep clean 1' });
+    expect(biteRowLines(a, true)).toEqual({ parent: 'Fridge: deep clean', main: 'Fridge: deep clean 1' });
   });
   it('keeps a name with several colons intact through chop and rename', () => {
     const bites = buildBites(['A: B: C', 'B', 'C'], [true, false, false]);
@@ -120,9 +120,9 @@ describe('colons are plain text', () => {
 describe('biteRowLines', () => {
   it('shows the parent chore above the label for sample and custom bites', () => {
     const [sink] = buildBites(NAMES, [false, false, true, false, false, false, false, false]).slice(2);
-    expect(biteRowLines(sink, true)).toEqual({ parent: 'Bathroom \u00B7', main: 'Sink' });
+    expect(biteRowLines(sink, true)).toEqual({ parent: 'Bathroom', main: 'Sink' });
     const [w] = buildBites(['Windows', 'B', 'C'], [true, false, false]);
-    expect(biteRowLines(w, true)).toEqual({ parent: 'Windows \u00B7', main: 'Windows 1' });
+    expect(biteRowLines(w, true)).toEqual({ parent: 'Windows', main: 'Windows 1' });
   });
   it('shows the name only for an unchopped chore', () => {
     const [d] = buildBites(NAMES, none());

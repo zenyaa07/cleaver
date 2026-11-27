@@ -77,3 +77,6 @@ export async function getCoachText(ctx, { reword = null, timeoutMs = 2000 } = {}
     clearTimeout(timer);
   }
 }
+// Prepared texts for Auto-fill plates. Wording only; the placement and totals come from the kit.
+export const COACH_AUTOFILL_DONE = 'Plates filled. You can still move any bite to adjust.';
+export const COACH_AUTOFILL_FEW = 'Every plate needs a bite. Chop a chore, then fill again.';

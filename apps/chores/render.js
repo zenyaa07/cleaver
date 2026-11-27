@@ -13,8 +13,9 @@ import {
 } from './motion.js';
 import {
   STEP_SECTION_IDS, STEP_SLOT_KEYS, MASCOT_LABEL_READY, ROOMMATE_LETTERS,
-  SCORES, RATE_FIRST, SKULL_PATH, SVG_NS, CUT_REASONS,
+  SCORES, RATE_FIRST, SKULL_PATH, SVG_NS, CUT_REASONS, AUTOFILL_REASONS,
 } from './data.js';
+import { canAutoFill } from './autofill.js';
 import { computeHomeCoachText } from './coach.js';
 
 export const $ = (id) => document.getElementById(id);
@@ -500,7 +501,17 @@ export function drawCut(s, view) {
   $('cut-btn').disabled = s.busy || blocker !== null;
   $('cut-caption').textContent = CUT_REASONS[blocker ?? 'ready'];
   $('cut-btn').classList.toggle('is-ready', blocker === null);
+  renderAutoFill(canAutoFill(s.bites) && !s.busy);
   return { totals };
+}
+
+// Auto-fill plates button: aria-disabled (still focusable) with its reason text, from canAutoFill.
+export function renderAutoFill(canFill) {
+  const btn = $('autofill-btn');
+  if (canFill) btn.removeAttribute('aria-disabled');
+  else btn.setAttribute('aria-disabled', 'true');
+  btn.setAttribute('aria-describedby', 'autofill-caption');
+  $('autofill-caption').textContent = canFill ? AUTOFILL_REASONS.ready : AUTOFILL_REASONS.blocked;
 }
 
 export function setCutStatus(text) {

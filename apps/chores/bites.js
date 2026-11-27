@@ -41,7 +41,7 @@ export function biteNames(chore) {
  * shows its name only. The label is returned whole.
  */
 export function biteRowLines(bite, chopped) {
-  return chopped ? { parent: `${bite.chore} \u00B7`, main: bite.label } : { parent: null, main: bite.label };
+  return chopped ? { parent: bite.chore, main: bite.label } : { parent: null, main: bite.label };
 }
 /**
  * Rebuild the bite list from the chores and their chopped flags.

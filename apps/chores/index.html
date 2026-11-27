@@ -224,47 +224,47 @@
         <section class="step step-home" id="step-home" aria-labelledby="title-home" data-step="1" hidden>
           <div id="home-body">
             <div class="home-layout">
-            <div class="home-roommates home-card">
-            <div class="shell-intro">
-              <h1 id="title-home" tabindex="-1">Who's home</h1>
-              <p>Choose how many roommates are splitting chores. Roommate A cuts first.</p>
-            </div>
-            <div class="home-choices" role="group" aria-label="Number of roommates">
-              <button type="button" class="home-choice" data-n="2" aria-pressed="true">
-                <span class="home-choice-num">2</span>
-                <span class="home-choice-label">roommates</span>
-                <span class="home-choice-state">Selected</span>
-              </button>
-              <button type="button" class="home-choice" data-n="3" aria-pressed="false">
-                <span class="home-choice-num">3</span>
-                <span class="home-choice-label">roommates</span>
-                <span class="home-choice-state"></span>
-              </button>
-              <button type="button" class="home-choice" data-n="4" aria-pressed="false">
-                <span class="home-choice-num">4</span>
-                <span class="home-choice-label">roommates</span>
-                <span class="home-choice-state"></span>
-              </button>
-            </div>
-            <p class="home-roster" id="home-roster" aria-live="polite">Roommate A, Roommate B</p>
-            </div>
-            <section class="chore-editor home-card" aria-labelledby="chore-editor-title">
-              <h2 id="chore-editor-title">Chores</h2>
-              <p class="chore-editor-hint" id="chore-editor-hint">Add, rename or remove chores. Keep 3 to 12.</p>
-              <form class="chore-add" id="chore-add-form" novalidate>
-                <label class="chore-add-label" for="chore-add-input">New chore</label>
-                <div class="chore-add-row">
-                  <input class="chore-input" id="chore-add-input" type="text" autocomplete="off"
-                    aria-describedby="chore-editor-hint chore-add-error chore-add-note">
-                  <button type="submit" class="btn" id="chore-add-btn" aria-describedby="chore-add-note">Add</button>
+              <div class="home-roommates home-card">
+                <div class="shell-intro">
+                  <h1 id="title-home" tabindex="-1">Who's home</h1>
+                  <p>Choose how many roommates are splitting chores. Roommate A cuts first.</p>
                 </div>
-                <p class="chore-note" id="chore-add-error"></p>
-                <p class="chore-note" id="chore-add-note"></p>
-              </form>
-              <ul class="chore-list" id="chore-list"></ul>
-              <p class="chore-note" id="chore-remove-note"></p>
-              <p class="visually-hidden" id="chore-status" aria-live="polite"></p>
-            </section>
+                <div class="home-choices" role="group" aria-label="Number of roommates">
+                  <button type="button" class="home-choice" data-n="2" aria-pressed="true">
+                    <span class="home-choice-num">2</span>
+                    <span class="home-choice-label">roommates</span>
+                    <span class="home-choice-state">Selected</span>
+                  </button>
+                  <button type="button" class="home-choice" data-n="3" aria-pressed="false">
+                    <span class="home-choice-num">3</span>
+                    <span class="home-choice-label">roommates</span>
+                    <span class="home-choice-state"></span>
+                  </button>
+                  <button type="button" class="home-choice" data-n="4" aria-pressed="false">
+                    <span class="home-choice-num">4</span>
+                    <span class="home-choice-label">roommates</span>
+                    <span class="home-choice-state"></span>
+                  </button>
+                </div>
+                <p class="home-roster" id="home-roster" aria-live="polite">Roommate A, Roommate B</p>
+              </div>
+              <section class="chore-editor home-card" aria-labelledby="chore-editor-title">
+                <h2 id="chore-editor-title">Chores</h2>
+                <p class="chore-editor-hint" id="chore-editor-hint">Add, rename or remove chores. Keep 3 to 12.</p>
+                <form class="chore-add" id="chore-add-form" novalidate>
+                  <label class="chore-add-label" for="chore-add-input">New chore</label>
+                  <div class="chore-add-row">
+                    <input class="chore-input" id="chore-add-input" type="text" autocomplete="off"
+                      aria-describedby="chore-editor-hint chore-add-error chore-add-note">
+                    <button type="submit" class="btn" id="chore-add-btn" aria-describedby="chore-add-note">Add</button>
+                  </div>
+                  <p class="chore-note" id="chore-add-error"></p>
+                  <p class="chore-note" id="chore-add-note"></p>
+                </form>
+                <ul class="chore-list" id="chore-list"></ul>
+                <p class="chore-note" id="chore-remove-note"></p>
+                <p class="visually-hidden" id="chore-status" aria-live="polite"></p>
+              </section>
             </div>
             <div class="home-actions">
               <button type="button" class="btn" id="home-confirm">Confirm</button>
@@ -272,8 +272,9 @@
             <div class="dock">
               <div class="mascot-slot mascot-slot--dock" data-mascot-slot="home"></div>
               <aside class="coach" id="home-coach" aria-label="Coach">
-                <svg class="icon coach-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <svg class="icon coach-icon" viewBox="0 0 24 24" width="24" height="24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                  aria-hidden="true" focusable="false">
                   <path d="M9 18h6M10 21h4" />
                   <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" />
                 </svg>
@@ -362,6 +363,11 @@
                 <span>CUT</span>
               </button>
               <p class="plates-caption" id="cut-caption">Rate every chore first</p>
+              <button type="button" class="btn btn-secondary btn-autofill" id="autofill-btn" data-key="autofill"
+                aria-disabled="true" aria-describedby="autofill-caption">
+                <span>Auto-fill plates</span>
+              </button>
+              <p class="plates-caption" id="autofill-caption">Rate every chore first</p>
             </div>
           </div>
           <p class="visually-hidden" id="cut-status" aria-live="polite"></p>
@@ -391,7 +397,7 @@
                 </div>
               </div>
             </aside>
-            
+
           </div>
         </section>
         <!-- Reused by the Own step: check mark and envy ghost (cutter's card only). -->
@@ -406,8 +412,7 @@
         </template>
 
         <template id="envy-ghost-template">
-          <svg class="envy-ghost" viewBox="0 0 64 72" width="56" height="63" fill="none" role="img"
-            focusable="false">
+          <svg class="envy-ghost" viewBox="0 0 64 72" width="56" height="63" fill="none" role="img" focusable="false">
             <path d="M10 66 V32 C10 16 20 6 32 6 C44 6 54 16 54 32 V66 L46.5 59 L39 66 L32 59 L25 66 L17.5 59 Z"
               fill="#FBF7EE" stroke="#3B240A" stroke-width="2.4" stroke-linejoin="round" />
             <path d="M16 30 C17 19 23 12 31 11" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2.4"

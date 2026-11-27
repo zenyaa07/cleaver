@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { computeCoachText, computeHomeCoachText, computePickCoachText, computeOwnCoachText, computeStepCoachText, getCoachText, COACH_EMPTY } from './coach.js';
+import { computeCoachText, computeHomeCoachText, computePickCoachText, computeOwnCoachText, computeStepCoachText, getCoachText, COACH_EMPTY, COACH_AUTOFILL_DONE, COACH_AUTOFILL_FEW } from './coach.js';
 
 const names = ['Dishes', 'Trash', 'Bathroom', 'Vacuum'];
 const ratings = [2, 5, 4, 5];
@@ -93,5 +93,12 @@ describe('computeHomeCoachText', () => {
     const t = computeHomeCoachText(3);
     expect(t.length).toBeGreaterThan(0);
     expect(t).not.toMatch(BANNED);
+  });
+});
+describe('auto-fill coach texts', () => {
+  it('has the two prepared texts without an em dash', () => {
+    expect(COACH_AUTOFILL_DONE).toBe('Plates filled. You can still move any bite to adjust.');
+    expect(COACH_AUTOFILL_FEW).toBe('Every plate needs a bite. Chop a chore, then fill again.');
+    for (const t of [COACH_AUTOFILL_DONE, COACH_AUTOFILL_FEW]) expect(t).not.toMatch(/[\u2014\u2013]/);
   });
 });

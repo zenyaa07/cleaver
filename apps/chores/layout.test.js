@@ -64,3 +64,23 @@ describe('Cut row name column', () => {
     expect(blocksFor('.row-tools').join(';')).toMatch(/flex-wrap\s*:\s*wrap/);
   });
 });
+
+describe('Narrow dock', () => {
+  it('stacks the dock in a column under 480px with the mascot centred above a full-width bubble', () => {
+    const start = css.indexOf('@media (max-width: 479.98px)');
+    expect(start).toBeGreaterThanOrEqual(0);
+    const open = css.indexOf('{', start);
+    let depth = 1;
+    let i = open + 1;
+    while (depth > 0 && i < css.length) {
+      if (css[i] === '{') depth++;
+      else if (css[i] === '}') depth--;
+      i++;
+    }
+    const block = css.slice(open + 1, i - 1);
+    const rule = (sel) => new RegExp(`(?:^|[}\\s])${sel.replace('.', '\\.')}\\s*\\{([^{}]*)\\}`).exec(block)?.[1] ?? '';
+    expect(rule('.dock')).toMatch(/flex-direction\s*:\s*column/);
+    expect(rule('.mascot-slot--dock')).toMatch(/align-self\s*:\s*center/);
+    expect(rule('.dock .coach')).toMatch(/width\s*:\s*100%/);
+  });
+});

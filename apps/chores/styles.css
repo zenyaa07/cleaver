@@ -871,6 +871,28 @@ button {
   opacity: 0;
 }
 
+/* Auto-fill plates: secondary action under CUT. Stays focusable when unavailable (aria-disabled). */
+.btn-autofill {
+  width: 100%;
+  min-height: var(--size-touch);
+}
+
+.btn-autofill[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-autofill[aria-disabled="true"]:hover {
+  background-color: transparent;
+  color: var(--color-primary);
+}
+
+@media (max-width: 767.98px) {
+  .btn-autofill {
+    width: 100%;
+  }
+}
+
 /* ---------- Cut: the top tray ---------- */
 .tray {
   display: flex;
@@ -1991,6 +2013,7 @@ button {
   gap: var(--space-lg);
   align-items: stretch;
 }
+
 .home-card {
   min-width: 0;
   display: flex;
@@ -2002,35 +2025,43 @@ button {
   background-color: var(--color-surface-container-high);
   box-shadow: var(--shadow-plate);
 }
+
 .home-card .home-roster {
   margin: 0;
 }
+
 @media (min-width: 1024px) {
   .home-layout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-xl);
   }
+
   .home-card {
     padding: var(--space-xl);
   }
+
   .home-layout .home-choices {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
 .home-actions {
   display: flex;
   justify-content: flex-end;
   margin-block: var(--space-md);
 }
+
 /* Home only: centre the content in the viewport, drop the empty logo slot. */
 .page:has(#step-home:not([hidden])) .shell-main {
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
+
 .page:has(#step-home:not([hidden])) .mascot-slot--logo {
   display: none;
 }
+
 /* ---------- Narrow screens ---------- */
 @media (max-width: 900px) {
   .shell {
@@ -2108,4 +2139,21 @@ h1:focus,
 h1:focus-visible {
   outline: none;
   box-shadow: none;
+}
+
+/* ---------- Narrow dock: mascot centred above a full-width bubble (R13.4, R13.5) ---------- */
+@media (max-width: 479.98px) {
+  .dock {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mascot-slot--dock {
+    align-self: center;
+  }
+
+  .dock .coach {
+    width: 100%;
+    flex: none;
+  }
 }

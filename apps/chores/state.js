@@ -1,6 +1,6 @@
 // Chores app state and transitions (design 11.2, R14.1). No DOM, no timers, no browser access.
 // Every transition changes `state` (or `ui`) and returns a plain result. Fairness maths stays in /kit.
-import { pickOrder } from '../../kit/fair.js';
+import { pickOrder, plateTotals } from '../../kit/fair.js';
 import { buildBites, biteText, renameBite } from './bites.js';
 import { addChore, removeChore, renameChore } from './chorelist.js';
 import { freshState, nextWeekFields } from './round.js';
@@ -27,7 +27,6 @@ export const ui = {
   nudgeCount: 0,
   drag: null,           // pointer drag session
   suppressClick: false,
-  shownTotal: {},       // plate index -> total currently shown
 };
 
 // Rebuild state.bites from state.chores and state.chopped, keeping unchanged bites' ratings, plates and labels.
@@ -166,6 +165,13 @@ export function place(id, drop) {
   return { ok: true, bite, to };
 }
 
+// Assign plates from the kit's autoFillPlates result (one plate index per bite, list order), clear the
+// selection and return the plate totals from the kit's plateTotals.
+export function applyAutoFill(plateOf) {
+  state.bites.forEach((bite, i) => { bite.plate = plateOf[i]; });
+  state.selectedId = null;
+  return plateTotals(state.bites.map((b) => b.rating), plateOf, plateCount());
+}
 // ---------- Bite rename ----------
 export function startRename(id) {
   ui.renameId = id;

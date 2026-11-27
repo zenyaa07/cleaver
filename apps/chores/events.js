@@ -11,7 +11,10 @@ import {
 import {
   START_STEP, STEP_SECTION_IDS, HINT_MS, NUDGE_IDLE_MS, NUDGE_REPEAT_MS, NUDGE_MAX, DRAG_THRESHOLD, RATE_FIRST,
 } from './data.js';
-import { computeStepCoachText, getCoachText } from './coach.js';
+import { computeStepCoachText, getCoachText, COACH_AUTOFILL_DONE, COACH_AUTOFILL_FEW } from './coach.js';
+import { autoFillPlates } from '../../kit/fair.js';
+import { canAutoFill, autoFillRatings, autoFillMessage } from './autofill.js';
+import { nextPickFocus } from './pickfocus.js';
 import {
   $, renderStepLabel, showSections, settleMascot, animateStepIn, stepHeading, roommateName, renderHome as drawHome,
   renderChoreEditor as drawChoreEditor, announceChores, chipName, showChoreError as drawChoreError,
@@ -31,8 +34,10 @@ export function resetState() {
 /**
  * Show one step by name, hide the others, update the label, move the mascot.
  * Focus moves to the new step's h1 unless `moveFocus` is false (first load).
+ * `focusTarget` is an optional function returning the element to focus instead of the h1
+ * (called after the step is drawn). If it returns nothing, the h1 gets focus.
  */
-export function showStep(step, { moveFocus = true } = {}) {
+export function showStep(step, { moveFocus = true, focusTarget = null } = {}) {
   st.setStep(step);
   showSections(step);
   renderStepLabel(step, state.cutter);
@@ -43,7 +48,7 @@ export function showStep(step, { moveFocus = true } = {}) {
   settleMascot(step);
   if (step === 'own') celebrate();
   animateStepIn($(STEP_SECTION_IDS[step]));
-  if (moveFocus) stepHeading(step)?.focus({ preventScroll: true });
+  if (moveFocus) (focusTarget?.() ?? stepHeading(step))?.focus({ preventScroll: true });
   scheduleHint();
 }
 
@@ -300,6 +305,24 @@ function endDrag(commit, target = null) {
     renderCut(null);
   }
 }
+// Auto-fill plates: the kit places every bite, state stores it, then rows, plates and button redraw.
+// Nothing animates, so reduced motion needs no separate path. Focus stays on the button.
+function autoFill() {
+  if (state.step !== 'cut' || state.busy || !canAutoFill(state.bites)) return;
+  st.endRename();
+  let totals;
+  try {
+    totals = st.applyAutoFill(autoFillPlates(autoFillRatings(state.bites), plateCount()));
+  } catch (err) {
+    showKitError(err);
+    return;
+  }
+  renderCut('autofill');
+  setCutStatus(autoFillMessage(totals));
+  ui.coachSeq++; // keep the computed coach line (and any late AI text) from replacing this one
+  showCoachText(state.bites.length < plateCount() ? COACH_AUTOFILL_FEW : COACH_AUTOFILL_DONE, $('coach-text'));
+  $('autofill-btn').focus({ preventScroll: true });
+}
 // ---------- The CUT moment ----------
 // Run the cut: lock input, get the pick order from the kit, play the animation
 // (sound only under reduced motion), then slide into Pick.
@@ -335,11 +358,17 @@ export function takePlateFor(p) {
   renderPick();
   if (finalPlate === null) {
     flight.then(() => { state.busy = false; });
-    $('pick-body').querySelector('.take-btn')?.focus({ preventScroll: true });
+    focusNextPlate();
     return true;
   }
   deliverLast(finalPlate, flight);
   return true;
+}
+// After a pick and re-render: focus the next untaken plate's Take button, else the Pick h1.
+function focusNextPlate() {
+  const next = nextPickFocus(state.owner);
+  const btn = next === null ? null : $('pick-body').querySelector(`.take-btn[data-plate="${next}"]`);
+  (btn ?? stepHeading('pick'))?.focus({ preventScroll: true });
 }
 // The last plate goes to the cutter on its own.
 async function deliverLast(plate, firstFlight) {
@@ -352,7 +381,8 @@ async function deliverLast(plate, firstFlight) {
   await flight;
   if (!reduced) await sleep(260);
   state.busy = false;
-  showStep('own');
+  // After the last pick, focus the first enabled "I agree" button (the h1 if there is none).
+  showStep('own', { focusTarget: () => $('own-body').querySelector('.agree-btn:not([aria-disabled="true"]):not(:disabled)') });
 }
 function renderPick() {
   st.syncOwner();
@@ -537,6 +567,7 @@ export function bindEvents() {
     document.addEventListener('pointercancel', onDragCancel);
   });
   $('cut-btn').addEventListener('click', runCut);
+  $('autofill-btn').addEventListener('click', autoFill);
   $('pick-body').addEventListener('click', (e) => {
     if (state.step !== 'pick') return;
     const btn = e.target.closest('.take-btn');

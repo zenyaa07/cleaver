@@ -34,6 +34,12 @@ export const SKULL_PATH = 'M12 2C7 2 3.5 5.6 3.5 10.2c0 2.8 1.3 4.7 3 5.9V20c0 .
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
+// Caption under the Auto-fill plates button (R11.8).
+export const AUTOFILL_REASONS = {
+  ready: 'Places every chore on a plate for you',
+  blocked: 'Rate every chore first',
+};
+
 export const CUT_REASONS = {
   unrated: 'Rate every chore first',
   unplaced: 'Place every chore on a plate',
