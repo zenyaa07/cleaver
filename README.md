@@ -1,0 +1,95 @@
+# Cleaver
+
+Cut. Pick. Own. No referee needed.
+
+One person cuts the work into plates, one for each person. Everyone else picks a plate first, and the cutter takes the last one, so the cutter has every reason to cut evenly.
+
+## Apps
+
+- `apps/chores`: for households. The cutter cuts chores into plates.
+- `apps/agents`: Ghost Crew. Round robin for AI coding agents.
+- `apps/_template`: start here.
+
+## Make a new app
+
+1. Copy `apps/_template` to `apps/<name>`.
+2. Rename the title in `index.html` and change the item wording in `index.html` and `app.js`.
+3. Change which kit functions `app.js` calls. The template uses `plateTotals`, `pickOrder`, `cutterEnvies` and `nextCutter`. Apps never do the fairness math themselves.
+4. Run `npx http-server -p 5173 -c-1 .` from the repo root and open `/apps/<name>/`. Opening the file directly (`file://`) does not work, because browsers block ES module imports there.
+
+## Kit
+
+`kit/fair.js` exports:
+
+- `naiveSplit`: deal items like cards, ignoring preferences.
+- `cutAndChoose`: A cuts two plates, B takes the one B dislikes less.
+- `describeCut`: rating totals per plate for both people, and which plate B takes.
+- `evaluateAllocation`: loads and envy check for a two-person split.
+- `chooseFor`: the split when B takes a given plate.
+- `roundRobin`: agents take turns, each taking its cheapest remaining task.
+- `roundRobinPicks`: the same picks, one entry per turn with running totals.
+- `evaluateEF1`: checks whether bundles are envy-free up to one task.
+- `compareSlowest`: compares the slowest agent's finish time under two splits.
+- `plateTotals`: sums ratings per plate.
+- `pickOrder`: who picks when, with the cutter last.
+- `cutterEnvies`: true if the cutter would swap for a lighter plate.
+- `nextCutter`: the next person to cut.
+
+## MCP server
+
+`mcp/server.js` exposes the kit to any AI agent over MCP (stdio).
+
+Tools:
+
+- `cut_and_choose`: takes `items`, `ratingsA`, `ratingsB` (dislike scores, higher is worse) and `splitByA` (true puts an item on plate 1). Returns `{ A, B, cut }`: the items each person gets, plus plate totals and the plate B took.
+- `round_robin`: takes `items` and `costsPerAgent` (one row of costs per agent, lower is better, row order is turn order). Returns `{ bundles, totals, ef1 }`: the tasks and total cost per agent, plus an envy-free-up-to-one-task check for every pair of agents.
+
+**Use in Kiro.** The server is already configured in `.kiro/settings/mcp.json` and starts automatically in this workspace.
+
+**Use in another MCP client.** Add this to the client's MCP config, with the absolute path of `mcp/server.js` on your machine:
+
+```json
+{
+  "mcpServers": {
+    "cleaver-fair": {
+      "command": "node",
+      "args": ["C:/path/to/cleaver/mcp/server.js"]
+    }
+  }
+}
+```
+
+**Example.** A `round_robin` call with 3 agents and 5 tasks, from a real run:
+
+```json
+{
+  "items": ["dishes", "laundry", "vacuum", "trash", "mop"],
+  "costsPerAgent": [
+    [3, 5, 2, 1, 4],
+    [2, 1, 5, 3, 4],
+    [4, 3, 1, 2, 5]
+  ]
+}
+```
+
+Result (the per-pair details under `ef1.pairs` are left out here):
+
+```json
+{
+  "bundles": [
+    { "agent": 0, "tasks": ["trash", "dishes"], "totalCost": 4 },
+    { "agent": 1, "tasks": ["laundry", "mop"], "totalCost": 5 },
+    { "agent": 2, "tasks": ["vacuum"], "totalCost": 1 }
+  ],
+  "totals": [4, 5, 1],
+  "ef1": { "ef1": true, "pairs": [ "..." ] }
+}
+```
+
+## Tests
+
+`npx vitest run`
+
+## License
+
+See `LICENSE`.

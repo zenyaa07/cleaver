@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cut, Pick, Own: template</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Cut, Pick, Own</h1>
+
+    <form id="setup">
+      <label for="items">Items, one per line</label>
+      <textarea id="items" rows="5">Dishes
+Laundry
+Vacuum
+Trash</textarea>
+
+      <label for="people">People</label>
+      <select id="people">
+        <option>2</option>
+        <option selected>3</option>
+        <option>4</option>
+      </select>
+
+      <button type="submit">Set up plates</button>
+    </form>
+
+    <section id="cut" hidden aria-labelledby="cut-title">
+      <h2 id="cut-title">1. Cutter cuts</h2>
+      <p>Person 1 cuts. Rate each item from 1 to 5 and put it on a plate.</p>
+      <table>
+        <thead>
+          <tr><th scope="col">Item</th><th scope="col">Rating</th><th scope="col">Plate</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <section id="pick" hidden aria-labelledby="pick-title">
+      <h2 id="pick-title">2. Pickers pick</h2>
+      <p id="order"></p>
+      <div id="picks"></div>
+    </section>
+
+    <section id="result" hidden aria-labelledby="result-title">
+      <h2 id="result-title">3. Cutter owns the last plate</h2>
+      <p id="totals"></p>
+      <p id="envy" role="status"></p>
+      <p id="next"></p>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
