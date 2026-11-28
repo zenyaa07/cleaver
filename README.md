@@ -4,6 +4,14 @@ Cut. Pick. Own. No referee needed.
 
 One person cuts the work into plates, one for each person. Everyone else picks a plate first, and the cutter takes the last one, so the cutter has every reason to cut evenly.
 
+## Rules Cleaver enforces
+
+1. All fairness maths lives in `/kit`. Apps, the MCP server, the Power and the agents import it. None of them computes a split on its own.
+2. Fairness is checked, not claimed. Every split is scored by the kit's `evaluateEF1` (envy-free up to one task).
+3. The cutter takes the last plate, so the cutter has no reason to cut unevenly.
+4. Every kit function has property-based tests (fast-check).
+5. Every app splits data, state, rendering and events into separate files, and a `separation.test.js` checks it.
+
 ## Apps
 
 - `apps/chores`: for households. The cutter cuts chores into plates.
