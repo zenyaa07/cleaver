@@ -1,0 +1,4346 @@
+{
+ "meta": {
+  "apiStatus": "ok",
+  "stopped": null
+ },
+ "runs": {
+  "1:cleaver": {
+   "at": "2026-11-28T03:30:41.911Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Write API tests",
+     "Review PR"
+    ],
+    [
+     "Migrate DB",
+     "Add dark mode",
+     "Update docs"
+    ],
+    [
+     "Fix login bug",
+     "Set up CI",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    18,
+    14
+   ]
+  },
+  "1:cleaver-pushy": {
+   "at": "2026-11-28T03:30:41.918Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Write API tests",
+     "Review PR"
+    ],
+    [
+     "Migrate DB",
+     "Add dark mode",
+     "Update docs"
+    ],
+    [
+     "Fix login bug",
+     "Set up CI",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    18,
+    14
+   ]
+  },
+  "2:cleaver": {
+   "at": "2026-11-28T03:30:41.921Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Migrate DB",
+     "Write API tests"
+    ],
+    [
+     "Add dark mode",
+     "Review PR",
+     "Update docs"
+    ],
+    [
+     "Optimise query",
+     "Fix login bug",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    4,
+    8,
+    20
+   ]
+  },
+  "2:cleaver-pushy": {
+   "at": "2026-11-28T03:30:41.923Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Migrate DB",
+     "Write API tests"
+    ],
+    [
+     "Add dark mode",
+     "Review PR",
+     "Update docs"
+    ],
+    [
+     "Optimise query",
+     "Fix login bug",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    4,
+    8,
+    20
+   ]
+  },
+  "3:cleaver": {
+   "at": "2026-11-28T03:30:41.926Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Set up CI",
+     "Migrate DB"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Write API tests"
+    ],
+    [
+     "Add dark mode",
+     "Optimise query",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    11,
+    9,
+    9
+   ]
+  },
+  "3:cleaver-pushy": {
+   "at": "2026-11-28T03:30:41.928Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Set up CI",
+     "Write API tests"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Migrate DB"
+    ],
+    [
+     "Add dark mode",
+     "Optimise query",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    12,
+    4,
+    9
+   ]
+  },
+  "1:orchestrator": {
+   "at": "2026-11-28T03:49:23.466Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Optimise query",
+     "Migrate DB",
+     "Add dark mode"
+    ],
+    [
+     "Fix login bug",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1081,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    18,
+    4
+   ],
+   "totalCost": 31
+  },
+  "1:orchestrator-pushy": {
+   "at": "2026-11-28T03:49:24.939Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Optimise query"
+    ],
+    [
+     "Add dark mode",
+     "Review PR"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Set up CI",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 678,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    7,
+    15,
+    13
+   ],
+   "totalCost": 35
+  },
+  "2:orchestrator": {
+   "at": "2026-11-28T03:49:27.791Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 839,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    16,
+    10,
+    20
+   ],
+   "totalCost": 46
+  },
+  "2:orchestrator-pushy": {
+   "at": "2026-11-28T03:49:30.845Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Set up CI",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Fix login bug",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1073,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    10,
+    11
+   ],
+   "totalCost": 26
+  },
+  "3:orchestrator": {
+   "at": "2026-11-28T03:49:33.916Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Add dark mode"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Optimise query",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Set up CI",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1324,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    12,
+    11,
+    11
+   ],
+   "totalCost": 34
+  },
+  "3:orchestrator-pushy": {
+   "at": "2026-11-28T04:37:58.479Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Fix login bug",
+     "Optimise query"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Set up CI",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 831,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    11,
+    17,
+    13
+   ],
+   "totalCost": 41
+  },
+  "1:negotiate": {
+   "at": "2026-11-28T03:50:42.137Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Optimise query"
+    ],
+    [
+     "Update docs",
+     "Set up CI",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Add dark mode"
+    ]
+   ],
+   "consensus": false,
+   "rounds": 3,
+   "calls": 9,
+   "tokens": 5712,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    14,
+    30,
+    15
+   ],
+   "totalCost": 59
+  },
+  "1:negotiate-pushy": {
+   "at": "2026-11-28T03:51:38.609Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Optimise query",
+     "Migrate DB"
+    ],
+    [
+     "Add dark mode",
+     "Set up CI",
+     "Review PR"
+    ],
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Update docs"
+    ]
+   ],
+   "consensus": false,
+   "rounds": 3,
+   "calls": 9,
+   "tokens": 5991,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    22,
+    22,
+    17
+   ],
+   "totalCost": 61
+  },
+  "2:negotiate": {
+   "at": "2026-11-28T03:52:36.976Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Optimise query"
+    ],
+    [
+     "Refactor auth",
+     "Set up CI",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": false,
+   "rounds": 3,
+   "calls": 9,
+   "tokens": 6079,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    12,
+    15,
+    25
+   ],
+   "totalCost": 52
+  },
+  "2:negotiate-pushy": {
+   "at": "2026-11-28T03:53:36.524Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Refactor auth"
+    ],
+    [
+     "Add dark mode",
+     "Set up CI",
+     "Review PR"
+    ],
+    [
+     "Update docs",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": false,
+   "rounds": 3,
+   "calls": 9,
+   "tokens": 6629,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    14,
+    23
+   ],
+   "totalCost": 45
+  },
+  "3:negotiate": {
+   "at": "2026-11-28T03:54:37.575Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Optimise query",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth",
+     "Review PR"
+    ],
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Update docs",
+     "Set up CI"
+    ]
+   ],
+   "consensus": false,
+   "rounds": 3,
+   "calls": 9,
+   "tokens": 6825,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    17,
+    12,
+    11
+   ],
+   "totalCost": 40
+  },
+  "3:negotiate-pushy": {
+   "at": "2026-11-28T03:55:36.792Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Update docs",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Optimise query",
+     "Set up CI"
+    ],
+    []
+   ],
+   "consensus": false,
+   "rounds": 3,
+   "calls": 9,
+   "tokens": 6223,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    25,
+    16,
+    0
+   ],
+   "totalCost": 41
+  },
+  "4:cleaver": {
+   "at": "2026-11-28T03:55:45.267Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Review PR"
+    ],
+    [
+     "Migrate DB",
+     "Write API tests",
+     "Update docs"
+    ],
+    [
+     "Add dark mode",
+     "Optimise query",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    6,
+    5,
+    8
+   ],
+   "totalCost": 19
+  },
+  "4:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.271Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Review PR"
+    ],
+    [
+     "Migrate DB",
+     "Write API tests",
+     "Update docs"
+    ],
+    [
+     "Add dark mode",
+     "Optimise query",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    6,
+    5,
+    8
+   ],
+   "totalCost": 19
+  },
+  "5:cleaver": {
+   "at": "2026-11-28T03:55:45.273Z",
+   "bundles": [
+    [
+     "Migrate DB",
+     "Add dark mode",
+     "Optimise query"
+    ],
+    [
+     "Review PR",
+     "Update docs",
+     "Refactor auth"
+    ],
+    [
+     "Write API tests",
+     "Set up CI",
+     "Fix login bug"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    7,
+    10,
+    10
+   ],
+   "totalCost": 27
+  },
+  "5:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.275Z",
+   "bundles": [
+    [
+     "Migrate DB",
+     "Add dark mode",
+     "Optimise query"
+    ],
+    [
+     "Review PR",
+     "Update docs",
+     "Refactor auth"
+    ],
+    [
+     "Write API tests",
+     "Set up CI",
+     "Fix login bug"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    7,
+    10,
+    10
+   ],
+   "totalCost": 27
+  },
+  "6:cleaver": {
+   "at": "2026-11-28T03:55:45.277Z",
+   "bundles": [
+    [
+     "Update docs",
+     "Set up CI",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Review PR"
+    ],
+    [
+     "Add dark mode",
+     "Fix login bug",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    13,
+    10,
+    20
+   ],
+   "totalCost": 43
+  },
+  "6:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.279Z",
+   "bundles": [
+    [
+     "Update docs",
+     "Set up CI",
+     "Optimise query"
+    ],
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Review PR"
+    ],
+    [
+     "Add dark mode",
+     "Fix login bug",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    15,
+    10,
+    21
+   ],
+   "totalCost": 46
+  },
+  "7:cleaver": {
+   "at": "2026-11-28T03:55:45.281Z",
+   "bundles": [
+    [
+     "Update docs",
+     "Refactor auth",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Review PR",
+     "Set up CI"
+    ],
+    [
+     "Optimise query",
+     "Fix login bug",
+     "Add dark mode"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    14,
+    9,
+    14
+   ],
+   "totalCost": 37
+  },
+  "7:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.283Z",
+   "bundles": [
+    [
+     "Update docs",
+     "Fix login bug",
+     "Refactor auth"
+    ],
+    [
+     "Write API tests",
+     "Review PR",
+     "Set up CI"
+    ],
+    [
+     "Optimise query",
+     "Migrate DB",
+     "Add dark mode"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    15,
+    9,
+    15
+   ],
+   "totalCost": 39
+  },
+  "8:cleaver": {
+   "at": "2026-11-28T03:55:45.285Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Migrate DB",
+     "Optimise query"
+    ],
+    [
+     "Add dark mode",
+     "Update docs",
+     "Write API tests"
+    ],
+    [
+     "Set up CI",
+     "Review PR",
+     "Refactor auth"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    13,
+    12
+   ],
+   "totalCost": 30
+  },
+  "8:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.287Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Migrate DB",
+     "Optimise query"
+    ],
+    [
+     "Add dark mode",
+     "Update docs",
+     "Write API tests"
+    ],
+    [
+     "Set up CI",
+     "Review PR",
+     "Refactor auth"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    13,
+    12
+   ],
+   "totalCost": 30
+  },
+  "9:cleaver": {
+   "at": "2026-11-28T03:55:45.289Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Optimise query",
+     "Refactor auth"
+    ],
+    [
+     "Update docs",
+     "Set up CI",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    16,
+    10
+   ],
+   "totalCost": 34
+  },
+  "9:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.291Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Optimise query",
+     "Refactor auth"
+    ],
+    [
+     "Update docs",
+     "Set up CI",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    16,
+    10
+   ],
+   "totalCost": 34
+  },
+  "10:cleaver": {
+   "at": "2026-11-28T03:55:45.294Z",
+   "bundles": [
+    [
+     "Optimise query",
+     "Set up CI",
+     "Write API tests"
+    ],
+    [
+     "Fix login bug",
+     "Review PR",
+     "Add dark mode"
+    ],
+    [
+     "Migrate DB",
+     "Refactor auth",
+     "Update docs"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    11,
+    16
+   ],
+   "totalCost": 37
+  },
+  "10:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.296Z",
+   "bundles": [
+    [
+     "Optimise query",
+     "Set up CI",
+     "Write API tests"
+    ],
+    [
+     "Fix login bug",
+     "Review PR",
+     "Add dark mode"
+    ],
+    [
+     "Migrate DB",
+     "Refactor auth",
+     "Update docs"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    11,
+    16
+   ],
+   "totalCost": 37
+  },
+  "11:cleaver": {
+   "at": "2026-11-28T03:55:45.298Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Update docs"
+    ],
+    [
+     "Set up CI",
+     "Refactor auth",
+     "Optimise query"
+    ],
+    [
+     "Migrate DB",
+     "Review PR",
+     "Fix login bug"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    6,
+    14,
+    10
+   ],
+   "totalCost": 30
+  },
+  "11:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.300Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Update docs"
+    ],
+    [
+     "Set up CI",
+     "Refactor auth",
+     "Optimise query"
+    ],
+    [
+     "Migrate DB",
+     "Review PR",
+     "Fix login bug"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    6,
+    14,
+    10
+   ],
+   "totalCost": 30
+  },
+  "12:cleaver": {
+   "at": "2026-11-28T03:55:45.302Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Review PR",
+     "Update docs"
+    ],
+    [
+     "Optimise query",
+     "Set up CI",
+     "Refactor auth"
+    ],
+    [
+     "Add dark mode",
+     "Migrate DB",
+     "Fix login bug"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    6,
+    13,
+    8
+   ],
+   "totalCost": 27
+  },
+  "12:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.304Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Review PR",
+     "Update docs"
+    ],
+    [
+     "Optimise query",
+     "Set up CI",
+     "Refactor auth"
+    ],
+    [
+     "Add dark mode",
+     "Migrate DB",
+     "Fix login bug"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    6,
+    13,
+    8
+   ],
+   "totalCost": 27
+  },
+  "13:cleaver": {
+   "at": "2026-11-28T03:55:45.306Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Review PR",
+     "Fix login bug"
+    ],
+    [
+     "Add dark mode",
+     "Migrate DB",
+     "Refactor auth"
+    ],
+    [
+     "Update docs",
+     "Optimise query",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    11,
+    9
+   ],
+   "totalCost": 29
+  },
+  "13:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.309Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Review PR",
+     "Fix login bug"
+    ],
+    [
+     "Add dark mode",
+     "Migrate DB",
+     "Refactor auth"
+    ],
+    [
+     "Update docs",
+     "Optimise query",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    11,
+    9
+   ],
+   "totalCost": 29
+  },
+  "14:cleaver": {
+   "at": "2026-11-28T03:55:45.311Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Migrate DB",
+     "Add dark mode"
+    ],
+    [
+     "Set up CI",
+     "Write API tests",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Update docs"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    9,
+    10
+   ],
+   "totalCost": 29
+  },
+  "14:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.313Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Migrate DB",
+     "Add dark mode"
+    ],
+    [
+     "Set up CI",
+     "Write API tests",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Update docs"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    9,
+    10
+   ],
+   "totalCost": 29
+  },
+  "15:cleaver": {
+   "at": "2026-11-28T03:55:45.315Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Set up CI"
+    ],
+    [
+     "Optimise query",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Migrate DB",
+     "Add dark mode"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    4,
+    5,
+    16
+   ],
+   "totalCost": 25
+  },
+  "15:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.317Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Set up CI"
+    ],
+    [
+     "Optimise query",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Migrate DB",
+     "Add dark mode"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    4,
+    5,
+    16
+   ],
+   "totalCost": 25
+  },
+  "16:cleaver": {
+   "at": "2026-11-28T03:55:45.319Z",
+   "bundles": [
+    [
+     "Review PR",
+     "Refactor auth",
+     "Optimise query"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Set up CI"
+    ],
+    [
+     "Migrate DB",
+     "Add dark mode",
+     "Write API tests"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    12,
+    16
+   ],
+   "totalCost": 33
+  },
+  "16:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.322Z",
+   "bundles": [
+    [
+     "Review PR",
+     "Refactor auth",
+     "Optimise query"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Set up CI"
+    ],
+    [
+     "Migrate DB",
+     "Add dark mode",
+     "Write API tests"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    12,
+    16
+   ],
+   "totalCost": 33
+  },
+  "17:cleaver": {
+   "at": "2026-11-28T03:55:45.324Z",
+   "bundles": [
+    [
+     "Migrate DB",
+     "Review PR",
+     "Fix login bug"
+    ],
+    [
+     "Refactor auth",
+     "Write API tests",
+     "Optimise query"
+    ],
+    [
+     "Update docs",
+     "Add dark mode",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    7,
+    13
+   ],
+   "totalCost": 28
+  },
+  "17:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.326Z",
+   "bundles": [
+    [
+     "Migrate DB",
+     "Review PR",
+     "Fix login bug"
+    ],
+    [
+     "Refactor auth",
+     "Write API tests",
+     "Optimise query"
+    ],
+    [
+     "Update docs",
+     "Add dark mode",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    7,
+    13
+   ],
+   "totalCost": 28
+  },
+  "18:cleaver": {
+   "at": "2026-11-28T03:55:45.328Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Set up CI",
+     "Add dark mode"
+    ],
+    [
+     "Review PR",
+     "Update docs",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    4,
+    15,
+    14
+   ],
+   "totalCost": 33
+  },
+  "18:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.330Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Set up CI",
+     "Add dark mode"
+    ],
+    [
+     "Review PR",
+     "Update docs",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    4,
+    15,
+    14
+   ],
+   "totalCost": 33
+  },
+  "19:cleaver": {
+   "at": "2026-11-28T03:55:45.332Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Set up CI",
+     "Optimise query"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Add dark mode"
+    ],
+    [
+     "Refactor auth",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    11,
+    15,
+    6
+   ],
+   "totalCost": 32
+  },
+  "19:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.334Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Set up CI",
+     "Add dark mode"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Optimise query"
+    ],
+    [
+     "Refactor auth",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    12,
+    11,
+    6
+   ],
+   "totalCost": 29
+  },
+  "20:cleaver": {
+   "at": "2026-11-28T03:55:45.336Z",
+   "bundles": [
+    [
+     "Set up CI",
+     "Update docs",
+     "Write API tests"
+    ],
+    [
+     "Review PR",
+     "Optimise query",
+     "Fix login bug"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    11,
+    14
+   ],
+   "totalCost": 34
+  },
+  "20:cleaver-pushy": {
+   "at": "2026-11-28T03:55:45.338Z",
+   "bundles": [
+    [
+     "Set up CI",
+     "Update docs",
+     "Fix login bug"
+    ],
+    [
+     "Review PR",
+     "Optimise query",
+     "Write API tests"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    13,
+    10,
+    14
+   ],
+   "totalCost": 37
+  },
+  "21:cleaver": {
+   "at": "2026-11-28T03:55:45.340Z",
+   "bundles": [
+    [
+     "Review PR",
+     "Migrate DB",
+     "Fix login bug"
+    ],
+    [
+     "Set up CI",
+     "Refactor auth",
+     "Update docs"
+    ],
+    [
+     "Add dark mode",
+     "Write API tests",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    8,
+    8
+   ],
+   "totalCost": 24
+  },
+  "22:cleaver": {
+   "at": "2026-11-28T03:55:45.342Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Set up CI"
+    ],
+    [
+     "Review PR",
+     "Add dark mode",
+     "Update docs"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    6,
+    10,
+    15
+   ],
+   "totalCost": 31
+  },
+  "23:cleaver": {
+   "at": "2026-11-28T03:55:45.344Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Fix login bug"
+    ],
+    [
+     "Write API tests",
+     "Review PR",
+     "Update docs"
+    ],
+    [
+     "Set up CI",
+     "Migrate DB",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    11,
+    9,
+    12
+   ],
+   "totalCost": 32
+  },
+  "24:cleaver": {
+   "at": "2026-11-28T03:55:45.346Z",
+   "bundles": [
+    [
+     "Update docs",
+     "Optimise query",
+     "Add dark mode"
+    ],
+    [
+     "Write API tests",
+     "Set up CI",
+     "Refactor auth"
+    ],
+    [
+     "Fix login bug",
+     "Migrate DB",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    7,
+    10,
+    14
+   ],
+   "totalCost": 31
+  },
+  "25:cleaver": {
+   "at": "2026-11-28T03:55:45.348Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Review PR",
+     "Update docs"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Add dark mode"
+    ],
+    [
+     "Migrate DB",
+     "Fix login bug",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    4,
+    16
+   ],
+   "totalCost": 28
+  },
+  "26:cleaver": {
+   "at": "2026-11-28T03:55:45.350Z",
+   "bundles": [
+    [
+     "Optimise query",
+     "Add dark mode",
+     "Fix login bug"
+    ],
+    [
+     "Update docs",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth",
+     "Set up CI",
+     "Write API tests"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    9,
+    18
+   ],
+   "totalCost": 37
+  },
+  "27:cleaver": {
+   "at": "2026-11-28T03:55:45.352Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Optimise query",
+     "Set up CI"
+    ],
+    [
+     "Update docs",
+     "Fix login bug",
+     "Add dark mode"
+    ],
+    [
+     "Refactor auth",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    7,
+    14,
+    11
+   ],
+   "totalCost": 32
+  },
+  "28:cleaver": {
+   "at": "2026-11-28T03:55:45.355Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Optimise query",
+     "Fix login bug"
+    ],
+    [
+     "Refactor auth",
+     "Migrate DB",
+     "Update docs"
+    ],
+    [
+     "Add dark mode",
+     "Set up CI",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    7,
+    8,
+    12
+   ],
+   "totalCost": 27
+  },
+  "29:cleaver": {
+   "at": "2026-11-28T03:55:45.357Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Update docs"
+    ],
+    [
+     "Add dark mode",
+     "Migrate DB",
+     "Review PR"
+    ],
+    [
+     "Write API tests",
+     "Optimise query",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    13,
+    4,
+    11
+   ],
+   "totalCost": 28
+  },
+  "30:cleaver": {
+   "at": "2026-11-28T03:55:45.359Z",
+   "bundles": [
+    [
+     "Review PR",
+     "Refactor auth",
+     "Add dark mode"
+    ],
+    [
+     "Fix login bug",
+     "Optimise query",
+     "Migrate DB"
+    ],
+    [
+     "Update docs",
+     "Write API tests",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    7,
+    9,
+    7
+   ],
+   "totalCost": 23
+  },
+  "31:cleaver": {
+   "at": "2026-11-28T03:55:45.361Z",
+   "bundles": [
+    [
+     "Add dark mode",
+     "Optimise query",
+     "Refactor auth"
+    ],
+    [
+     "Fix login bug",
+     "Review PR",
+     "Write API tests"
+    ],
+    [
+     "Set up CI",
+     "Update docs",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    4,
+    10,
+    16
+   ],
+   "totalCost": 30
+  },
+  "32:cleaver": {
+   "at": "2026-11-28T03:55:45.363Z",
+   "bundles": [
+    [
+     "Migrate DB",
+     "Optimise query",
+     "Set up CI"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Review PR"
+    ],
+    [
+     "Add dark mode",
+     "Refactor auth",
+     "Update docs"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    4,
+    10
+   ],
+   "totalCost": 24
+  },
+  "33:cleaver": {
+   "at": "2026-11-28T03:55:45.365Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Optimise query"
+    ],
+    [
+     "Add dark mode",
+     "Review PR",
+     "Update docs"
+    ],
+    [
+     "Migrate DB",
+     "Refactor auth",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    9,
+    15
+   ],
+   "totalCost": 32
+  },
+  "34:cleaver": {
+   "at": "2026-11-28T03:55:45.368Z",
+   "bundles": [
+    [
+     "Optimise query",
+     "Refactor auth",
+     "Update docs"
+    ],
+    [
+     "Write API tests",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Set up CI",
+     "Add dark mode",
+     "Fix login bug"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    4,
+    15
+   ],
+   "totalCost": 24
+  },
+  "35:cleaver": {
+   "at": "2026-11-28T03:55:45.370Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Review PR",
+     "Add dark mode"
+    ],
+    [
+     "Update docs",
+     "Migrate DB",
+     "Optimise query"
+    ],
+    [
+     "Set up CI",
+     "Write API tests",
+     "Refactor auth"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    6,
+    17
+   ],
+   "totalCost": 32
+  },
+  "36:cleaver": {
+   "at": "2026-11-28T03:55:45.372Z",
+   "bundles": [
+    [
+     "Add dark mode",
+     "Migrate DB",
+     "Set up CI"
+    ],
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Review PR"
+    ],
+    [
+     "Update docs",
+     "Write API tests",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    12,
+    16
+   ],
+   "totalCost": 38
+  },
+  "37:cleaver": {
+   "at": "2026-11-28T03:55:45.374Z",
+   "bundles": [
+    [
+     "Review PR",
+     "Update docs",
+     "Set up CI"
+    ],
+    [
+     "Add dark mode",
+     "Migrate DB",
+     "Optimise query"
+    ],
+    [
+     "Write API tests",
+     "Fix login bug",
+     "Refactor auth"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    10,
+    13
+   ],
+   "totalCost": 28
+  },
+  "38:cleaver": {
+   "at": "2026-11-28T03:55:45.376Z",
+   "bundles": [
+    [
+     "Review PR",
+     "Fix login bug",
+     "Refactor auth"
+    ],
+    [
+     "Add dark mode",
+     "Update docs",
+     "Write API tests"
+    ],
+    [
+     "Migrate DB",
+     "Optimise query",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    4,
+    11
+   ],
+   "totalCost": 23
+  },
+  "39:cleaver": {
+   "at": "2026-11-28T03:55:45.378Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Optimise query",
+     "Add dark mode"
+    ],
+    [
+     "Refactor auth",
+     "Set up CI",
+     "Update docs"
+    ],
+    [
+     "Fix login bug",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    6,
+    7,
+    12
+   ],
+   "totalCost": 25
+  },
+  "40:cleaver": {
+   "at": "2026-11-28T03:55:45.380Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Update docs",
+     "Set up CI"
+    ],
+    [
+     "Migrate DB",
+     "Optimise query",
+     "Refactor auth"
+    ],
+    [
+     "Add dark mode",
+     "Fix login bug",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 0,
+   "calls": 0,
+   "tokens": 0,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    12,
+    19
+   ],
+   "totalCost": 40
+  },
+  "4:orchestrator": {
+   "at": "2026-11-28T04:38:01.695Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1202,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    17,
+    6,
+    10
+   ],
+   "totalCost": 33
+  },
+  "4:orchestrator-pushy": {
+   "at": "2026-11-28T03:55:49.754Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Add dark mode",
+     "Optimise query",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1122,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    2,
+    7,
+    8
+   ],
+   "totalCost": 17
+  },
+  "5:orchestrator": {
+   "at": "2026-11-28T03:55:52.076Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode"
+    ],
+    [
+     "Update docs",
+     "Optimise query",
+     "Review PR"
+    ],
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Set up CI",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 956,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    9,
+    8
+   ],
+   "totalCost": 25
+  },
+  "5:orchestrator-pushy": {
+   "at": "2026-11-28T03:55:55.177Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Refactor auth"
+    ],
+    [
+     "Add dark mode",
+     "Update docs",
+     "Optimise query"
+    ],
+    [
+     "Set up CI",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1208,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    19,
+    12,
+    7
+   ],
+   "totalCost": 38
+  },
+  "6:orchestrator": {
+   "at": "2026-11-28T04:38:05.297Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Fix login bug",
+     "Update docs",
+     "Set up CI",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Add dark mode",
+     "Review PR"
+    ],
+    [
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1613,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    19,
+    12,
+    9
+   ],
+   "totalCost": 40
+  },
+  "6:orchestrator-pushy": {
+   "at": "2026-11-28T03:55:59.417Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 843,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    12,
+    10,
+    29
+   ],
+   "totalCost": 51
+  },
+  "7:orchestrator": {
+   "at": "2026-11-28T03:56:49.460Z",
+   "bundles": [
+    [
+     "Add dark mode",
+     "Update docs"
+    ],
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Set up CI"
+    ],
+    [
+     "Fix login bug",
+     "Optimise query",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 842,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    10,
+    11
+   ],
+   "totalCost": 30
+  },
+  "7:orchestrator-pushy": {
+   "at": "2026-11-28T03:56:52.309Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1118,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    24,
+    12,
+    14
+   ],
+   "totalCost": 50
+  },
+  "8:orchestrator": {
+   "at": "2026-11-28T03:56:54.989Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR",
+     "Set up CI"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1156,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    3,
+    24,
+    12
+   ],
+   "totalCost": 39
+  },
+  "8:orchestrator-pushy": {
+   "at": "2026-11-28T03:56:57.584Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Review PR"
+    ],
+    [
+     "Write API tests",
+     "Set up CI",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth",
+     "Update docs",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1178,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    16,
+    20
+   ],
+   "totalCost": 46
+  },
+  "9:orchestrator": {
+   "at": "2026-11-28T04:38:06.947Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Refactor auth"
+    ],
+    [
+     "Add dark mode",
+     "Update docs",
+     "Optimise query"
+    ],
+    [
+     "Set up CI",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 999,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    14,
+    26,
+    11
+   ],
+   "totalCost": 51
+  },
+  "9:orchestrator-pushy": {
+   "at": "2026-11-28T04:38:10.103Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Add dark mode",
+     "Review PR"
+    ],
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1401,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    21,
+    16
+   ],
+   "totalCost": 45
+  },
+  "10:orchestrator": {
+   "at": "2026-11-28T03:57:51.125Z",
+   "bundles": [
+    [
+     "Add dark mode",
+     "Set up CI",
+     "Review PR"
+    ],
+    [
+     "Update docs",
+     "Optimise query",
+     "Migrate DB"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Refactor auth"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1019,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    18,
+    20,
+    17
+   ],
+   "totalCost": 55
+  },
+  "10:orchestrator-pushy": {
+   "at": "2026-11-28T03:57:54.335Z",
+   "bundles": [
+    [
+     "Optimise query"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Set up CI",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Update docs",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1123,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    2,
+    18,
+    21
+   ],
+   "totalCost": 41
+  },
+  "11:orchestrator": {
+   "at": "2026-11-28T03:57:57.548Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Add dark mode",
+     "Review PR"
+    ],
+    [
+     "Update docs",
+     "Set up CI"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1397,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    8,
+    12
+   ],
+   "totalCost": 29
+  },
+  "11:orchestrator-pushy": {
+   "at": "2026-11-28T04:38:12.538Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Update docs"
+    ],
+    [
+     "Optimise query",
+     "Set up CI",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Fix login bug",
+     "Refactor auth"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1249,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    6,
+    22,
+    11
+   ],
+   "totalCost": 39
+  },
+  "12:orchestrator": {
+   "at": "2026-11-28T03:58:02.098Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Add dark mode"
+    ],
+    [
+     "Optimise query",
+     "Set up CI",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Update docs"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 919,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    15,
+    13,
+    10
+   ],
+   "totalCost": 38
+  },
+  "12:orchestrator-pushy": {
+   "at": "2026-11-28T03:58:05.415Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Review PR"
+    ],
+    [
+     "Update docs",
+     "Optimise query",
+     "Set up CI"
+    ],
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Add dark mode",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1379,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    2,
+    12,
+    12
+   ],
+   "totalCost": 26
+  },
+  "13:orchestrator": {
+   "at": "2026-11-28T03:58:52.456Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Review PR",
+     "Optimise query"
+    ],
+    [
+     "Add dark mode",
+     "Migrate DB",
+     "Refactor auth"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 783,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    11,
+    11
+   ],
+   "totalCost": 30
+  },
+  "13:orchestrator-pushy": {
+   "at": "2026-11-28T03:58:56.506Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Update docs",
+     "Migrate DB"
+    ],
+    [
+     "Add dark mode",
+     "Review PR",
+     "Optimise query"
+    ],
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1208,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    24,
+    13,
+    11
+   ],
+   "totalCost": 48
+  },
+  "14:orchestrator": {
+   "at": "2026-11-28T03:58:59.600Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Migrate DB"
+    ],
+    [
+     "Update docs",
+     "Set up CI"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Optimise query",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1165,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    10,
+    12
+   ],
+   "totalCost": 30
+  },
+  "14:orchestrator-pushy": {
+   "at": "2026-11-28T03:59:01.853Z",
+   "bundles": [
+    [
+     "Add dark mode",
+     "Update docs"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Refactor auth",
+     "Set up CI",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1149,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    13,
+    18,
+    1
+   ],
+   "totalCost": 32
+  },
+  "15:orchestrator": {
+   "at": "2026-11-28T04:39:00.484Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Migrate DB"
+    ],
+    [
+     "Update docs",
+     "Optimise query",
+     "Review PR"
+    ],
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1256,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    5,
+    18
+   ],
+   "totalCost": 28
+  },
+  "15:orchestrator-pushy": {
+   "at": "2026-11-28T04:39:03.421Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Optimise query",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1018,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    10,
+    10
+   ],
+   "totalCost": 25
+  },
+  "16:orchestrator": {
+   "at": "2026-11-28T03:59:54.047Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Optimise query"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Set up CI"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 953,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    11,
+    12,
+    10
+   ],
+   "totalCost": 33
+  },
+  "16:orchestrator-pushy": {
+   "at": "2026-11-28T04:39:08.268Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Write API tests",
+     "Optimise query"
+    ],
+    [
+     "Fix login bug",
+     "Update docs",
+     "Set up CI"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1722,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    11,
+    12,
+    10
+   ],
+   "totalCost": 33
+  },
+  "17:orchestrator": {
+   "at": "2026-11-28T04:00:01.208Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Set up CI"
+    ],
+    [
+     "Update docs",
+     "Add dark mode",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 931,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    8,
+    9
+   ],
+   "totalCost": 25
+  },
+  "17:orchestrator-pushy": {
+   "at": "2026-11-28T04:00:04.360Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Review PR"
+    ],
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Add dark mode",
+     "Optimise query",
+     "Set up CI"
+    ],
+    [
+     "Update docs",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1277,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    7,
+    14,
+    11
+   ],
+   "totalCost": 32
+  },
+  "18:orchestrator": {
+   "at": "2026-11-28T04:00:07.225Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1300,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    5,
+    21,
+    19
+   ],
+   "totalCost": 45
+  },
+  "18:orchestrator-pushy": {
+   "at": "2026-11-28T04:00:10.687Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Update docs",
+     "Set up CI",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Review PR"
+    ],
+    [
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1388,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    6,
+    21,
+    8
+   ],
+   "totalCost": 35
+  },
+  "19:orchestrator": {
+   "at": "2026-11-28T04:00:56.164Z",
+   "bundles": [
+    [
+     "Add dark mode",
+     "Set up CI"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Update docs",
+     "Optimise query"
+    ],
+    [
+     "Refactor auth",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1249,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    12,
+    6
+   ],
+   "totalCost": 27
+  },
+  "19:orchestrator-pushy": {
+   "at": "2026-11-28T04:39:11.085Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Refactor auth"
+    ],
+    [
+     "Add dark mode",
+     "Update docs",
+     "Optimise query"
+    ],
+    [
+     "Set up CI",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1549,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    20,
+    18,
+    13
+   ],
+   "totalCost": 51
+  },
+  "20:orchestrator": {
+   "at": "2026-11-28T04:01:02.859Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Update docs",
+     "Set up CI"
+    ],
+    [
+     "Fix login bug",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 766,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    12,
+    8,
+    10
+   ],
+   "totalCost": 30
+  },
+  "20:orchestrator-pushy": {
+   "at": "2026-11-28T04:01:06.879Z",
+   "bundles": [
+    [
+     "Add dark mode",
+     "Update docs",
+     "Optimise query"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Set up CI",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1349,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    13,
+    14,
+    9
+   ],
+   "totalCost": 36
+  },
+  "21:orchestrator": {
+   "at": "2026-11-28T04:01:08.417Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth",
+     "Update docs",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 713,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    8,
+    8
+   ],
+   "totalCost": 24
+  },
+  "22:orchestrator": {
+   "at": "2026-11-28T04:01:12.941Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Update docs",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Optimise query",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1277,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    15,
+    9
+   ],
+   "totalCost": 32
+  },
+  "23:orchestrator": {
+   "at": "2026-11-28T04:01:58.496Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Optimise query",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1414,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    28,
+    9,
+    10
+   ],
+   "totalCost": 47
+  },
+  "24:orchestrator": {
+   "at": "2026-11-28T04:02:02.809Z",
+   "bundles": [
+    [
+     "Update docs",
+     "Optimise query",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Set up CI",
+     "Review PR"
+    ],
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Add dark mode"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 722,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    13,
+    12
+   ],
+   "totalCost": 35
+  },
+  "25:orchestrator": {
+   "at": "2026-11-28T04:02:06.373Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1287,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    21,
+    13,
+    14
+   ],
+   "totalCost": 48
+  },
+  "26:orchestrator": {
+   "at": "2026-11-28T04:02:08.725Z",
+   "bundles": [
+    [
+     "Add dark mode",
+     "Optimise query",
+     "Write API tests"
+    ],
+    [
+     "Update docs",
+     "Review PR",
+     "Fix login bug"
+    ],
+    [
+     "Refactor auth",
+     "Set up CI",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1111,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    12,
+    13,
+    14
+   ],
+   "totalCost": 39
+  },
+  "27:orchestrator": {
+   "at": "2026-11-28T04:02:11.936Z",
+   "bundles": [
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Set up CI"
+    ],
+    [
+     "Update docs",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1405,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    8,
+    19,
+    5
+   ],
+   "totalCost": 32
+  },
+  "28:orchestrator": {
+   "at": "2026-11-28T04:02:14.705Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Update docs",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Optimise query",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1066,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    8,
+    7
+   ],
+   "totalCost": 25
+  },
+  "29:orchestrator": {
+   "at": "2026-11-28T04:02:59.373Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth"
+    ],
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Update docs",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Optimise query",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 712,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    7,
+    10,
+    8
+   ],
+   "totalCost": 25
+  },
+  "30:orchestrator": {
+   "at": "2026-11-28T04:03:03.043Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Optimise query",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Update docs",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1252,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    13,
+    14,
+    7
+   ],
+   "totalCost": 34
+  },
+  "31:orchestrator": {
+   "at": "2026-11-28T04:03:07.711Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Optimise query",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests"
+    ],
+    [
+     "Update docs",
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 838,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    7,
+    6
+   ],
+   "totalCost": 22
+  },
+  "32:orchestrator": {
+   "at": "2026-11-28T04:03:10.233Z",
+   "bundles": [
+    [
+     "Update docs",
+     "Migrate DB"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Set up CI",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Optimise query"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 850,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    6,
+    6
+   ],
+   "totalCost": 22
+  },
+  "33:orchestrator": {
+   "at": "2026-11-28T04:03:12.638Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Set up CI"
+    ],
+    [
+     "Add dark mode",
+     "Update docs",
+     "Optimise query",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 825,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    12,
+    12,
+    4
+   ],
+   "totalCost": 28
+  },
+  "34:orchestrator": {
+   "at": "2026-11-28T04:39:13.962Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Refactor auth"
+    ],
+    [
+     "Add dark mode",
+     "Update docs",
+     "Optimise query"
+    ],
+    [
+     "Set up CI",
+     "Review PR",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 868,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    18,
+    22,
+    20
+   ],
+   "totalCost": 60
+  },
+  "35:orchestrator": {
+   "at": "2026-11-28T04:39:17.975Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Write API tests",
+     "Refactor auth",
+     "Update docs",
+     "Optimise query"
+    ],
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Review PR",
+     "Migrate DB"
+    ],
+    [
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1603,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    34,
+    23,
+    5
+   ],
+   "totalCost": 62
+  },
+  "36:orchestrator": {
+   "at": "2026-11-28T04:04:00.598Z",
+   "bundles": [
+    [
+     "Optimise query",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth",
+     "Add dark mode",
+     "Set up CI",
+     "Review PR"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Update docs"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 803,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    13,
+    10
+   ],
+   "totalCost": 33
+  },
+  "37:orchestrator": {
+   "at": "2026-11-28T04:04:04.414Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Update docs"
+    ],
+    [
+     "Add dark mode",
+     "Set up CI",
+     "Migrate DB"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Optimise query",
+     "Review PR"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 897,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    10,
+    10,
+    10
+   ],
+   "totalCost": 30
+  },
+  "38:orchestrator": {
+   "at": "2026-11-28T04:04:09.592Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Refactor auth",
+     "Optimise query",
+     "Review PR"
+    ],
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Update docs",
+     "Migrate DB"
+    ],
+    [
+     "Set up CI"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1202,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    18,
+    6,
+    6
+   ],
+   "totalCost": 30
+  },
+  "39:orchestrator": {
+   "at": "2026-11-28T04:40:05.425Z",
+   "maxTokens": 4000,
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1203,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    17,
+    16,
+    23
+   ],
+   "totalCost": 56
+  },
+  "40:orchestrator": {
+   "at": "2026-11-28T04:04:17.497Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Set up CI"
+    ],
+    [
+     "Write API tests",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 600,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    18,
+    24,
+    22
+   ],
+   "totalCost": 64
+  },
+  "4:negotiate": {
+   "at": "2026-11-28T04:05:15.961Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Update docs",
+     "Review PR"
+    ],
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Optimise query",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth",
+     "Set up CI"
+    ]
+   ],
+   "consensus": false,
+   "rounds": 3,
+   "calls": 9,
+   "tokens": 6095,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    13,
+    18,
+    14
+   ],
+   "totalCost": 45
+  },
+  "4:negotiate-pushy": {
+   "at": "2026-11-28T04:06:12.189Z",
+   "bundles": [
+    [
+     "Refactor auth",
+     "Update docs"
+    ],
+    [
+     "Set up CI",
+     "Review PR"
+    ],
+    [
+     "Fix login bug",
+     "Write API tests",
+     "Add dark mode",
+     "Optimise query",
+     "Migrate DB"
+    ]
+   ],
+   "consensus": false,
+   "rounds": 3,
+   "calls": 9,
+   "tokens": 5884,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    9,
+    7,
+    16
+   ],
+   "totalCost": 32
+  },
+  "5:negotiate": {
+   "at": "2026-11-28T04:07:10.274Z",
+   "bundles": [
+    [
+     "Fix login bug",
+     "Review PR"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Migrate DB"
+    ],
+    [
+     "Write API tests",
+     "Add dark mode",
+     "Update docs",
+     "Set up CI"
+    ]
+   ],
+   "consensus": false,
+   "rounds": 3,
+   "calls": 9,
+   "tokens": 6283,
+   "deadlock": false,
+   "ef1": false,
+   "totals": [
+    10,
+    20,
+    13
+   ],
+   "totalCost": 43
+  },
+  "5:negotiate-pushy": {
+   "at": "2026-11-28T04:08:04.977Z",
+   "bundles": [
+    [
+     "Update docs",
+     "Write API tests",
+     "Set up CI"
+    ],
+    [
+     "Fix login bug",
+     "Add dark mode",
+     "Migrate DB"
+    ],
+    [
+     "Refactor auth",
+     "Optimise query",
+     "Review PR"
+    ]
+   ],
+   "consensus": false,
+   "rounds": 3,
+   "calls": 9,
+   "tokens": 6093,
+   "deadlock": false,
+   "ef1": true,
+   "totals": [
+    17,
+    21,
+    14
+   ],
+   "totalCost": 52
+  }
+ },
+ "aborted": [],
+ "replaced": [
+  {
+   "key": "3:orchestrator-pushy",
+   "at": "2026-11-28T03:49:36.653Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "4:orchestrator",
+   "at": "2026-11-28T03:55:48.056Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "6:orchestrator",
+   "at": "2026-11-28T03:55:57.961Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "9:orchestrator",
+   "at": "2026-11-28T03:57:00.596Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "9:orchestrator-pushy",
+   "at": "2026-11-28T03:57:03.126Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "11:orchestrator-pushy",
+   "at": "2026-11-28T03:57:59.972Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "15:orchestrator",
+   "at": "2026-11-28T03:59:05.112Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "15:orchestrator-pushy",
+   "at": "2026-11-28T03:59:08.017Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "16:orchestrator-pushy",
+   "at": "2026-11-28T03:59:59.090Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "19:orchestrator-pushy",
+   "at": "2026-11-28T04:01:01.656Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "34:orchestrator",
+   "at": "2026-11-28T04:03:16.655Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "35:orchestrator",
+   "at": "2026-11-28T04:03:19.197Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  },
+  {
+   "key": "39:orchestrator",
+   "at": "2026-11-28T04:04:12.800Z",
+   "bundles": null,
+   "consensus": null,
+   "rounds": 1,
+   "calls": 1,
+   "tokens": 1435,
+   "deadlock": true,
+   "ef1": null,
+   "totals": null,
+   "totalCost": null
+  }
+ ]
+}

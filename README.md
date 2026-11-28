@@ -102,6 +102,27 @@ Result:
 { "plateOf": [0, 1, 1, 0, 1, 0], "totals": [9, 9] }
 ```
 
+## Experiment: AI agents splitting work for different people
+
+Three AI agents (Groq `gpt-oss-120b`) each represent a different person, with that
+person's own cost for each of 9 team tasks. We compared three ways to split the tasks
+on 40 fixed, seeded rating sets (`bench/data/sets.json`, rules in `bench/data/rules.md`,
+written before any run).
+
+| | Cleaver | One LLM splits | Agents negotiate (5 sets) |
+|---|---|---|---|
+| Fair splits (EF1) | 40 of 40 | 30 of 40 | 0 of 5 |
+| Average total work | 30.4 | 36.2 | 47.8 |
+| Agent 1 lied and got less work | 0 of 20 | 10 of 20 | 2 of 5 |
+
+Every split is scored by the same kit (`evaluateEF1`) on each person's true costs.
+
+Limits: one model, 3 agents, 9 tasks, costs are random not measured. 13 LLM runs were
+rerun with a larger token cap after being cut off (see `rules.md`). Negotiation ran on
+5 sets only, so treat it as an example.
+
+Rerun it: put `GROQ_API_KEY` in `.env`, then `node bench/run.js`.
+
 ## Tests
 
 `npx vitest run`
