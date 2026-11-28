@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cleaver-fair-split",
+  "version": "1.0.0",
+  "description": "Split tasks fairly between people or agents with the Cleaver kit: round robin, cut and choose, and plate filling, plus an EF1 fairness check.",
+  "author": {
+    "name": "Cleaver"
+  },
+  "keywords": [
+    "split tasks",
+    "fair split",
+    "fair division",
+    "divide chores",
+    "split chores",
+    "assign work between agents",
+    "divide work",
+    "round robin",
+    "cut and choose",
+    "envy-free",
+    "EF1"
+  ],
+  "license": "MIT"
+}
