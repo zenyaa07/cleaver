@@ -45,3 +45,9 @@ A log of where Kiro was right, where it was wrong, and what I learned.
 - Format problem: the hooks docs say you can no longer create a Manual trigger in the IDE. The v1 `.json` hooks here have no manual trigger, so I wrote the older `userTriggered` / `askAgent` format, which the docs say still appears in the Agent Hooks panel with a legacy label and a play button. The docs recommend a manually included steering file (a `/name` slash command) for new on-demand workflows. If the panel does not list the file, switch to that.
 - Tested: the command form the auditor uses ran on a 2 agent, 4 task split and returned totals 3 and 3, EF1 true. The hook run itself is recorded below.
 - Hook test passed: migrated to the new format. Running "Audit a split" with `split-check.md` open read the file, ran the `fairness-auditor` sub-agent and reported EF1 FAIL.
+## Kiro CLI
+- Ran `kiro-cli chat --agent fairness-auditor` (CLI V3) in the Kiro IDE terminal (Git Bash). `kiro-cli` was not on PATH, so I used the full path.
+- The CLI ran the same `.kiro/agents/fairness-auditor.md` as the IDE, unchanged.
+- `/tools` showed all 3 `cleaver-fair` MCP tools plus builtin `read`, `shell` and `write`. `write` is listed even though the agent denies file writes.
+- `/context` showed agent files 0.0%: the steering resource `cleaver-rules.md` did not load in the CLI, unlike the IDE.
+- Audit of A t1,t3,t4 / B t2: EF1 FAIL, totals 7 and 3, envy 6. Same report as the IDE. The kit command took 0.9s.
