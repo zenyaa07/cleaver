@@ -1,0 +1,124 @@
+/* Cleaver landing page. Tokens copied from apps/chores/styles.css. */
+:root {
+  --color-surface: #1C110B;
+  --color-on-surface: #F5DED4;
+  --color-paper: #F6F0E2;
+  --color-on-paper: #1D1C13;
+  --color-brass: #D3A450;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-section: 48px;
+
+  --size-touch: 44px;
+  --size-content: 720px;
+  --size-focus: 3px;
+  --radius-card: 12px;
+  --duration-hover: 150ms;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: "Inter", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: var(--size-content);
+  margin: 0 auto;
+  padding: var(--space-section) var(--space-md) var(--space-xl);
+}
+
+.hero { text-align: center; margin-bottom: var(--space-section); }
+
+.title {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 700;
+  font-size: 3.5rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.tagline {
+  margin: var(--space-sm) 0 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.5rem;
+}
+
+.lede { margin: var(--space-md) 0 0; font-size: 1.125rem; }
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg);
+}
+
+.card {
+  display: block;
+  min-height: var(--size-touch);
+  padding: var(--space-lg);
+  background: var(--color-paper);
+  color: var(--color-on-paper);
+  border: 2px solid transparent;
+  border-radius: var(--radius-card);
+  text-decoration: none;
+  transition: border-color var(--duration-hover);
+}
+
+.card:hover { border-color: var(--color-brass); }
+
+.card-title {
+  margin: 0 0 var(--space-sm);
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.card-text { margin: 0; }
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm) var(--space-lg);
+  padding: var(--space-md);
+  font-size: 0.875rem;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  padding: 0 var(--space-sm);
+  color: var(--color-on-surface);
+  transition: color var(--duration-hover);
+}
+
+.footer-link:hover { color: var(--color-brass); }
+
+a:focus-visible {
+  outline: var(--size-focus) solid var(--color-brass);
+  outline-offset: var(--space-xs);
+}
+
+@media (max-width: 599px) {
+  .cards { grid-template-columns: 1fr; }
+  .title { font-size: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .footer-link { transition: none; }
+}
