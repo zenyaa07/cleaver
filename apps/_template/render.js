@@ -85,7 +85,7 @@ export function renderResult(view) {
   }
   status.className = view.envies ? 'warn' : 'ok';
   status.textContent =
-    `Cutter gets Plate ${view.cutterPlate + 1}. cutterEnvies: ${view.envies}. ` +
+    `Cutter gets Plate ${view.cutterPlate + 1}. ` +
     (view.envies ? 'The cut was not fair.' : 'The cut was fair.');
   next.textContent = `Next round, Person ${view.next + 1} cuts.`;
 }

@@ -18,6 +18,10 @@ One person cuts the work into plates, one for each person. Everyone else picks a
 - `apps/agents`: Ghost Crew. Round robin for AI coding agents.
 - `apps/_template`: start here.
 
+Try both apps at https://zenyaa07.github.io/cleaver/
+
+**Kiro Crew app.** [cleaver-crew](https://github.com/zenyaa07/cleaver-crew) is a Kiro Crew app built on this kit. Its `fair-split` skill calls `round_robin` through the Power below and shows the split on a Fair Split page.
+
 ## Make a new app
 
 1. Copy `apps/_template` to `apps/<name>`.
@@ -114,10 +118,10 @@ Result:
 Source: `power/cleaver-fair-split/`, in the Agent Plugins format (`plugin.json`, `mcp.json`, `skills/fair-split/SKILL.md`). It bundles the `cleaver-fair` MCP server (`cut_and_choose`, `round_robin`, `auto_fill_plates`) and one skill on when and how to split work fairly. It activates on keywords such as "split tasks", "fair split", "divide chores" and "assign work between agents".
 **Install from the local folder** (Kiro IDE):
 1. Run `npm install` in the repo root. The server needs `node_modules`.
-2. Open the Powers panel, choose **Add Custom Power**, then **Import power from a folder**.
-3. Select `power/cleaver-fair-split/`.
-4. Open a new chat and ask "split these 4 tasks fairly between 2 agents" with a cost for each agent. The power should activate and call `round_robin`.
-The power's `mcp.json` starts the server with `node ../../mcp/server.js`, so it works while the power folder sits inside this repo. If your Kiro copies the folder elsewhere on install, change that argument to the absolute path of `mcp/server.js`.
+2. In `power/cleaver-fair-split/mcp.json`, change `../../mcp/server.js` to the absolute path of `mcp/server.js` on your machine (for example `C:/path/to/cleaver/mcp/server.js`). Kiro copies the power to `~/.kiro/powers/installed/` on install, so the relative path stops working there.
+3. Open the Powers panel, choose **Add Custom Power**, then **Import power from a folder**.
+4. Select `power/cleaver-fair-split/`.
+5. Open a new chat and ask "split these 4 tasks fairly between 2 agents" with a cost for each agent. The power should activate and call `round_robin`.
 **Audit a split.** `.kiro/hooks/audit-a-split.kiro.hook` is a manual hook. Open a file (or select text) that holds a split, then run "Audit a split" from the Agent Hooks panel. It asks the `fairness-auditor` agent to check the split with `evaluateEF1`.
 ## Experiment: AI agents splitting work for different people
 
