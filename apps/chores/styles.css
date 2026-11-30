@@ -813,6 +813,16 @@ button {
   display: flex;
   align-items: center;
   gap: var(--space-md);
+  /* Sticky to the viewport bottom on every step so the coach is always in view. */
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  max-height: 30vh;
+  overflow-y: auto;
+  padding: var(--space-sm) var(--space-md);
+  padding-bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+  background-color: var(--color-surface);
+  border-top: var(--size-border) solid var(--color-outline-variant);
 }
 
 .mascot-slot--dock {
@@ -922,6 +932,12 @@ button {
   color: var(--color-on-surface-variant);
 }
 
+.skull-legend {
+  font-size: var(--font-size-label-lg);
+  line-height: var(--line-height-label-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
 .cut-list {
   list-style: none;
   margin: 0;
@@ -2146,14 +2162,30 @@ h1:focus-visible {
   .dock {
     flex-direction: column;
     align-items: stretch;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    padding-bottom: calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
+  }
+  .mascot-slot--dock .mascot {
+    height: 48px;
+  }
+  .dock .coach-body {
+    min-width: 0;
+  }
+  .dock .coach-layer {
+    font-size: var(--font-size-body-md);
+    line-height: var(--line-height-body-md);
   }
 
   .mascot-slot--dock {
     align-self: center;
+    min-width: 0;
   }
 
   .dock .coach {
     width: 100%;
+    padding: var(--space-xs) var(--space-md);
+    gap: var(--space-sm);
     flex: none;
   }
 }

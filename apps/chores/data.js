@@ -24,6 +24,9 @@ export const NUDGE_REPEAT_MS = 10000;
 export const NUDGE_MAX = 3;
 
 export const SCORES = [1, 2, 3, 4, 5];
+// What each skull score means. Shown in the legend and in each skull button's name and tooltip.
+export const SKULL_LEGEND = '1 skull = easy, 5 skulls = worst';
+export const SCORE_MEANINGS = { 1: 'easy', 2: 'fairly easy', 3: 'medium', 4: 'hard', 5: 'worst' };
 
 export const DRAG_THRESHOLD = 5;
 

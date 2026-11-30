@@ -13,7 +13,7 @@ import {
 } from './motion.js';
 import {
   STEP_SECTION_IDS, STEP_SLOT_KEYS, MASCOT_LABEL_READY, ROOMMATE_LETTERS,
-  SCORES, RATE_FIRST, SKULL_PATH, SVG_NS, CUT_REASONS, AUTOFILL_REASONS,
+  SCORES, SKULL_LEGEND, SCORE_MEANINGS, RATE_FIRST, SKULL_PATH, SVG_NS, CUT_REASONS, AUTOFILL_REASONS,
 } from './data.js';
 import { canAutoFill } from './autofill.js';
 import { computeHomeCoachText } from './coach.js';
@@ -295,7 +295,9 @@ function makeSkullRow(bite, poppedId) {
     const b = button('skull-btn', undefined, `skull:${bite.id}:${score}`);
     b.dataset.score = String(score);
     b.style.setProperty('--i', String(score - 1));
-    b.setAttribute('aria-label', `Rate ${biteText(bite)} ${score} of 5`);
+    const label = `Rate ${biteText(bite)} ${score} of 5, ${SCORE_MEANINGS[score]}`;
+    b.setAttribute('aria-label', label);
+    b.title = label;
     b.setAttribute('aria-pressed', String(score === bite.rating));
     b.classList.toggle('is-filled', bite.rating !== null && score <= bite.rating);
     b.append(skullIcon());
@@ -443,6 +445,7 @@ export function resetCutView() {
 export function drawCut(s, view) {
   const count = plateCount();
   if ($('cut-plates').children.length !== count) buildPlates();
+  $('skull-legend').textContent = SKULL_LEGEND;
   const list = $('cut-list');
   list.replaceChildren();
   list.style.setProperty('--rows', String(Math.ceil(s.bites.length / 2)));
