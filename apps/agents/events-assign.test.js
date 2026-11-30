@@ -79,6 +79,7 @@ const res = (status, extra = {}) => ({
   ok: status >= 200 && status < 300,
   status,
   headers: { get: () => null },
+  json: async () => [],
   text: async () => 'hostile <b>raw</b> text',
   ...extra,
 });
@@ -193,7 +194,7 @@ describe('Send click', () => {
     const seen = [];
     const fetchFn = async (url, init) => {
       calls.push({ url, init });
-      seen.push(nodes['send-status'].textContent);
+      if (init.method === 'GET') seen.push(nodes['send-status'].textContent);
       expect(ui.sending).toBe(true);
       return res(200);
     };
@@ -236,7 +237,7 @@ describe('Send click', () => {
     makeCtx();
     nodes['send-token'].value = TOKEN;
     handlers.refresh();
-    await handlers.onSendClick(clickEvent(), { fetchFn: makeFetch((i) => (i === 1 ? 401 : 200)) });
+    await handlers.onSendClick(clickEvent(), { fetchFn: makeFetch((i) => (i === 2 ? 401 : 200)) });
     expect(nodes['send-token'].value).toBe(TOKEN);
     expect(nodes['send-status'].textContent).toBe(`${SEND_REASON_MESSAGES.unauthorized} 1 issues labelled.`);
     expect(tagTexts()).toEqual([null, null]);
@@ -271,11 +272,11 @@ describe('Send click', () => {
     makeCtx();
     nodes['send-token'].value = TOKEN;
     handlers.refresh();
-    await handlers.onSendClick(clickEvent(), { fetchFn: makeFetch((i) => (i === 1 ? 500 : 200)) });
+    await handlers.onSendClick(clickEvent(), { fetchFn: makeFetch((i) => (i === 2 ? 500 : 200)) });
     calls = [];
     await handlers.onSendClick(clickEvent(), { fetchFn: makeFetch() });
     expect(calls[0].url).toContain('/issues/1/labels');
-    expect(calls).toHaveLength(3);
+    expect(calls).toHaveLength(6);
   });
 
   it('never leaves the token in ui, the share hash, or any element but the input', async () => {

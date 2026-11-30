@@ -97,17 +97,14 @@ describe('assign', () => {
     );
   });
 
-  it('Property 8: removeLabels holds exactly the stale agent labels', () => {
+  it('Property 8: an Action holds only the number and the owner label, whatever the origin labels were', () => {
     // Feature: ghostcrew-github-assign, Property 8
-    // **Validates: Requirements 2.5, 2.6**
     fc.assert(
       fc.property(labelsArb, fc.integer({ min: 0, max: 2 }), (labels, owner) => {
         const agents = agentNames(3);
         const crew = { tasks: ['only'], agents, origins: [{ kind: 'imported', area: null, number: 7, labels }] };
         const bundles = agents.map((_, i) => (i === owner ? ['only'] : []));
-        const [action] = buildActions(crew, bundles);
-        expect(action.label).toBe(agentLabel(agents[owner]));
-        expect(action.removeLabels).toEqual(labels.filter((l) => l.startsWith('agent:') && l !== action.label));
+        expect(buildActions(crew, bundles)).toEqual([{ number: 7, label: agentLabel(agents[owner]) }]);
       }),
       RUNS,
     );
@@ -168,10 +165,10 @@ describe('assign', () => {
 
     it('gives no Action for a manual row', () => {
       const crew = { tasks: ['a', 'b'], agents, origins: [{ kind: 'manual' }, { kind: 'imported', area: null, number: 2, labels: [] }] };
-      expect(buildActions(crew, bundles)).toEqual([{ number: 2, label: 'agent:mo-li', removeLabels: [] }]);
+      expect(buildActions(crew, bundles)).toEqual([{ number: 2, label: 'agent:mo-li' }]);
     });
 
-    it('lists only a differing agent label for removal', () => {
+    it('ignores origin labels: each Action is only number and label', () => {
       const crew = {
         tasks: ['a', 'b'],
         agents,
@@ -181,8 +178,8 @@ describe('assign', () => {
         ],
       };
       expect(buildActions(crew, bundles)).toEqual([
-        { number: 1, label: 'agent:pixel', removeLabels: ['agent:mo-li'] },
-        { number: 2, label: 'agent:mo-li', removeLabels: [] },
+        { number: 1, label: 'agent:pixel' },
+        { number: 2, label: 'agent:mo-li' },
       ]);
     });
   });

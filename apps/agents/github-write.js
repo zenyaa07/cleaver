@@ -1,7 +1,9 @@
-// GitHub label writer. Sends DELETE then POST per Action, in order, stopping at the first failure.
+// GitHub label writer. Per Action: GET the issue's labels, DELETE stale agent labels, POST the new one if missing.
+// Requests go one at a time, in order, stopping at the first failure.
 // Receives fetch by injection and never throws; the token only ever appears in a request header.
 // No DOM, no storage, no console, no global fetch, no top-level state.
 
+import { AGENT_LABEL_PREFIX } from './data.js';
 const API = 'https://api.github.com';
 
 function headersFor(token) {
@@ -21,6 +23,16 @@ export function reasonFor(status, headers) {
   return 'network';
 }
 
+// Resolves to { names } on success or { reason } on failure. Accepts label objects or plain strings.
+async function getLabels(repo, number, token, fetchFn) {
+  const url = `${API}/repos/${repo.owner}/${repo.name}/issues/${number}/labels`;
+  const response = await fetchFn(url, { method: 'GET', headers: headersFor(token) });
+  if (!response?.ok) return { reason: reasonFor(response?.status, response?.headers) };
+  const body = await response.json();
+  if (!Array.isArray(body)) return { reason: 'network' };
+  const names = body.map((item) => (typeof item === 'string' ? item : item?.name)).filter((n) => typeof n === 'string');
+  return { names };
+}
 async function deleteLabel(repo, number, name, token, fetchFn) {
   const url = `${API}/repos/${repo.owner}/${repo.name}/issues/${number}/labels/${encodeURIComponent(name)}`;
   const response = await fetchFn(url, { method: 'DELETE', headers: headersFor(token) });
@@ -41,7 +53,7 @@ async function postLabel(repo, number, label, token, fetchFn) {
 
 /**
  * @param {{ owner: string, name: string }} repo
- * @param {{ number: number, label: string, removeLabels: string[] }[]} actions
+ * @param {{ number: number, label: string }[]} actions
  * @param {string} token
  * @param {typeof fetch} fetchFn injected fetch
  * @param {(index: number, total: number) => void} [onProgress] called before each Action is sent
@@ -53,12 +65,17 @@ export async function sendLabels(repo, actions, token, fetchFn, onProgress = () 
     for (let i = 0; i < actions.length; i += 1) {
       const action = actions[i];
       onProgress(i, actions.length);
-      for (const name of action.removeLabels) {
+      const current = await getLabels(repo, action.number, token, fetchFn);
+      if (current.reason) return { ok: false, reason: current.reason, labelled };
+      const stale = current.names.filter((n) => n.startsWith(AGENT_LABEL_PREFIX) && n !== action.label);
+      for (const name of stale) {
         const reason = await deleteLabel(repo, action.number, name, token, fetchFn);
         if (reason) return { ok: false, reason, labelled };
       }
-      const reason = await postLabel(repo, action.number, action.label, token, fetchFn);
-      if (reason) return { ok: false, reason, labelled };
+      if (!current.names.includes(action.label)) {
+        const reason = await postLabel(repo, action.number, action.label, token, fetchFn);
+        if (reason) return { ok: false, reason, labelled };
+      }
       labelled += 1;
     }
     return { ok: true, labelled };

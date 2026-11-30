@@ -32,7 +32,7 @@ function ownerQueues(bundles) {
 /**
  * @param {{ tasks: string[], agents: string[], origins?: object[] }} crew
  * @param {Array<Array>} bundles the Kit_Result: one bundle of task values per agent
- * @returns {{ number: number, label: string, removeLabels: string[] }[]} one Action per Imported_Issue
+ * @returns {{ number: number, label: string }[]} one Action per Imported_Issue
  */
 export function buildActions(crew, bundles) {
   const queues = ownerQueues(bundles);
@@ -43,10 +43,7 @@ export function buildActions(crew, bundles) {
     if (origin?.kind !== 'imported' || !Number.isInteger(origin.number)) return; // Manual_Row or no number
     if (agentIndex === undefined || agentIndex >= crew.agents.length) return; // task missing from the Kit_Result
     const label = agentLabel(crew.agents[agentIndex]);
-    const removeLabels = (Array.isArray(origin.labels) ? origin.labels : []).filter(
-      (name) => typeof name === 'string' && name.startsWith(AGENT_LABEL_PREFIX) && name !== label,
-    );
-    actions.push({ number: origin.number, label, removeLabels });
+    actions.push({ number: origin.number, label });
   });
   return actions;
 }
