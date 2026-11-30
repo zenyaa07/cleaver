@@ -20,6 +20,7 @@ export const ui = {
   currentState: null,
   lastPickText: '',
   announceToken: 0,
+  linkCopiedTimer: null,
   player: { run: 0, timers: [], phase: 'idle' },
 };
 

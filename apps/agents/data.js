@@ -93,3 +93,4 @@ export const IMPORT_REASON_MESSAGES = {
 // Share link text.
 export const COPY_LINK_BUTTON = 'Copy link';
 export const MSG_LINK_COPIED = 'Link copied.';
+export const LINK_COPIED_VISIBLE_MS = 3000;

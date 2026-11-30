@@ -6,6 +6,7 @@ import {
   IMPORT_BUTTON,
   IMPORT_BUTTON_LOADING,
   COPY_LINK_BUTTON,
+  MSG_LINK_COPIED,
 } from './data.js';
 import { $, el, ensure } from './render-util.js';
 const LINK_FIELD_LABEL = 'Share link';
@@ -138,3 +139,25 @@ export function hideLinkField() {
   wrap.querySelector('input').value = '';
 }
 
+// Visible "Link copied." note next to the Copy link button. Not a live region: the one
+// announcement comes from the shared live region in events.js.
+export function showLinkCopied() {
+  const note = ensure(
+    'link-copied-note',
+    () => el('span', 'link-copied-note'),
+    (node) => {
+      const button = $('copy-link-btn');
+      if (button) button.after(node);
+      else $('hours')?.append(node);
+    },
+  );
+  note.textContent = MSG_LINK_COPIED;
+  note.hidden = false;
+  return note;
+}
+export function hideLinkCopied() {
+  const note = $('link-copied-note');
+  if (!note) return;
+  note.textContent = '';
+  note.hidden = true;
+}

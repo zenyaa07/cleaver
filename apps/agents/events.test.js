@@ -6,7 +6,7 @@ import { ui, loadKit } from './state.js';
 import { createCrewData, issuesToCrewData } from './crew.js';
 import { encodeCrewData } from './share.js';
 import {
-  IMPORT_BUTTON, IMPORT_BUTTON_LOADING, IMPORT_REASON_MESSAGES, MSG_IMPORT_SUCCESS, MSG_LINK_COPIED,
+  IMPORT_BUTTON, IMPORT_BUTTON_LOADING, IMPORT_REASON_MESSAGES, MSG_IMPORT_SUCCESS, MSG_LINK_COPIED, LINK_COPIED_VISIBLE_MS,
 } from './data.js';
 import { onImportSubmit, onCopyLink } from './events.js';
 import { renderHoursTable } from './render-table.js';
@@ -301,6 +301,19 @@ describe('onCopyLink', () => {
     expect(MSG_LINK_COPIED).toBe('Link copied.');
   });
 
+  it('shows "Link copied." next to the button for about 3 seconds, then hides it', async () => {
+    renderCopyLinkControls();
+    await onCopyLink({ writeHash() { }, copyUrl: async () => true, getHref: () => URL_TEXT });
+    const note = byId('link-copied-note');
+    expect(LINK_COPIED_VISIBLE_MS).toBe(3000);
+    expect(note.textContent).toBe(MSG_LINK_COPIED);
+    expect(note.hidden).toBe(false);
+    await vi.advanceTimersByTimeAsync(LINK_COPIED_VISIBLE_MS - 100);
+    expect(note.hidden).toBe(false);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(note.hidden).toBe(true);
+    expect(announcements()).toEqual([MSG_LINK_COPIED]);
+  });
   it('on clipboard failure shows the Link_Field with the full URL and no error text', async () => {
     await onCopyLink({ writeHash() { }, copyUrl: async () => false, getHref: () => URL_TEXT });
     await settle();

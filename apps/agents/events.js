@@ -24,6 +24,8 @@ import {
   setCopyLinkEnabled,
   showLinkField,
   hideLinkField,
+  showLinkCopied,
+  hideLinkCopied,
 } from './render-share.js';
 import {
   formatHeadline,
@@ -37,7 +39,7 @@ import {
 import { captureFieldFocus, restoreFieldFocus, focusAfterRemove, focusAfterAdd } from './render-focus.js';
 import { costRowLines, costRowAnnouncement } from './format.js';
 import { validateCrewData, isEdited, issuesToCrewData } from './crew.js';
-import { REASON_DEAL_DISABLED, IMPORT_REASON_MESSAGES, MSG_IMPORT_SUCCESS, MSG_LINK_COPIED } from './data.js';
+import { REASON_DEAL_DISABLED, IMPORT_REASON_MESSAGES, MSG_IMPORT_SUCCESS, MSG_LINK_COPIED, LINK_COPIED_VISIBLE_MS } from './data.js';
 import { fetchOpenIssues } from './github.js';
 import { encodeCrewData } from './share.js';
 import { writeShareHash, copyCurrentUrl } from './link.js';
@@ -305,6 +307,15 @@ export async function onImportSubmit(event, deps = {}) {
   }
 }
 
+// Shows the visible note for about 3 seconds; a repeat click restarts the timer.
+function flashLinkCopied() {
+  clearTimeout(ui.linkCopiedTimer);
+  showLinkCopied();
+  ui.linkCopiedTimer = setTimeout(() => {
+    ui.linkCopiedTimer = null;
+    hideLinkCopied();
+  }, LINK_COPIED_VISIBLE_MS);
+}
 export async function onCopyLink(deps = {}) {
   const { writeHash = writeShareHash, copyUrl = copyCurrentUrl, getHref = () => location.href } = deps;
   if (!validateCrewData(ui.crew).valid) return;
@@ -312,8 +323,11 @@ export async function onCopyLink(deps = {}) {
   const copied = await copyUrl();
   if (copied) {
     hideLinkField();
+    flashLinkCopied();
     announce(MSG_LINK_COPIED);
   } else {
+    clearTimeout(ui.linkCopiedTimer);
+    hideLinkCopied();
     const wrap = showLinkField(getHref());
     const input = wrap?.querySelector?.('input');
     input?.focus?.();

@@ -1271,6 +1271,11 @@ button {
   flex: 0 1 auto;
 }
 
+.link-copied-note {
+  color: var(--color-on-surface);
+  font-size: var(--font-size-body-md);
+}
+.link-copied-note[hidden],
 .import-message[hidden],
 .copy-link-reason[hidden],
 .link-field[hidden] {
