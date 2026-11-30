@@ -1,6 +1,6 @@
 // Share codec. Pure functions: Crew_Data <-> Share_Hash (base64url of UTF-8 JSON).
 // No browser APIs. The byte to base64url mapping is written out by hand.
-import { HASH_MAX_LENGTH } from './data.js';
+import { HASH_MAX_LENGTH, STRENGTH_KEYS, STRENGTH_GENERAL } from './data.js';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
@@ -50,9 +50,15 @@ function fromBase64Url(text) {
 }
 
 const isStringArray = (x) => Array.isArray(x) && x.every((s) => typeof s === 'string');
-
+// Version 1 links carry no Strengths, so every agent reads as General. Version 2 must carry one valid Strength per agent.
+function strengthsOrNull(payload, agents) {
+  if (payload.v === 1) return agents.map(() => STRENGTH_GENERAL);
+  const list = payload.s;
+  const ok = Array.isArray(list) && list.length === agents.length && list.every((key) => STRENGTH_KEYS.includes(key));
+  return ok ? list : null;
+}
 function toCrewDataOrNull(payload) {
-  if (!payload || typeof payload !== 'object' || payload.v !== 1) return null;
+  if (!payload || typeof payload !== 'object' || (payload.v !== 1 && payload.v !== 2)) return null;
   const { t: tasks, a: agents, h: hours } = payload;
   if (!isStringArray(tasks) || !isStringArray(agents)) return null;
   if (!Array.isArray(hours) || hours.length !== agents.length) return null;
@@ -62,14 +68,16 @@ function toCrewDataOrNull(payload) {
       row.length === tasks.length &&
       row.every((n) => typeof n === 'number'),
   );
-  return rowsOk ? { tasks, agents, hours } : null;
+  if (!rowsOk) return null;
+  const strengths = strengthsOrNull(payload, agents);
+  // A share link never carries Row_Origin: every loaded task is a manual row.
+  return strengths ? { tasks, agents, hours, strengths, origins: tasks.map(() => ({ kind: 'manual' })) } : null;
 }
-
 export function encodeCrewData(crew) {
-  const payload = { v: 1, t: crew.tasks, a: crew.agents, h: crew.hours };
+  const strengths = crew.strengths ?? crew.agents.map(() => STRENGTH_GENERAL);
+  const payload = { v: 2, t: crew.tasks, a: crew.agents, h: crew.hours, s: strengths };
   return toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
 }
-
 export function decodeCrewData(text) {
   try {
     if (typeof text !== 'string' || text === '' || text.length > HASH_MAX_LENGTH) return null;

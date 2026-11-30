@@ -4,8 +4,9 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { fetchOpenIssues } from './github.js';
-import { issuesToCrewData, createCrewData } from './crew.js';
-import { TASK_MAX, TASK_MIN } from './data.js';
+import { createCrewData } from './crew.js';
+import { issuesToCrewData } from './import-crew.js';
+import { TASK_MAX, TASK_MIN, LABEL_MAX, LABEL_LENGTH_MAX } from './data.js';
 
 const SLUG = 'octo/hello';
 const URL = 'https://api.github.com/repos/octo/hello/issues?state=open&per_page=30';
@@ -39,11 +40,11 @@ describe('fetchOpenIssues with Fake_Fetch', () => {
     expect(result).toEqual({
       ok: true,
       issues: [
-        { number: 1, title: 'One' },
-        { number: 2, title: 'Two' },
+        { number: 1, title: 'One', labels: [] },
+        { number: 2, title: 'Two', labels: [] },
       ],
     });
-    for (const i of result.issues) expect(Object.keys(i).sort()).toEqual(['number', 'title']);
+    for (const i of result.issues) expect(Object.keys(i).sort()).toEqual(['labels', 'number', 'title']);
   });
 
   it('skips pull requests', async () => {
@@ -193,7 +194,7 @@ describe('Issue_Loader properties', () => {
             .map((i) => ({ number: i.number, title: i.title }));
           expect(result.issues.length).toBeLessThanOrEqual(TASK_MAX);
           expect(result.issues.length).toBeGreaterThanOrEqual(TASK_MIN);
-          expect(result.issues).toEqual(expected);
+          expect(result.issues.map((i) => ({ number: i.number, title: i.title }))).toEqual(expected);
           const prNumbers = new Set(body.filter((i) => 'pull_request' in i).map((i) => i.number));
           for (const i of result.issues) expect(prNumbers.has(i.number)).toBe(false);
           const nums = result.issues.map((i) => i.number);
@@ -230,6 +231,49 @@ describe('Issue_Loader properties', () => {
         const valid = GRAMMAR.test(text.trim());
         expect(f.calls.length).toBe(valid ? 1 : 0);
         if (!valid) expect(result).toEqual({ ok: false, reason: 'invalid' });
+      }),
+      { numRuns: 100 },
+    );
+  });
+});
+
+// ---------- Labels (ghostcrew-strengths) ----------
+const labelsFrom = async (labels) => {
+  const result = await fetchOpenIssues(SLUG, fakeFetch(() => fakeResponse(200, [issue(1, 'One', { labels }), issue(2, 'Two')])));
+  return result.issues[0].labels;
+};
+describe('issue labels', () => {
+  it('reads label names in response order', async () => {
+    expect(await labelsFrom([{ name: 'bug' }, { name: 'ui-bug' }])).toEqual(['bug', 'ui-bug']);
+  });
+  it('trims names and cuts them to the length limit', async () => {
+    const long = 'x'.repeat(LABEL_LENGTH_MAX + 20);
+    expect(await labelsFrom([{ name: '  api  ' }, { name: long }])).toEqual(['api', 'x'.repeat(LABEL_LENGTH_MAX)]);
+  });
+  it('keeps at most the first LABEL_MAX labels', async () => {
+    const many = Array.from({ length: LABEL_MAX + 5 }, (_, i) => ({ name: `l${i}` }));
+    const labels = await labelsFrom(many);
+    expect(labels).toHaveLength(LABEL_MAX);
+    expect(labels[0]).toBe('l0');
+  });
+  it('drops labels with no string name or an empty name', async () => {
+    expect(await labelsFrom([{ name: 5 }, null, 'bug', { name: '   ' }, {}, { name: 'ok' }])).toEqual(['ok']);
+  });
+  it('gives an empty list when labels is missing or not an array', async () => {
+    for (const bad of [undefined, null, 'bug', 7, { name: 'bug' }]) expect(await labelsFrom(bad)).toEqual([]);
+    const result = await fetchOpenIssues(SLUG, fakeFetch(() => fakeResponse(200, [issue(1, 'One'), issue(2, 'Two')])));
+    expect(result.issues.map((i) => i.labels)).toEqual([[], []]);
+  });
+  // Feature: ghostcrew-strengths, Property 12
+  it('Property 12: labels follow the trim, cut, drop and cap rules for any shape', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.array(fc.anything(), { maxLength: 15 }), async (raw) => {
+        const labels = await labelsFrom(raw);
+        const expected = raw
+          .map((l) => (l && typeof l.name === 'string' ? l.name.trim().slice(0, LABEL_LENGTH_MAX) : ''))
+          .filter((n) => n.length > 0)
+          .slice(0, LABEL_MAX);
+        expect(labels).toEqual(expected);
       }),
       { numRuns: 100 },
     );

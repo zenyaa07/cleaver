@@ -16,6 +16,8 @@ export const kit = {};
 export const ui = {
   importFailed: false,
   importing: false, // true while an import request is in flight; written only by events.js
+  source: 'github', // chosen import source, 'github' or 'kiro'; written only by events-import.js
+  onlyUnfinished: true, // the Kiro form checkbox; written only by events-import.js
   crew: createCrewData(),
   currentState: null,
   lastPickText: '',

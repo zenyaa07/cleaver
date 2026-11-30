@@ -570,6 +570,8 @@ button {
   line-height: var(--line-height-label-lg);
   font-weight: var(--font-weight-medium);
   box-shadow: var(--shadow-ticket);
+  max-width: 100%;
+  overflow-wrap: anywhere;
   transition:
     transform var(--duration-base) var(--ease-out),
     opacity var(--duration-base) var(--ease-out);
@@ -918,7 +920,8 @@ button {
   max-width: 420px;
 }
 
-.count-choice {
+.count-choice,
+.source-choice {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -934,11 +937,13 @@ button {
   transition: transform var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
 }
 
-.count-choice:hover {
+.count-choice:hover,
+.source-choice:hover {
   border-color: var(--color-brass);
 }
 
-.count-choice:active {
+.count-choice:active,
+.source-choice:active {
   transform: scale(0.97);
 }
 
@@ -949,37 +954,78 @@ button {
   font-weight: var(--font-weight-semibold);
 }
 
-.count-choice-label {
+.count-choice-label,
+.source-choice-label {
   font-size: var(--font-size-body-md);
   color: var(--color-on-paper-dim);
 }
 
-.count-choice-state {
+.count-choice-state,
+.source-choice-state {
   min-height: var(--line-height-label-lg);
   font-size: var(--font-size-label-lg);
   font-weight: var(--font-weight-semibold);
 }
 
-.count-choice[aria-pressed="true"] {
+.count-choice[aria-pressed="true"],
+.source-choice[aria-pressed="true"] {
   border-color: var(--color-on-brass);
   background-color: var(--color-brass);
   color: var(--color-on-brass);
 }
 
-.count-choice[aria-pressed="true"] .count-choice-label {
+.count-choice[aria-pressed="true"] .count-choice-label,
+.source-choice[aria-pressed="true"] .source-choice-label {
   color: var(--color-on-brass);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .count-choice {
+  .count-choice,
+  .source-choice {
     transition: none;
   }
 
-  .count-choice:active {
+  .count-choice:active,
+  .source-choice:active {
     transform: none;
   }
 }
 
+/* Source control: two wide buttons (same look as the agent count) and the Kiro form fields */
+.source-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  max-width: 420px;
+}
+.source-choice {
+  text-align: center;
+}
+.kiro-form[hidden],
+.import-form[hidden] {
+  display: none;
+}
+.kiro-input {
+  flex: 1 1 100%;
+  min-height: calc(var(--size-touch) * 3);
+  resize: vertical;
+  font-family: var(--font-body);
+}
+.kiro-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--size-touch);
+  color: var(--color-on-surface);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+}
+.kiro-checkbox {
+  width: var(--size-touch);
+  height: var(--size-touch);
+  margin: 0;
+  accent-color: var(--color-brass);
+}
 /* ---------- Custom crew: editable hours table, messages, task controls ---------- */
 .shell-main>*,
 .hours,
@@ -1043,6 +1089,37 @@ button {
 .hours-table .agent-col {
   min-width: calc(var(--size-touch) * 3);
 }
+/* Strength select: fills its header cell, so 4 agents at 360px scroll inside .table-wrap only */
+.strength-field {
+  display: block;
+  margin-top: var(--space-xs);
+}
+.strength-label {
+  display: block;
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+  letter-spacing: var(--letter-spacing-label-md);
+  font-weight: var(--font-weight-medium);
+}
+.strength-select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-touch);
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--size-border-strong) solid var(--color-outline);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.strength-select:hover {
+  border-color: var(--color-brass);
+}
 
 /* Inline validation text: words, a dashed border and a leading mark, not color alone */
 .field-message {
@@ -1070,6 +1147,29 @@ button {
   display: none;
 }
 
+/* Area tag under the task name, and the one-line source note above the table */
+.area-tag {
+  display: inline-block;
+  margin-top: var(--space-xs);
+  padding: 0 var(--space-sm);
+  border: var(--size-border) solid var(--color-outline);
+  border-radius: var(--radius-sm);
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+  letter-spacing: var(--letter-spacing-label-md);
+  font-weight: var(--font-weight-medium);
+}
+.source-note {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+}
+.source-note[hidden] {
+  display: none;
+}
 /* Task name cell: the remove button sits at the right edge of the row header */
 .hours-table .task-cell {
   position: relative;

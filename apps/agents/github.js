@@ -1,7 +1,7 @@
 // Issue_Loader: fetches open GitHub issues through an injected fetch function.
 // Data in, data out. No DOM, no global fetch, never throws.
 
-import { TASK_MAX, TASK_MIN } from './data.js';
+import { TASK_MAX, TASK_MIN, LABEL_MAX, LABEL_LENGTH_MAX } from './data.js';
 
 const SLUG_PATTERN = /^([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100})$/;
 
@@ -12,6 +12,14 @@ export function parseRepoSlug(text) {
   return match ? { owner: match[1], repo: match[2] } : null;
 }
 
+// Label names only: trimmed, cut to LABEL_LENGTH_MAX, invalid or empty ones dropped, at most LABEL_MAX kept in order.
+function labelsOf(rawLabels) {
+  if (!Array.isArray(rawLabels)) return [];
+  return rawLabels
+    .map((label) => (label && typeof label.name === 'string' ? label.name.trim().slice(0, LABEL_LENGTH_MAX) : ''))
+    .filter((name) => name.length > 0)
+    .slice(0, LABEL_MAX);
+}
 function fail(reason) {
   return { ok: false, reason };
 }
@@ -25,7 +33,7 @@ function reasonForStatus(status) {
 /**
  * @param {string} repoSlug raw text from the repo input
  * @param {typeof fetch} fetchFn injected fetch
- * @returns {Promise<{ ok: true, issues: { number: number, title: string }[] } | { ok: false, reason: string }>}
+ * @returns {Promise<{ ok: true, issues: { number: number, title: string, labels: string[] }[] } | { ok: false, reason: string }>}
  */
 export async function fetchOpenIssues(repoSlug, fetchFn) {
   try {
@@ -42,7 +50,7 @@ export async function fetchOpenIssues(repoSlug, fetchFn) {
     const issues = body
       .filter((item) => item && typeof item === 'object' && !('pull_request' in item))
       .slice(0, TASK_MAX)
-      .map((item) => ({ number: item.number, title: item.title }));
+      .map((item) => ({ number: item.number, title: item.title, labels: labelsOf(item.labels) }));
 
     if (issues.length < TASK_MIN) return fail('too_few');
     return { ok: true, issues };

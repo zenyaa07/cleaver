@@ -3,7 +3,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fc from 'fast-check';
 import { naiveSplit, roundRobin, totalCost, compareSlowest } from '../../kit/fair.js';
-import { createCrewData, setTaskName, setHour, setAgentName, addTask, removeTask, setAgentCount, validateCrewData } from './crew.js';
+import { createCrewData, setTaskName, setHour, setAgentName, addTask, removeTask, setAgentCount, validateCrewData, setStrength } from './crew.js';
 import { costRowLines } from './format.js';
 import { TASK_MAX, TASK_MIN, REASON_TASK_LIMIT, REASON_TASK_MINIMUM, MSG_NAME_EMPTY, MSG_HOUR_INVALID,
   REASON_DEAL_DISABLED, IMPORT_LABEL, IMPORT_PLACEHOLDER, IMPORT_BUTTON, IMPORT_BUTTON_LOADING, COPY_LINK_BUTTON } from './data.js';
@@ -346,5 +346,45 @@ describe('Property 7: Copy link availability tracks validateCrewData', () => {
       }),
       { numRuns: 100 },
     );
+  });
+});
+// ---------- Strength_Select (ghostcrew-strengths) ----------
+describe('Strength_Select', () => {
+  const selects = () => body.all((n) => n.tagName === 'SELECT');
+  const optionsOf = (select) => select.children.map((o) => o.textContent);
+  it('shows one select per agent column with the options in order', () => {
+    rendered(createCrewData());
+    expect(selects()).toHaveLength(3);
+    for (const select of selects()) {
+      expect(optionsOf(select)).toEqual(['Front end', 'Back end', 'Infra', 'Docs', 'Testing', 'General']);
+      expect(select.dataset.kind).toBe('strength');
+    }
+  });
+  it('shows the visible text "Strength" in each agent column', () => {
+    rendered(createCrewData());
+    const labels = body.all((n) => n.className === 'strength-label');
+    expect(labels.map((n) => n.textContent)).toEqual(['Strength', 'Strength', 'Strength']);
+    for (const select of selects()) expect(select.parent.tagName).toBe('LABEL');
+  });
+  it('names each select "Strength for <agent>" and follows a rename', () => {
+    rendered(createCrewData());
+    expect(selects().map((s) => s.getAttribute('aria-label'))).toEqual(['Strength for Pixel', 'Strength for Sage', 'Strength for Bolt']);
+    rendered(setAgentName(createCrewData(), 1, 'Nova'));
+    expect(selects()[1].getAttribute('aria-label')).toBe('Strength for Nova');
+  });
+  it('selects the Strength of each agent and carries its index', () => {
+    const crew = setStrength(createCrewData(), 2, 'testing');
+    rendered(crew);
+    selects().forEach((select, a) => {
+      expect(select.dataset.agent).toBe(String(a));
+      expect(select.children.filter((o) => o.selected).map((o) => o.value)).toEqual([crew.strengths[a]]);
+    });
+  });
+  it('shows the same hour values after a Strength change', () => {
+    const hourValues = () => inputs().filter((i) => i.dataset.kind === 'hour').map((i) => i.value);
+    rendered(createCrewData());
+    const before = hourValues();
+    rendered(setStrength(createCrewData(), 0, 'docs'));
+    expect(hourValues()).toEqual(before);
   });
 });

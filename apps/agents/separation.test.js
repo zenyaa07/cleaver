@@ -14,11 +14,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
 const DIR = fileURLToPath(new URL('.', import.meta.url));
-const PURE = ['state.js', 'data.js', 'ghosts.js', 'crew.js', 'format.js', 'share.js']; // must exist
+const PURE = ['state.js', 'data.js', 'ghosts.js', 'crew.js', 'format.js', 'share.js', 'estimate.js', 'import-crew.js', 'kirotasks.js']; // must exist
 const IO_MODULES = ['github.js', 'link.js'];
 const IO_BANNED = ['document', 'window', 'addEventListener', 'innerHTML', 'localStorage'];
 const SHARE_BANNED = ['fetch', 'history', 'navigator', 'location'];
-const CHECKED_FOR_EVAL = ['share.js', 'github.js', 'link.js', 'events.js', 'app.js', 'state.js', 'data.js'];
+const CHECKED_FOR_EVAL = [
+  'share.js', 'github.js', 'link.js', 'events.js', 'app.js', 'state.js', 'data.js',
+  'estimate.js', 'import-crew.js', 'kirotasks.js', 'events-import.js', 'render-import.js',
+];
 const OPTIONAL_PURE = []; // skipped until the file exists
 const APP_MAX_LINES = 60;
 const BANNED = ['document', 'window', 'localStorage', 'requestAnimationFrame', 'addEventListener', 'matchMedia'];
@@ -48,7 +51,9 @@ describe('pure modules touch no browser API', () => {
   }
 });
 
-const RENDER = ['render.js', 'render-util.js', 'render-table.js', 'render-share.js', 'render-focus.js', 'render-result.js'];
+const RENDER = ['render.js', 'render-util.js', 'render-table.js', 'render-share.js', 'render-focus.js', 'render-result.js', 'render-import.js'];
+// Event files: listeners only, no top-level state, and the import file must not import events.js (no cycle).
+const EVENT_FILES = ['events.js', 'events-import.js'];
 
 describe('render modules', () => {
   for (const f of RENDER) {
@@ -63,7 +68,7 @@ describe('render modules', () => {
 });
 
 describe('events.js and render modules hold no top-level state', () => {
-  for (const f of ['events.js', ...RENDER]) {
+  for (const f of [...EVENT_FILES, ...RENDER]) {
     it(`${f} has no top-level let or state object`, () => {
       const src = code(f);
       expect(src).not.toMatch(/^let\s/m);
@@ -72,6 +77,18 @@ describe('events.js and render modules hold no top-level state', () => {
   }
 });
 
+describe('estimate.js and kirotasks.js are pure and import only data.js', () => {
+  for (const f of ['estimate.js', 'kirotasks.js']) {
+    it(`${f} imports only from data.js`, () => {
+      expect(importsOf(code(f))).toEqual(['./data.js']);
+    });
+  }
+});
+describe('events-import.js', () => {
+  it('imports nothing from events.js', () => {
+    expect(importsOf(code('events-import.js')).filter((p) => /(^|\/)events(\.js)?$/.test(p))).toEqual([]);
+  });
+});
 describe('app.js is thin wiring', () => {
   it(`is under ${APP_MAX_LINES} lines`, () => {
     expect(read('app.js').trimEnd().split('\n').length).toBeLessThan(APP_MAX_LINES);

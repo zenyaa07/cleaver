@@ -3,7 +3,8 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
 import { ui, loadKit } from './state.js';
-import { createCrewData, issuesToCrewData } from './crew.js';
+import { createCrewData } from './crew.js';
+import { issuesToCrewData } from './import-crew.js';
 import { encodeCrewData } from './share.js';
 import {
   IMPORT_BUTTON, IMPORT_BUTTON_LOADING, IMPORT_REASON_MESSAGES, MSG_IMPORT_SUCCESS, MSG_LINK_COPIED, LINK_COPIED_VISIBLE_MS,

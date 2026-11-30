@@ -17,6 +17,7 @@ export function captureFieldFocus() {
     const { kind, task, agent } = active.dataset;
     return { selector: 'input', kind, task, agent, start, end };
   }
+  if (active.matches?.('select[data-kind]')) return { selector: 'select', kind: active.dataset.kind, agent: active.dataset.agent };
   if (active.classList?.contains('count-choice')) return { selector: 'count', count: active.dataset.count };
   return null;
 }
@@ -27,6 +28,10 @@ export function restoreFieldFocus(saved) {
   let target = null;
   if (saved.selector === 'count') {
     target = document.querySelector(`.count-choice[data-count="${saved.count}"]`);
+  } else if (saved.selector === 'select') {
+    target = [...document.querySelectorAll('select[data-kind]')].find(
+      (node) => node.dataset.kind === saved.kind && node.dataset.agent === saved.agent,
+    );
   } else {
     target = [...document.querySelectorAll('input[data-kind]')].find(
       (node) =>

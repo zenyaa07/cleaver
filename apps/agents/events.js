@@ -38,7 +38,10 @@ import {
 } from './render-result.js';
 import { captureFieldFocus, restoreFieldFocus, focusAfterRemove, focusAfterAdd } from './render-focus.js';
 import { costRowLines, costRowAnnouncement } from './format.js';
-import { validateCrewData, isEdited, issuesToCrewData } from './crew.js';
+import { validateCrewData, isEdited } from './crew.js';
+import { issuesToCrewData } from './import-crew.js';
+import { bindImportEvents } from './events-import.js';
+import { renderImportControls } from './render-import.js';
 import { REASON_DEAL_DISABLED, IMPORT_REASON_MESSAGES, MSG_IMPORT_SUCCESS, MSG_LINK_COPIED, LINK_COPIED_VISIBLE_MS } from './data.js';
 import { fetchOpenIssues } from './github.js';
 import { encodeCrewData } from './share.js';
@@ -223,6 +226,7 @@ function onCrewChanged(next) {
   const saved = captureFieldFocus();
   renderHoursTable(next, validation);
   renderAgentCountControl(next.agents.length);
+  renderImportControls(next, ui.source);
   restoreFieldFocus(saved);
   setGuidanceText(isEdited(next));
   onReset(); // Start_Headline, no badges, announcement cleared
@@ -353,4 +357,5 @@ export function bindEvents() {
   $('skip-btn').addEventListener('click', skip);
   $('replay-btn').addEventListener('click', replay);
   $('ef1-badges').addEventListener('click', toggleBadge);
+  bindImportEvents(onCrewChanged, announce);
 }

@@ -15,6 +15,8 @@ import {
   REASON_AGENT_LIMIT,
   REASON_AGENT_MINIMUM,
   DEFAULT_HOUR,
+  DEFAULT_STRENGTHS,
+  STRENGTH_KEYS,
 } from './data.js';
 import {
   createCrewData,
@@ -27,7 +29,7 @@ import {
   setAgentCount,
   isEdited,
   validateCrewData,
-  issuesToCrewData,
+  setStrength,
 } from './crew.js';
 
 const sample = () => createCrewData();
@@ -306,80 +308,120 @@ describe('no mutation of the argument', () => {
   });
 });
 
-describe('issuesToCrewData', () => {
-  // Same-width numbers keep the "#<number>" prefix distinct after whitespace is squashed.
-  const issuesArb = fc
-    .uniqueArray(fc.integer({ min: 10000, max: 99999 }), { minLength: 2, maxLength: 12 })
-    .chain((numbers) =>
-      fc
-        .array(fc.string({ unit: 'binary', maxLength: 80 }), {
-          minLength: numbers.length,
-          maxLength: numbers.length,
-        })
-        .map((titles) => numbers.map((number, i) => ({ number, title: titles[i] }))),
-    );
-  const crewArb = fc
-    .tuple(
-      fc.array(
-        fc.string({ minLength: 1, maxLength: 12 }).filter((s) => s.trim() !== ''),
-        { minLength: 2, maxLength: 4 },
-      ),
-      fc.integer({ min: 2, max: 12 }),
-    )
-    .map(([agents, taskCount]) => ({
-      tasks: Array.from({ length: taskCount }, (_, i) => `T${i + 1}`),
-      agents,
-      hours: agents.map(() => Array(taskCount).fill(3)),
-    }));
-
-  // Feature: ghostcrew-import-share, Property 5
-  // **Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5, 16.5**
-  it('is a total, shape-preserving, valid transform', () => {
+// ---------- Strengths and Row_Origin (ghostcrew-strengths) ----------
+const strengthArb = fc.constantFrom(...STRENGTH_KEYS);
+const lockStep = (crew) => {
+  expect(crew.strengths).toHaveLength(crew.agents.length);
+  expect(crew.origins).toHaveLength(crew.tasks.length);
+  expect(crew.hours).toHaveLength(crew.agents.length);
+};
+describe('Sample strengths and origins', () => {
+  it('gives the Sample the default Strengths and manual origins', () => {
+    const crew = sample();
+    expect(crew.strengths).toEqual(AGENTS.map((a) => DEFAULT_STRENGTHS[a.name]));
+    expect(crew.origins).toEqual(TASKS.map(() => ({ kind: 'manual' })));
+  });
+  it('restores Strengths, hours and manual origins on reset', () => {
+    const edited = setStrength(addTask(sample()), 0, 'general');
+    expect(resetToSample()).toEqual(sample());
+    expect(isEdited(resetToSample())).toBe(false);
+    expect(edited.strengths[0]).toBe('general');
+  });
+});
+describe('setStrength', () => {
+  // Feature: ghostcrew-strengths, Property 7
+  it('changes one Strength only, returns a new crew and leaves the argument alone', () => {
     fc.assert(
-      fc.property(issuesArb, crewArb, (issues, crew) => {
-        const issuesBefore = JSON.parse(JSON.stringify(issues));
-        const crewBefore = JSON.parse(JSON.stringify(crew));
-        const out = issuesToCrewData(issues, crew);
-
-        expect(out.tasks).toHaveLength(issues.length);
-        for (const name of out.tasks) expect(name.length).toBeLessThanOrEqual(40);
-        expect(out.agents).toEqual(crew.agents);
-        expect(out.hours).toHaveLength(crew.agents.length);
-        for (const row of out.hours) {
-          expect(row).toHaveLength(issues.length);
-          for (const cell of row) expect(cell).toBe(DEFAULT_HOUR);
-        }
-        expect(validateCrewData(out).valid).toBe(true);
-        expect(issues).toEqual(issuesBefore);
-        expect(crew).toEqual(crewBefore);
+      fc.property(fc.integer({ min: 0, max: 2 }), strengthArb, (agent, strength) => {
+        const crew = sample();
+        const before = structuredClone(crew);
+        const next = setStrength(crew, agent, strength);
+        expect(crew).toEqual(before);
+        expect(next).not.toBe(crew);
+        expect(next.strengths[agent]).toBe(strength);
+        next.strengths.forEach((s, i) => { if (i !== agent) expect(s).toBe(crew.strengths[i]); });
+        expect(next.hours).toEqual(crew.hours);
+        expect(next.tasks).toEqual(crew.tasks);
+        expect(next.agents).toEqual(crew.agents);
+        expect(next.origins).toEqual(crew.origins);
       }),
-      { numRuns: 100 },
     );
   });
-
-  const two = (title) => [
-    { number: 1, title },
-    { number: 2, title: 'Other' },
-  ];
-
-  it('keeps a name of exactly 40 characters whole', () => {
-    const title = 'x'.repeat(37); // "#1 " + 37 = 40
-    const out = issuesToCrewData(two(title), sample());
-    expect(out.tasks[0]).toBe(`#1 ${title}`);
-    expect(out.tasks[0]).toHaveLength(40);
+});
+describe('agent count and strengths', () => {
+  // Feature: ghostcrew-strengths, Property 8
+  it('keeps strengths in lock-step with agents, with default Strengths for new agents', () => {
+    fc.assert(
+      fc.property(fc.array(fc.integer({ min: 2, max: 4 }), { minLength: 1, maxLength: 5 }), (counts) => {
+        let crew = sample();
+        for (const count of counts) {
+          const before = crew;
+          crew = setAgentCount(crew, count);
+          lockStep(crew);
+          expect(crew.strengths.slice(0, Math.min(before.agents.length, crew.agents.length)))
+            .toEqual(before.strengths.slice(0, Math.min(before.agents.length, crew.agents.length)));
+          crew.agents.forEach((name, i) => {
+            if (i >= before.agents.length) expect(crew.strengths[i]).toBe(DEFAULT_STRENGTHS[name] ?? 'general');
+          });
+        }
+      }),
+    );
   });
-
-  it('cuts a 41-character name to 40', () => {
-    const title = 'x'.repeat(38); // "#1 " + 38 = 41
-    const out = issuesToCrewData(two(title), sample());
-    expect(out.tasks[0]).toBe(`#1 ${'x'.repeat(37)}`);
-    expect(out.tasks[0]).toHaveLength(40);
+  it('gives a fourth agent named Echo the Docs Strength', () => {
+    const crew = setAgentCount(sample(), 4);
+    expect(crew.agents[3]).toBe('Echo');
+    expect(crew.strengths[3]).toBe('docs');
   });
-
-  it('keeps a non-default agent list', () => {
-    const crew = { tasks: ['a', 'b'], agents: ['Ann', 'Bo'], hours: [[1, 1], [1, 1]] };
-    const out = issuesToCrewData(two('Fix'), crew);
-    expect(out.agents).toEqual(['Ann', 'Bo']);
-    expect(out.hours).toEqual([[DEFAULT_HOUR, DEFAULT_HOUR], [DEFAULT_HOUR, DEFAULT_HOUR]]);
+  // Feature: ghostcrew-strengths, Property 9
+  it('keeps an agent Strength when the agent is renamed', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 2 }), fc.string({ maxLength: 12 }), (agent, name) => {
+        const crew = sample();
+        expect(setAgentName(crew, agent, name).strengths).toEqual(crew.strengths);
+      }),
+    );
+  });
+});
+describe('origins across edits', () => {
+  it('gives an added task the manual origin and drops the origin of a removed task', () => {
+    const crew = addTask(sample());
+    expect(crew.origins[crew.tasks.length - 1]).toEqual({ kind: 'manual' });
+    const imported = { ...sample(), origins: sample().origins.map((_, i) => (i === 1 ? { kind: 'imported', area: 'docs' } : { kind: 'manual' })) };
+    const next = removeTask(imported, 1);
+    expect(next.origins.some((o) => o.kind === 'imported')).toBe(false);
+    expect(removeTask(imported, 0).origins[0]).toEqual({ kind: 'imported', area: 'docs' });
+  });
+  // Feature: ghostcrew-strengths, Property 10 (crew.js functions; the converters join in import-crew.test.js)
+  it('keeps origins with tasks and strengths with agents through any edit sequence', () => {
+    const edit = fc.oneof(
+      fc.constant((c) => addTask(c)),
+      fc.nat(11).map((i) => (c) => removeTask(c, i % c.tasks.length)),
+      fc.integer({ min: 2, max: 4 }).map((n) => (c) => setAgentCount(c, n)),
+      fc.tuple(fc.nat(3), strengthArb).map(([a, s]) => (c) => setStrength(c, a % c.agents.length, s)),
+      fc.tuple(fc.nat(3), fc.string({ maxLength: 6 })).map(([a, n]) => (c) => setAgentName(c, a % c.agents.length, n)),
+      fc.constant(() => resetToSample()),
+    );
+    fc.assert(
+      fc.property(fc.array(edit, { maxLength: 12 }), (edits) => {
+        let crew = sample();
+        for (const fn of edits) {
+          const prev = crew;
+          crew = fn(crew);
+          lockStep(crew);
+          if (crew.tasks.length === prev.tasks.length + 1) expect(crew.origins.at(-1)).toEqual({ kind: 'manual' });
+        }
+      }),
+    );
+  });
+});
+describe('isEdited and strengths', () => {
+  // Feature: ghostcrew-strengths, Property 11
+  it('reports edited exactly when a Strength differs from the Sample', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 2 }), strengthArb, (agent, strength) => {
+        const next = setStrength(sample(), agent, strength);
+        expect(isEdited(next)).toBe(strength !== sample().strengths[agent]);
+      }),
+    );
   });
 });

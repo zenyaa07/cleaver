@@ -4,6 +4,7 @@ import { createCrewData, validateCrewData } from './crew.js';
 import { decodeCrewData } from './share.js';
 import { renderNaive, renderRight, showKitError } from './render.js';
 import { renderHoursTable, renderAgentCountControl, setGuidanceText } from './render-table.js';
+import { renderImportControls } from './render-import.js';
 import { setDealEnabled, showHeadline } from './render-result.js';
 import { bindEvents } from './events.js';
 
@@ -14,6 +15,7 @@ function start(kitError) {
   ui.crew = useShared ? shared : createCrewData();
   renderHoursTable(ui.crew);
   renderAgentCountControl(ui.crew.agents.length);
+  renderImportControls(ui.crew, ui.source); // Source note and Re-estimate button for a shared or sample crew
   setGuidanceText(useShared); // edited wording only for a shared table (R10.2)
   const built = buildState();
   if (!built.ok) return showKitError(built.error);

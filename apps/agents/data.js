@@ -94,3 +94,54 @@ export const IMPORT_REASON_MESSAGES = {
 export const COPY_LINK_BUTTON = 'Copy link';
 export const MSG_LINK_COPIED = 'Link copied.';
 export const LINK_COPIED_VISIBLE_MS = 3000;
+// ---------- Strengths, areas and estimates (constants only) ----------
+// Area keys, in Keyword_Table order. This order is also the Estimator's tie-break order.
+export const AREA_KEYS = ['frontend', 'backend', 'infra', 'docs', 'testing'];
+export const AREA_LABELS = {
+  frontend: 'Front end',
+  backend: 'Back end',
+  infra: 'Infra',
+  docs: 'Docs',
+  testing: 'Testing',
+};
+export const STRENGTH_KEYS = [...AREA_KEYS, 'general'];
+export const STRENGTH_LABELS = { ...AREA_LABELS, general: 'General' };
+export const KEYWORD_TABLE = [
+  { area: 'frontend', keywords: ['ui', 'frontend', 'css', 'design', 'a11y'] },
+  { area: 'backend', keywords: ['api', 'backend', 'server', 'database', 'db'] },
+  { area: 'infra', keywords: ['ci', 'build', 'deploy', 'infra', 'docker', 'perf'] },
+  { area: 'docs', keywords: ['doc', 'docs', 'documentation'] },
+  { area: 'testing', keywords: ['test', 'tests', 'flaky', 'e2e'] },
+];
+export const DEFAULT_STRENGTHS = { Pixel: 'frontend', Sage: 'backend', Bolt: 'infra', Echo: 'docs' };
+export const STRENGTH_GENERAL = 'general';
+// Starting hours: the agent's Strength equals the task Area, is General, is another Area, or the task has no Area.
+export const HOURS_MATCH = 2;
+export const HOURS_GENERAL = 3;
+export const HOURS_OTHER = 5;
+export const HOURS_NO_AREA = 3;
+// GitHub label limits.
+export const LABEL_MAX = 10;
+export const LABEL_LENGTH_MAX = 30;
+// Strength select text.
+export const STRENGTH_LABEL = 'Strength';
+export const STRENGTH_NAME_PREFIX = 'Strength for';
+// Source note and re-estimate text.
+export const SOURCE_NOTE = 'Starting hours come from task keywords and agent strengths. Edit any hour.';
+export const REESTIMATE_BUTTON = 'Re-estimate hours';
+// ---------- Kiro tasks.md import (constants only) ----------
+export const KIRO_INPUT_MAX = 50000;
+export const KIRO_NAME_MAX = 40;
+// Source control: which import form is shown.
+export const SOURCE_KEYS = ['github', 'kiro'];
+export const SOURCE_LABELS = { github: 'GitHub issues', kiro: 'Kiro tasks.md' };
+export const SOURCE_GROUP_LABEL = 'Import source';
+// Kiro form text.
+export const KIRO_TEXTAREA_LABEL = 'Paste a Kiro tasks.md';
+export const KIRO_UNFINISHED_LABEL = 'Only unfinished tasks';
+export const KIRO_BUTTON = 'Import tasks';
+// Kiro messages. MSG_KIRO_SUCCESS is a template: {n} is replaced by a local count.
+export const MSG_KIRO_TOO_LONG = 'That file is too long.';
+export const MSG_KIRO_TOO_FEW = 'Need at least 2 tasks.';
+export const MSG_KIRO_SUCCESS = 'Imported {n} tasks. Adjust the hours, then deal.';
+

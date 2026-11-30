@@ -19,10 +19,16 @@ import {
   TABLE_CAPTION_EDITED,
   HOURS_LABEL_SAMPLE,
   HOURS_LABEL_EDITED,
+  STRENGTH_KEYS,
+  STRENGTH_LABELS,
+  STRENGTH_LABEL,
+  STRENGTH_NAME_PREFIX,
+  STRENGTH_GENERAL,
 } from './data.js';
 import { $, el, ensure } from './render-util.js';
 
 import { renderImportAndShare } from './render-share.js';
+import { renderAreaTag } from './render-import.js';
 
 // An editable field. `data-kind` is task-name, agent-name or hour; the indexes let
 // one delegated listener in events.js find the field. aria-label is the accessible name.
@@ -57,6 +63,23 @@ function appendField(host, input, message, id) {
   host.append(note);
 }
 
+// The Strength select of one agent column. The visible label wraps the select; the accessible
+// name carries the agent name and is rebuilt on every render, so a rename shows up next render.
+function strengthField(strength, agentName, agentIndex) {
+  const label = el('label', 'strength-field');
+  const select = el('select', 'strength-select');
+  select.setAttribute('aria-label', `${STRENGTH_NAME_PREFIX} ${agentName || `agent ${agentIndex + 1}`}`);
+  select.dataset.kind = 'strength';
+  select.dataset.agent = String(agentIndex);
+  for (const key of STRENGTH_KEYS) {
+    const option = el('option', '', STRENGTH_LABELS[key]);
+    option.value = key;
+    option.selected = key === strength;
+    select.append(option);
+  }
+  label.append(el('span', 'strength-label', STRENGTH_LABEL), select);
+  return label;
+}
 // Builds the editable table from crew data. Hours may be strings while the visitor is mid-edit.
 export function renderHoursTable(crew = createCrewData(), validation = validateCrewData(crew)) {
   const head = $('hours-head');
@@ -74,6 +97,7 @@ export function renderHoursTable(crew = createCrewData(), validation = validateC
       validation.fieldMessages.agentNames[a],
       `msg-agent-${a}`,
     );
+    th.append(strengthField(crew.strengths?.[a] ?? STRENGTH_GENERAL, name, a));
     head.append(th);
   });
 
@@ -90,6 +114,7 @@ export function renderHoursTable(crew = createCrewData(), validation = validateC
       validation.fieldMessages.taskNames[t],
       `msg-task-${t}`,
     );
+    renderAreaTag(th, crew.origins?.[t]);
     th.append(renderRemoveButton(task, t, crew.tasks.length));
     tr.append(th);
     const numbers = crew.hours.map((row) => row[t]).filter((v) => typeof v === 'number' && Number.isFinite(v));

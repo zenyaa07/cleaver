@@ -12,6 +12,8 @@ import {
   AGENT_MAX,
   DEFAULT_AGENT_NAMES,
   DEFAULT_HOUR,
+  DEFAULT_STRENGTHS,
+  STRENGTH_GENERAL,
   HOUR_MIN,
   HOUR_MAX,
   HOUR_STEP,
@@ -25,55 +27,66 @@ import {
 } from './data.js';
 
 /**
- * @typedef {{ tasks: string[], agents: string[], hours: (number|string)[][] }} CrewData
+ * @typedef {{ kind: 'manual' } | { kind: 'imported', area: string | null }} RowOrigin
+ * @typedef {{ tasks: string[], agents: string[], hours: (number|string)[][],
+ *   strengths: string[], origins: RowOrigin[] }} CrewData
  * hours[a][t] is agent a's hours for task t, the same shape as COSTS_PER_AGENT.
  * A string entry is an in-progress invalid value, kept as typed.
+ * strengths[a] is agent a's Strength; origins[t] says whether task t is manual or imported.
+ * A crew without strengths or origins (an older shape) reads as all General and all manual.
  */
-
+const strengthFor = (name) => DEFAULT_STRENGTHS[name] ?? STRENGTH_GENERAL;
+const manual = () => ({ kind: 'manual' });
 function copyHours(hours) {
   return hours.map((row) => row.slice());
 }
-
+export function copyCrew(crew) {
+  return {
+    tasks: crew.tasks.slice(),
+    agents: crew.agents.slice(),
+    hours: copyHours(crew.hours),
+    strengths: crew.strengths ? crew.strengths.slice() : crew.agents.map(() => STRENGTH_GENERAL),
+    origins: crew.origins ? crew.origins.map((origin) => ({ ...origin })) : crew.tasks.map(manual),
+  };
+}
 /** Fresh deep copy of the Sample. */
 export function createCrewData() {
   return {
     tasks: TASKS.slice(),
     agents: AGENTS.map((agent) => agent.name),
     hours: copyHours(COSTS_PER_AGENT),
+    strengths: AGENTS.map((agent) => strengthFor(agent.name)),
+    origins: TASKS.map(manual),
   };
 }
-
 /** Same value as createCrewData(); named for the Reset button. */
 export function resetToSample() {
   return createCrewData();
 }
-
 export function setTaskName(crew, taskIndex, name) {
-  const tasks = crew.tasks.slice();
-  tasks[taskIndex] = name;
-  return { tasks, agents: crew.agents.slice(), hours: copyHours(crew.hours) };
+  const next = copyCrew(crew);
+  next.tasks[taskIndex] = name;
+  return next;
 }
-
 export function setAgentName(crew, agentIndex, name) {
-  const agents = crew.agents.slice();
-  agents[agentIndex] = name;
-  return { tasks: crew.tasks.slice(), agents, hours: copyHours(crew.hours) };
+  const next = copyCrew(crew);
+  next.agents[agentIndex] = name;
+  return next;
 }
-
 export function setHour(crew, agentIndex, taskIndex, value) {
-  const hours = copyHours(crew.hours);
-  hours[agentIndex][taskIndex] = value;
-  return { tasks: crew.tasks.slice(), agents: crew.agents.slice(), hours };
+  const next = copyCrew(crew);
+  next.hours[agentIndex][taskIndex] = value;
+  return next;
 }
-
-function copyCrew(crew) {
-  return { tasks: crew.tasks.slice(), agents: crew.agents.slice(), hours: copyHours(crew.hours) };
+/** Sets one agent's Strength. Hours, names and origins are left as they are. */
+export function setStrength(crew, agentIndex, strength) {
+  const next = copyCrew(crew);
+  next.strengths[agentIndex] = strength;
+  return next;
 }
-
 function normalise(name) {
   return String(name).trim().toLowerCase();
 }
-
 // First "Task N" (N from 1 up) that no existing task name uses.
 function uniqueTaskName(tasks) {
   const used = new Set(tasks.map(normalise));
@@ -81,7 +94,6 @@ function uniqueTaskName(tasks) {
   while (used.has(normalise(`Task ${n}`))) n += 1;
   return `Task ${n}`;
 }
-
 // First default agent name not in use, else "Agent N".
 function uniqueAgentName(agents) {
   const used = new Set(agents.map(normalise));
@@ -91,80 +103,58 @@ function uniqueAgentName(agents) {
   while (used.has(normalise(`Agent ${n}`))) n += 1;
   return `Agent ${n}`;
 }
-
-/** Append a task with a unique default name and DEFAULT_HOUR for every agent. No-op at TASK_MAX. */
+/** Append a manual task with a unique default name and DEFAULT_HOUR for every agent. No-op at TASK_MAX. */
 export function addTask(crew) {
-  if (crew.tasks.length >= TASK_MAX) return copyCrew(crew);
-  return {
-    tasks: [...crew.tasks, uniqueTaskName(crew.tasks)],
-    agents: crew.agents.slice(),
-    hours: crew.hours.map((row) => [...row, DEFAULT_HOUR]),
-  };
-}
-
-/** Remove the task at taskIndex and its hours column. No-op at TASK_MIN or for a bad index. */
-export function removeTask(crew, taskIndex) {
-  const valid = Number.isInteger(taskIndex) && taskIndex >= 0 && taskIndex < crew.tasks.length;
-  if (crew.tasks.length <= TASK_MIN || !valid) return copyCrew(crew);
-  return {
-    tasks: crew.tasks.filter((_, i) => i !== taskIndex),
-    agents: crew.agents.slice(),
-    hours: crew.hours.map((row) => row.filter((_, i) => i !== taskIndex)),
-  };
-}
-
-/** Grow with unique default names and DEFAULT_HOUR rows, or shrink from the end. Count is clamped to AGENT_MIN..AGENT_MAX. */
-export function setAgentCount(crew, count) {
-  if (!Number.isInteger(count)) return copyCrew(crew);
-  const target = Math.min(AGENT_MAX, Math.max(AGENT_MIN, count));
   const next = copyCrew(crew);
-  if (target < next.agents.length) {
-    next.agents.length = target;
-    next.hours.length = target;
-    return next;
-  }
+  if (next.tasks.length >= TASK_MAX) return next;
+  next.tasks.push(uniqueTaskName(next.tasks));
+  next.hours.forEach((row) => row.push(DEFAULT_HOUR));
+  next.origins.push(manual());
+  return next;
+}
+/** Remove the task at taskIndex, its hours column and its origin. No-op at TASK_MIN or for a bad index. */
+export function removeTask(crew, taskIndex) {
+  const next = copyCrew(crew);
+  const valid = Number.isInteger(taskIndex) && taskIndex >= 0 && taskIndex < next.tasks.length;
+  if (next.tasks.length <= TASK_MIN || !valid) return next;
+  const keep = (_, i) => i !== taskIndex;
+  return { ...next, tasks: next.tasks.filter(keep), origins: next.origins.filter(keep), hours: next.hours.map((row) => row.filter(keep)) };
+}
+/** Grow with unique default names, default Strengths and DEFAULT_HOUR rows, or shrink from the end. Count is clamped to AGENT_MIN..AGENT_MAX. */
+export function setAgentCount(crew, count) {
+  const next = copyCrew(crew);
+  if (!Number.isInteger(count)) return next;
+  const target = Math.min(AGENT_MAX, Math.max(AGENT_MIN, count));
+  next.agents.length = Math.min(next.agents.length, target);
+  next.hours.length = next.strengths.length = next.agents.length;
   while (next.agents.length < target) {
-    next.agents.push(uniqueAgentName(next.agents));
+    const name = uniqueAgentName(next.agents);
+    next.agents.push(name);
+    next.strengths.push(strengthFor(name));
     next.hours.push(next.tasks.map(() => DEFAULT_HOUR));
   }
   return next;
 }
-
-/** False while crew equals the Sample in names, counts and hours. */
+/** False while crew equals the Sample in names, counts, hours and Strengths. */
 export function isEdited(crew) {
   const sample = createCrewData();
   if (crew.tasks.length !== sample.tasks.length) return true;
   if (crew.agents.length !== sample.agents.length) return true;
   if (crew.tasks.some((name, i) => name !== sample.tasks[i])) return true;
   if (crew.agents.some((name, i) => name !== sample.agents[i])) return true;
+  if (crew.strengths && crew.strengths.some((strength, i) => strength !== sample.strengths[i])) return true;
   return sample.hours.some((row, a) => {
     const mine = crew.hours[a];
     return !Array.isArray(mine) || mine.length !== row.length || row.some((h, t) => mine[t] !== h);
   });
 }
-
 const ISSUE_NAME_MAX = 40;
 
 // "#<number> <title>" cut to ISSUE_NAME_MAX UTF-16 units, never ending on half a surrogate pair.
-function issueTaskName(issue) {
+export function issueTaskName(issue) {
   let name = `#${issue.number} ${String(issue.title).trim()}`.slice(0, ISSUE_NAME_MAX);
   if (/[\uD800-\uDBFF]$/.test(name)) name = name.slice(0, -1);
   return name.trimEnd();
-}
-
-/**
- * Build a new crew with one task per issue. Agent names are copied from crew,
- * every hour cell is DEFAULT_HOUR. Does not change its arguments.
- * @param {{ number: number, title: string }[]} issues
- * @param {CrewData} crew
- */
-export function issuesToCrewData(issues, crew) {
-  const tasks = issues.map(issueTaskName);
-  return {
-    tasks,
-    agents: crew.agents.slice(),
-    hours: crew.agents.map(() => tasks.map(() => DEFAULT_HOUR)),
-  };
 }
 
 function isValidHour(value) {

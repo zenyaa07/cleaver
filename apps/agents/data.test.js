@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { TASKS, AGENTS, COSTS_PER_AGENT } from './data.js';
+import {
+  TASKS, AGENTS, COSTS_PER_AGENT, AREA_KEYS, AREA_LABELS, KEYWORD_TABLE, STRENGTH_KEYS, STRENGTH_LABELS,
+  DEFAULT_STRENGTHS, HOURS_MATCH, HOURS_GENERAL, HOURS_OTHER, HOURS_NO_AREA, HOUR_MIN, HOUR_MAX, HOUR_STEP,
+  KIRO_INPUT_MAX, KIRO_NAME_MAX, SOURCE_KEYS, SOURCE_LABELS, MSG_KIRO_TOO_LONG, MSG_KIRO_TOO_FEW, MSG_KIRO_SUCCESS,
+  TASK_MAX,
+} from './data.js';
 import { naiveSplit, roundRobin, evaluateEF1, compareSlowest } from '../../kit/fair.js';
 
 describe('agents preset guard', () => {
@@ -57,5 +62,46 @@ describe('agents preset guard', () => {
         expect(shared).toEqual([]);
       }
     }
+  });
+});
+// Strengths, areas and estimate constants (ghostcrew-strengths).
+describe('strength and estimate constants', () => {
+  it('has the five Areas in table order, each with a label, and no empty keyword', () => {
+    expect(AREA_KEYS).toEqual(['frontend', 'backend', 'infra', 'docs', 'testing']);
+    expect(KEYWORD_TABLE.map((row) => row.area)).toEqual(AREA_KEYS);
+    for (const row of KEYWORD_TABLE) {
+      expect(AREA_LABELS[row.area]).toBeTruthy();
+      expect(row.keywords.length).toBeGreaterThan(0);
+      for (const word of row.keywords) expect(word).toMatch(/^[a-z0-9]+$/);
+    }
+  });
+  it('offers the Strength options Front end, Back end, Infra, Docs, Testing, General in that order', () => {
+    expect(STRENGTH_KEYS.map((key) => STRENGTH_LABELS[key])).toEqual([
+      'Front end', 'Back end', 'Infra', 'Docs', 'Testing', 'General',
+    ]);
+  });
+  it('gives every Sample agent a default Strength', () => {
+    for (const agent of AGENTS) expect(STRENGTH_KEYS).toContain(DEFAULT_STRENGTHS[agent.name]);
+  });
+  it('keeps every starting hour value inside HOUR_MIN..HOUR_MAX in HOUR_STEP steps', () => {
+    for (const h of [HOURS_MATCH, HOURS_GENERAL, HOURS_OTHER, HOURS_NO_AREA]) {
+      expect(h).toBeGreaterThanOrEqual(HOUR_MIN);
+      expect(h).toBeLessThanOrEqual(HOUR_MAX);
+      expect(Number.isInteger(h / HOUR_STEP)).toBe(true);
+    }
+    expect(HOURS_MATCH).toBeLessThan(HOURS_GENERAL);
+    expect(HOURS_GENERAL).toBeLessThan(HOURS_OTHER);
+  });
+});
+// Kiro import constants (ghostcrew-strengths).
+describe('Kiro import constants', () => {
+  it('holds the limits, the two sources and the fixed messages', () => {
+    expect(KIRO_INPUT_MAX).toBe(50000);
+    expect(KIRO_NAME_MAX).toBe(40);
+    expect(TASK_MAX).toBe(12);
+    expect(SOURCE_KEYS.map((key) => SOURCE_LABELS[key])).toEqual(['GitHub issues', 'Kiro tasks.md']);
+    expect(MSG_KIRO_TOO_LONG).toBe('That file is too long.');
+    expect(MSG_KIRO_TOO_FEW).toBe('Need at least 2 tasks.');
+    expect(MSG_KIRO_SUCCESS).toContain('{n}');
   });
 });

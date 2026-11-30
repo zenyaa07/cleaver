@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { encodeCrewData, decodeCrewData } from './share.js';
-import { HASH_MAX_LENGTH, TASK_MAX, AGENT_MAX } from './data.js';
+import { HASH_MAX_LENGTH, TASK_MAX, AGENT_MAX, STRENGTH_KEYS } from './data.js';
 
 // Name pieces: ASCII, accents, CJK, astral characters, spaces and URL-reserved characters.
 const namePiece = fc.constantFrom(
@@ -16,6 +16,8 @@ const nameArb = fc
 
 const hourArb = fc.integer({ min: 0, max: 990 }).map((n) => n / 10);
 
+const strengthArb = fc.constantFrom(...STRENGTH_KEYS);
+const manualOrigins = (tasks) => tasks.map(() => ({ kind: 'manual' }));
 const crewArb = fc
   .record({
     taskCount: fc.integer({ min: 2, max: 12 }),
@@ -29,7 +31,8 @@ const crewArb = fc
         minLength: agentCount,
         maxLength: agentCount,
       }),
-    }),
+      strengths: fc.array(strengthArb, { minLength: agentCount, maxLength: agentCount }),
+    }).map((crew) => ({ ...crew, origins: manualOrigins(crew.tasks) })),
   );
 
 describe('Share_Codec round trip', () => {
@@ -123,7 +126,9 @@ describe('Share_Codec invalid, tampered and oversize input', () => {
   });
 
   it('sanity: the hand-built GOOD payload decodes', () => {
-    expect(decodeCrewData(hashOf(GOOD))).toEqual({ tasks: GOOD.t, agents: GOOD.a, hours: GOOD.h });
+    expect(decodeCrewData(hashOf(GOOD))).toEqual({
+      tasks: GOOD.t, agents: GOOD.a, hours: GOOD.h, strengths: ['general', 'general'], origins: manualOrigins(GOOD.t),
+    });
   });
 
   it('returns null when one flipped character breaks the JSON', () => {
@@ -137,7 +142,7 @@ describe('Share_Codec invalid, tampered and oversize input', () => {
   });
 
   it('returns null for a wrong version number', () => {
-    expect(decodeCrewData(hashOf({ ...GOOD, v: 2 }))).toBeNull();
+    for (const v of [0, 3, '2', null]) expect(decodeCrewData(hashOf({ ...GOOD, v, s: ['docs', 'docs'] }))).toBeNull();
   });
 
   it('returns null for valid JSON with a string hour', () => {
@@ -170,6 +175,7 @@ const worstCaseCrewArb = fc.record({
     minLength: AGENT_MAX,
     maxLength: AGENT_MAX,
   }),
+  strengths: fc.array(strengthArb, { minLength: AGENT_MAX, maxLength: AGENT_MAX }),
 });
 
 describe('Share_Codec worst-case length', () => {
@@ -185,3 +191,71 @@ describe('Share_Codec worst-case length', () => {
     );
   });
 });
+
+// ---------- Share_Version 2: Strengths (ghostcrew-strengths) ----------
+const GOOD_V2 = { v: 2, t: ['a', 'b'], a: ['x', 'y'], h: [[1, 2], [3, 4]], s: ['docs', 'general'] };
+describe('Share_Version 2', () => {
+  it('encodes with version 2 and a strengths list', () => {
+    const hash = encodeCrewData({ tasks: ['a', 'b'], agents: ['x', 'y'], hours: [[1, 2], [3, 4]], strengths: ['docs', 'general'] });
+    expect(JSON.parse(Buffer.from(hash, 'base64url').toString('utf8'))).toEqual(GOOD_V2);
+  });
+  // Feature: ghostcrew-strengths, Property 25
+  it('round trip keeps tasks, agents, hours and Strengths', () => {
+    fc.assert(
+      fc.property(crewArb, (crew) => {
+        const out = decodeCrewData(encodeCrewData(crew));
+        expect(out.tasks).toEqual(crew.tasks);
+        expect(out.agents).toEqual(crew.agents);
+        expect(out.hours).toEqual(crew.hours);
+        expect(out.strengths).toEqual(crew.strengths);
+      }),
+    );
+  });
+  it('a version 1 link still decodes with every agent General', () => {
+    const out = decodeCrewData(hashOf(GOOD));
+    expect(out.strengths).toEqual(['general', 'general']);
+  });
+  // Feature: ghostcrew-strengths, Property 26
+  it('decodes any version 1 payload with every agent General', () => {
+    fc.assert(
+      fc.property(crewArb, (crew) => {
+        const out = decodeCrewData(hashOf({ v: 1, t: crew.tasks, a: crew.agents, h: crew.hours }));
+        expect(out.strengths).toEqual(crew.agents.map(() => 'general'));
+        expect(out.hours).toEqual(crew.hours);
+      }),
+    );
+  });
+  // Feature: ghostcrew-strengths, Property 27
+  it('returns null for a strengths list of the wrong length or with an invalid value', () => {
+    fc.assert(
+      fc.property(crewArb, fc.oneof(fc.constant(undefined), fc.constant(null), fc.string(), fc.array(fc.oneof(fc.string(), fc.integer(), fc.constant(null)), { maxLength: 6 })), (crew, bad) => {
+        const valid = Array.isArray(bad) && bad.length === crew.agents.length && bad.every((k) => STRENGTH_KEYS.includes(k));
+        const out = decodeCrewData(hashOf({ v: 2, t: crew.tasks, a: crew.agents, h: crew.hours, s: bad }));
+        if (valid) expect(out.strengths).toEqual(bad);
+        else expect(out).toBeNull();
+      }),
+    );
+  });
+  it('returns null for a version 2 payload with no strengths, or too few', () => {
+    expect(decodeCrewData(hashOf({ ...GOOD_V2, s: undefined }))).toBeNull();
+    expect(decodeCrewData(hashOf({ ...GOOD_V2, s: ['docs'] }))).toBeNull();
+    expect(decodeCrewData(hashOf({ ...GOOD_V2, s: ['docs', 'nope'] }))).toBeNull();
+  });
+  // Feature: ghostcrew-strengths, Property 28
+  it('decode never throws, for any input', () => {
+    fc.assert(fc.property(fc.anything(), (value) => { expect(() => decodeCrewData(value)).not.toThrow(); }));
+    fc.assert(fc.property(fc.anything(), (value) => { expect(() => decodeCrewData(hashOf({ v: 2, t: value, a: value, h: value, s: value }))).not.toThrow(); }));
+  });
+  // Feature: ghostcrew-strengths, Property 29
+  it('treats every loaded task as a manual row, even when the sender had imported rows', () => {
+    fc.assert(
+      fc.property(crewArb, (crew) => {
+        const sent = { ...crew, origins: crew.tasks.map(() => ({ kind: 'imported', area: 'docs' })) };
+        const hash = encodeCrewData(sent);
+        expect(JSON.parse(Buffer.from(hash, 'base64url').toString('utf8'))).not.toHaveProperty('origins');
+        expect(decodeCrewData(hash).origins).toEqual(manualOrigins(crew.tasks));
+      }),
+    );
+  });
+});
+// Feature: ghostcrew-strengths, Property 30 is the worst-case length test above, now with Strengths in every crew.
