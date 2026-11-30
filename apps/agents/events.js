@@ -1,12 +1,7 @@
 // Agents events: the pick player, announcements, focus and listeners.
-import { kit, ui, recordPick, PICK_MS, GAP_MS, NOT_FINISHED_HEADLINE } from './state.js';
+import { ui, buildState, recordPick, PICK_MS, GAP_MS, NOT_FINISHED_HEADLINE } from './state.js';
+import { $, prefersReducedMotion } from './render-util.js';
 import {
-  $,
-  formatHeadline,
-  showHeadline,
-  showBadges,
-  hideBadges,
-  prefersReducedMotion,
   renderRight,
   setControls,
   setCounter,
@@ -14,7 +9,33 @@ import {
   cancelPickAnimations,
   clearPicking,
   playPickMotion,
+  clearColumns,
+  renderNaive,
+  showKitError,
 } from './render.js';
+import { renderHoursTable, renderAgentCountControl, setGuidanceText } from './render-table.js';
+import {
+  formatHeadline,
+  showHeadline,
+  showBadges,
+  hideBadges,
+  setDealEnabled,
+  clearCostRow,
+  renderCostRow,
+} from './render-result.js';
+import { captureFieldFocus, restoreFieldFocus, focusAfterRemove, focusAfterAdd } from './render-focus.js';
+import { costRowLines, costRowAnnouncement } from './format.js';
+import { validateCrewData, isEdited } from './crew.js';
+import { REASON_DEAL_DISABLED } from './data.js';
+import {
+  setTaskName,
+  setAgentName,
+  setHour,
+  addTask,
+  removeTask,
+  setAgentCount,
+  resetToSample,
+} from './crew.js';
 
 // ---------- Announcements ----------
 
@@ -38,19 +59,20 @@ function onPickSettled(pick) {
 }
 
 function onFinished({ skipped }) {
-  const { headline, support } = formatHeadline(ui.currentState.compare);
-  showHeadline(headline, support);
-  // The last pick and the result settle together; one message keeps the last pick from being cut off.
-  const lead = !skipped && ui.lastPickText ? `${ui.lastPickText}. ` : '';
+  const { headline } = formatHeadline(ui.currentState.compare);
+  showHeadline(headline);
   ui.lastPickText = '';
-  announce(`${lead}${headline}. ${support}`);
+  const { cost, compare } = ui.currentState;
+  renderCostRow(cost, compare);
+  // One message per finished Deal: the Headline text plus the Cost_Row lines.
+  announce(costRowAnnouncement(headline, costRowLines(cost, compare)));
   // Badges appear after the headline. Only a full, motion-enabled run fades them in.
   showBadges(ui.currentState.fair.ef1.pairs, { fade: !skipped && !prefersReducedMotion() });
 }
 
 function onReset() {
   hideBadges();
-  showHeadline(NOT_FINISHED_HEADLINE, '');
+  showHeadline(NOT_FINISHED_HEADLINE);
   ui.lastPickText = '';
   clearAnnouncement();
 }
@@ -84,7 +106,7 @@ function playPick(k) {
   const state = ui.currentState;
   const pick = state.picks[k - 1];
   playPickMotion(k, state);
-  setCounter(`Pick ${k} of ${state.picks.length} · ${kit.AGENTS[pick.agent].name}`);
+  setCounter(`Pick ${k} of ${state.picks.length} · ${ui.crew.agents[pick.agent]}`);
 }
 
 function finish({ skipped }) {
@@ -151,7 +173,98 @@ function toggleBadge(event) {
   button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
 }
 
+// ---------- Crew edits ----------
+
+// Runs after the crew is stored and validated. While any field is invalid no Kit function is
+// called and there is no state to deal. When valid, buildState() feeds the start state; a failed
+// Kit call shows the Kit error element (columns hidden).
+function refreshState(validation) {
+  ui.currentState = null;
+  clearColumns();
+  if (!validation.valid) return;
+  const built = buildState();
+  if (!built.ok) {
+    showKitError(built.error);
+    return;
+  }
+  for (const id of ['columns', 'headline-block']) {
+    const node = $(id);
+    if (node) node.hidden = false;
+  }
+  const message = $('error-message');
+  if (message) message.hidden = true;
+  ui.currentState = built.value;
+  renderNaive(built.value);
+  renderRight(0, built.value);
+}
+
+// The one path for every crew edit and for Reset. Table fields keep focus and caret.
+function onCrewChanged(next) {
+  cancelRun();
+  ui.player.phase = 'idle';
+  ui.crew = next;
+  const validation = validateCrewData(next);
+  const saved = captureFieldFocus();
+  renderHoursTable(next, validation);
+  renderAgentCountControl(next.agents.length);
+  restoreFieldFocus(saved);
+  setGuidanceText(isEdited(next));
+  onReset(); // Start_Headline, no badges, announcement cleared
+  setCounter('');
+  clearCostRow();
+  refreshState(validation);
+  setControls({ deal: validation.valid, skip: false, replay: false });
+  setDealEnabled(validation.valid, REASON_DEAL_DISABLED);
+}
+
+// Finite numbers become numbers; anything else (empty, "abc", "1e999") stays as typed.
+function parseHour(raw) {
+  const text = String(raw).trim();
+  if (text === '') return raw;
+  const n = Number(text);
+  return Number.isFinite(n) ? n : raw;
+}
+
+// Delegated from document: render.js recreates the controls and creates some containers lazily.
+function onFieldEdit(event) {
+  const input = event.target.closest?.('input[data-kind]');
+  if (!input) return;
+  const { kind } = input.dataset;
+  const task = Number(input.dataset.task);
+  const agent = Number(input.dataset.agent);
+  if (kind === 'task-name') onCrewChanged(setTaskName(ui.crew, task, input.value));
+  else if (kind === 'agent-name') onCrewChanged(setAgentName(ui.crew, agent, input.value));
+  else if (kind === 'hour') onCrewChanged(setHour(ui.crew, agent, task, parseHour(input.value)));
+}
+
+function onCrewClick(event) {
+  const target = event.target.closest?.('[data-action], .count-choice, #reset-btn');
+  if (!target || target.disabled) return;
+  const { action } = target.dataset;
+  if (target.classList.contains('count-choice')) {
+    const before = ui.crew.agents.length;
+    onCrewChanged(setAgentCount(ui.crew, Number(target.dataset.count)));
+    if (ui.crew.agents.length !== before) announce(`${ui.crew.agents.length} agents.`);
+  } else if (action === 'add-task') {
+    const before = ui.crew.tasks.length;
+    onCrewChanged(addTask(ui.crew));
+    if (ui.crew.tasks.length !== before) announce(`${ui.crew.tasks.length} tasks.`);
+    focusAfterAdd();
+  } else if (action === 'remove-task') {
+    const index = Number(target.dataset.task);
+    const before = ui.crew.tasks.length;
+    onCrewChanged(removeTask(ui.crew, index));
+    if (ui.crew.tasks.length !== before) announce(`${ui.crew.tasks.length} tasks.`);
+    focusAfterRemove(index);
+  } else if (action === 'reset' || target.id === 'reset-btn') {
+    onCrewChanged(resetToSample());
+  }
+}
+
 export function bindEvents() {
+  document.addEventListener('input', onFieldEdit);
+  document.addEventListener('change', onFieldEdit);
+  document.addEventListener('click', onCrewClick);
   $('deal-btn').addEventListener('click', deal);
   $('skip-btn').addEventListener('click', skip);
   $('replay-btn').addEventListener('click', replay);

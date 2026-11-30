@@ -321,13 +321,6 @@ svg {
   color: var(--color-primary);
 }
 
-.headline-support {
-  max-width: 65ch;
-  color: var(--color-on-surface-variant);
-  font-size: var(--font-size-body-md);
-  line-height: var(--line-height-body-md);
-}
-
 /* ---------- Two columns: stacked by default (naive first), side by side from 768px ---------- */
 .columns {
   display: grid;
@@ -914,5 +907,338 @@ button {
   .agent-row.is-picking {
     border-color: var(--color-brass);
     outline: var(--size-focus-ring) solid var(--color-brass);
+  }
+}
+
+/* ---------- Agent count control (same look as the chores "Who's home" buttons) ---------- */
+.agent-count-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  max-width: 420px;
+}
+
+.count-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--size-touch);
+  padding: var(--space-md);
+  border: var(--size-border-strong) solid var(--color-paper-outline);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-paper);
+  color: var(--color-on-paper);
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+
+.count-choice:hover {
+  border-color: var(--color-brass);
+}
+
+.count-choice:active {
+  transform: scale(0.97);
+}
+
+.count-choice-num {
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-lg);
+  line-height: 1;
+  font-weight: var(--font-weight-semibold);
+}
+
+.count-choice-label {
+  font-size: var(--font-size-body-md);
+  color: var(--color-on-paper-dim);
+}
+
+.count-choice-state {
+  min-height: var(--line-height-label-lg);
+  font-size: var(--font-size-label-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.count-choice[aria-pressed="true"] {
+  border-color: var(--color-on-brass);
+  background-color: var(--color-brass);
+  color: var(--color-on-brass);
+}
+
+.count-choice[aria-pressed="true"] .count-choice-label {
+  color: var(--color-on-brass);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count-choice {
+    transition: none;
+  }
+
+  .count-choice:active {
+    transform: none;
+  }
+}
+
+/* ---------- Custom crew: editable hours table, messages, task controls ---------- */
+.shell-main>*,
+.hours,
+.headline-block {
+  min-width: 0;
+}
+
+/* The table keeps a readable width and scrolls sideways inside its own box, never the page */
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.hours-table {
+  min-width: calc(var(--size-touch) * 10);
+}
+
+.hours-table th,
+.hours-table td {
+  vertical-align: top;
+}
+
+.hours-table input {
+  display: block;
+  width: 100%;
+  min-width: calc(var(--size-touch) * 2);
+  min-height: var(--size-touch);
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--size-border-strong) solid var(--color-outline);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  font-weight: var(--font-weight-regular);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.hours-table input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.hours-table input:hover {
+  border-color: var(--color-brass);
+}
+
+/* Invalid: dashed red border here, the message text is below the field */
+.hours-table input[aria-invalid="true"] {
+  border-style: dashed;
+  border-color: var(--color-error);
+}
+
+.hours-table input:disabled {
+  border-style: dashed;
+  color: var(--color-on-surface-variant);
+  cursor: not-allowed;
+}
+
+.hours-table .agent-col {
+  min-width: calc(var(--size-touch) * 3);
+}
+
+/* Inline validation text: words, a dashed border and a leading mark, not color alone */
+.field-message {
+  display: block;
+  max-width: calc(var(--size-touch) * 4);
+  margin-top: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--size-border) dashed var(--color-error);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-paper);
+  color: var(--color-on-paper);
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+  letter-spacing: var(--letter-spacing-label-md);
+  font-weight: var(--font-weight-medium);
+  white-space: normal;
+}
+
+.field-message::before {
+  content: "Fix: ";
+  font-weight: var(--font-weight-semibold);
+}
+
+.field-message[hidden] {
+  display: none;
+}
+
+/* Task name cell: the remove button sits at the right edge of the row header */
+.hours-table .task-cell {
+  position: relative;
+  padding-right: calc(var(--size-touch) + var(--space-md));
+}
+
+.remove-task,
+.task-remove-btn {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  padding: 0;
+  border: var(--size-border-strong) solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-headline-sm);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.remove-task:hover,
+.task-remove-btn:hover {
+  background-color: var(--color-brass-subtle);
+  color: var(--color-on-brass-subtle);
+}
+
+.remove-task:active,
+.task-remove-btn:active {
+  transform: scale(0.96);
+}
+
+/* Disabled: dashed outline and muted text; the reason is written in .task-controls-reason */
+.remove-task:disabled,
+.task-remove-btn:disabled {
+  border-style: dashed;
+  border-color: var(--color-outline);
+  background-color: var(--color-surface-container-high);
+  color: var(--color-on-surface-variant);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Add task button, count reason */
+.task-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.add-task {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--size-border-strong) solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-label-lg);
+  line-height: var(--line-height-label-lg);
+  letter-spacing: var(--letter-spacing-label-lg);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.add-task:hover {
+  background-color: var(--color-brass-subtle);
+  color: var(--color-on-brass-subtle);
+}
+
+.add-task:active {
+  transform: scale(0.96);
+}
+
+.add-task:disabled {
+  border-style: dashed;
+  border-color: var(--color-outline);
+  background-color: var(--color-surface-container-high);
+  color: var(--color-on-surface-variant);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.task-controls-reason,
+.deal-reason {
+  max-width: 65ch;
+  min-width: 0;
+  color: var(--color-on-surface);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+}
+
+.task-controls-reason[hidden],
+.deal-reason[hidden],
+.cost-row[hidden] {
+  display: none;
+}
+
+/* Deal reason sits under the controls, with a dashed border so it reads as a notice */
+.deal-reason {
+  padding: var(--space-sm) var(--space-md);
+  border: var(--size-border) dashed var(--color-outline);
+  border-radius: var(--radius);
+  background-color: var(--color-surface-container-high);
+}
+
+#reset-btn {
+  align-self: flex-start;
+}
+
+/* Agent count wrapper (the buttons use .count-choice above) */
+.agent-count,
+#agent-count {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+/* Cost row: two text lines inside the headline block */
+.cost-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  max-width: 65ch;
+  color: var(--color-on-surface-variant);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.cost-line {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hours-table input,
+  .remove-task,
+  .task-remove-btn,
+  .add-task {
+    transition: none;
+  }
+
+  .remove-task:active,
+  .task-remove-btn:active,
+  .add-task:active {
+    transform: none;
   }
 }

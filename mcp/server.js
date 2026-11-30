@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { cutAndChoose, describeCut, roundRobin, evaluateEF1, autoFillPlates, plateTotals } from '../kit/fair.js';
+import { cutAndChoose, describeCut, roundRobin, evaluateEF1, autoFillPlates, plateTotals, totalCost } from '../kit/fair.js';
 
 export const SERVER_NAME = 'cleaver-fair';
 export const SERVER_VERSION = '1.0.0';
@@ -92,6 +92,47 @@ export const roundRobinInputSchema = z
     v.costsPerAgent.forEach((row, i) => {
       if (row.length !== v.items.length) lengthIssue(ctx, ['costsPerAgent', i], v.items.length);
     });
+  });
+
+// One array of items per agent, in agent order.
+export const bundlesSchema = z
+  .array(z.array(itemSchema).max(LIMITS.maxItems))
+  .min(LIMITS.minAgents)
+  .max(LIMITS.maxAgents);
+
+export const totalCostInputSchema = z
+  .strictObject({
+    items: itemsSchema,
+    costsPerAgent: costsPerAgentSchema,
+    bundles: bundlesSchema,
+  })
+  .superRefine((v, ctx) => {
+    v.costsPerAgent.forEach((row, i) => {
+      if (row.length !== v.items.length) lengthIssue(ctx, ['costsPerAgent', i], v.items.length);
+    });
+    if (v.bundles.length !== v.costsPerAgent.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['bundles'],
+        message: `must have one array per agent (${v.costsPerAgent.length})`,
+      });
+    }
+    const seen = new Set();
+    let problem = null;
+    v.bundles.forEach((bundle, a) => {
+      bundle.forEach((item, k) => {
+        if (!v.items.includes(item)) {
+          ctx.addIssue({ code: 'custom', path: ['bundles', a, k], message: 'is not in items' });
+        } else if (seen.has(item)) {
+          problem = 'duplicate';
+          ctx.addIssue({ code: 'custom', path: ['bundles', a, k], message: 'appears more than once' });
+        }
+        seen.add(item);
+      });
+    });
+    if (!problem && v.items.some((item) => !seen.has(item))) {
+      ctx.addIssue({ code: 'custom', path: ['bundles'], message: 'must hold every item exactly once' });
+    }
   });
 
 export const autoFillPlatesInputSchema = z.strictObject({
@@ -285,6 +326,40 @@ export function registerAutoFillPlates(server) {
   );
 }
 
+// ---- total_cost ----
+// Loose registered shape for the same reason as cut_and_choose.
+const totalCostShape = {
+  items: z.unknown().describe(
+    `Array of 0 to ${LIMITS.maxItems} distinct tasks, each a string of 1 to ${LIMITS.maxItemLength} characters or a finite number.`,
+  ),
+  costsPerAgent: z.unknown().describe(
+    `Array of ${LIMITS.minAgents} to ${LIMITS.maxAgents} rows, one per agent. Each row has one cost per item, same order as items. ` +
+    `Finite numbers from 0 to ${LIMITS.maxValue}.`,
+  ),
+  bundles: z.unknown().describe(
+    'Array with one array of items per agent, same order as costsPerAgent. Every item appears exactly once across all bundles.',
+  ),
+};
+
+export const TOTAL_COST_DESCRIPTION =
+  'Total cost of a split. For each agent, adds up that agent\'s cost for every item in its bundle. ' +
+  'bundles holds one array of items per agent, in the same order as the rows of costsPerAgent, ' +
+  'and every item must appear exactly once. Returns { perAgent, total }: perAgent is the cost each agent carries ' +
+  'and total is the sum over all agents.';
+
+export function registerTotalCost(server) {
+  const handler = makeHandler('total_cost', totalCostInputSchema, (v) =>
+    totalCost(v.items, v.costsPerAgent, v.bundles));
+  server.registerTool(
+    'total_cost',
+    {
+      description: TOTAL_COST_DESCRIPTION,
+      inputSchema: z.object(totalCostShape).passthrough(),
+    },
+    handler,
+  );
+}
+
 // ---- server ----
 
 export function createServer() {
@@ -292,6 +367,7 @@ export function createServer() {
   registerCutAndChoose(server);
   registerRoundRobin(server);
   registerAutoFillPlates(server);
+  registerTotalCost(server);
   return server;
 }
 

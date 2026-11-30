@@ -7,7 +7,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { z } from 'zod';
 import { createServer, makeHandler, LIMITS } from './server.js';
-import { cutAndChoose, describeCut, roundRobin, evaluateEF1 } from '../kit/fair.js';
+import { cutAndChoose, describeCut, roundRobin, evaluateEF1, totalCost } from '../kit/fair.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const serverPath = path.join(here, 'server.js');
@@ -48,9 +48,9 @@ const validRR = {
 };
 
 describe('tool listing', () => {
-  it('lists all three tools', async () => {
+  it('lists all four tools', async () => {
     const { tools } = await ctx.client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['auto_fill_plates', 'cut_and_choose', 'round_robin']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['auto_fill_plates', 'cut_and_choose', 'round_robin', 'total_cost']);
   });
 });
 
@@ -137,6 +137,37 @@ describe('round_robin', () => {
       }),
       { numRuns: 30 },
     );
+  });
+});
+
+describe('total_cost', () => {
+  it('returns { perAgent, total } for a valid example', async () => {
+    // **Validates: Requirements 12.1**
+    const args = {
+      items: ['a', 'b', 'c'],
+      costsPerAgent: [
+        [1, 2, 3],
+        [4, 5, 6],
+      ],
+      bundles: [['a', 'c'], ['b']],
+    };
+    const res = await call('total_cost', args);
+    expect(res.isError).toBeFalsy();
+    expect(res.structuredContent).toEqual({ perAgent: [4, 5], total: 9 });
+    expect(res.structuredContent).toEqual(totalCost(args.items, args.costsPerAgent, args.bundles));
+    expect(JSON.parse(textOf(res))).toEqual(res.structuredContent);
+  });
+
+  it('returns an errorResult-shaped response for invalid input', async () => {
+    const res = await call('total_cost', {
+      items: ['a', 'b'],
+      costsPerAgent: [[1, 2]],
+      bundles: [['a']],
+    });
+    expect(res.isError).toBe(true);
+    expect(res.content).toHaveLength(1);
+    expect(res.content[0].type).toBe('text');
+    expect(res.content[0].text).toContain('bundles');
   });
 });
 
@@ -362,7 +393,7 @@ describe('stdio smoke test', () => {
     try {
       await client.connect(transport);
       const { tools } = await client.listTools();
-      expect(tools.map((t) => t.name).sort()).toEqual(['auto_fill_plates', 'cut_and_choose', 'round_robin']);
+      expect(tools.map((t) => t.name).sort()).toEqual(['auto_fill_plates', 'cut_and_choose', 'round_robin', 'total_cost']);
     } finally {
       await client.close();
     }

@@ -22,3 +22,44 @@ export const AGENTS = [
 
 // One row per agent, in the shape the kit expects.
 export const COSTS_PER_AGENT = AGENTS.map((agent) => agent.hours);
+
+// Limits and defaults for the editable crew. Constants only.
+export const TASK_MIN = 2;
+export const TASK_MAX = 12;
+export const AGENT_MIN = 2;
+export const AGENT_MAX = 4;
+export const HOUR_MIN = 0;
+export const HOUR_MAX = 99;
+export const HOUR_STEP = 0.5;
+export const DEFAULT_AGENT_NAMES = ['Pixel', 'Sage', 'Bolt', 'Echo'];
+export const DEFAULT_HOUR = 4;
+
+// Text constants. Original (Sample) wording, as shown in the markup today.
+export const GUIDANCE_SAMPLE =
+  'Three simulated coding agents split nine sprint tasks. Compare dealing tasks in order with a fair round robin. No real agents run.';
+export const LABEL_SAMPLE = 'Simulated';
+
+// Edited wording, shown once the visitor changes the table.
+export const GUIDANCE_EDITED = 'Your tasks, split fairly between your agents.';
+export const LABEL_EDITED = 'Your estimates';
+
+// Field messages.
+export const MSG_NAME_EMPTY = 'Enter a name.';
+export const MSG_NAME_DUPLICATE = 'Already used. Use a different task name.';
+export const MSG_HOUR_INVALID = 'Enter a number from 0 to 99, in steps of 0.5.';
+
+// Count reasons.
+export const REASON_TASK_LIMIT = 'Limit: 12 tasks.';
+export const REASON_TASK_MINIMUM = 'Keep at least 2 tasks.';
+export const REASON_AGENT_LIMIT = 'Limit: 4 agents.';
+export const REASON_AGENT_MINIMUM = 'Keep at least 2 agents.';
+
+// Deal reason.
+export const REASON_DEAL_DISABLED = 'Fix the highlighted fields to deal.';
+
+// Hours table captions (assistive text). Sample wording and edited wording.
+export const TABLE_CAPTION_SAMPLE =
+  'Simulated estimates of hours each agent needs for each task. No real agents run.';
+export const TABLE_CAPTION_EDITED = 'Your estimates of hours each agent needs for each task.';
+export const HOURS_LABEL_SAMPLE = 'Simulated estimates';
+export const HOURS_LABEL_EDITED = 'Your estimates';

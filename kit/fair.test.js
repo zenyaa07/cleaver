@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { cutAndChoose, roundRobin, naiveSplit, describeCut, evaluateAllocation, chooseFor, evaluateEF1, compareSlowest, roundRobinPicks, plateTotals, pickOrder, cutterEnvies, nextCutter, autoFillPlates } from './fair.js';
+import { cutAndChoose, roundRobin, naiveSplit, describeCut, evaluateAllocation, chooseFor, evaluateEF1, compareSlowest, roundRobinPicks, plateTotals, pickOrder, cutterEnvies, nextCutter, autoFillPlates, totalCost } from './fair.js';
 
 // ---------- helpers ----------
 
@@ -1054,5 +1054,194 @@ describe('autoFillPlates', () => {
       const totals = plateTotals(ratings, autoFillPlates(ratings, 2), 2);
       expect(totals[0]).toBe(totals[1]);
     }));
+  });
+});
+
+// ---------- totalCost ----------
+
+describe('totalCost', () => {
+  const items = ['a', 'b', 'c'];
+  const costs = [
+    [1, 2, 3],
+    [4, 5, 6],
+  ];
+
+  // **Validates: Requirements 11.2**
+  it('known small case: per-agent sums and total', () => {
+    // agent 0 holds a and c (1 + 3), agent 1 holds b (5)
+    expect(totalCost(items, costs, [['a', 'c'], ['b']])).toEqual({ perAgent: [4, 5], total: 9 });
+  });
+
+  // **Validates: Requirements 11.4**
+  it('every bundle empty gives zeros and a total of 0', () => {
+    expect(totalCost([], [[], []], [[], []])).toEqual({ perAgent: [0, 0], total: 0 });
+  });
+
+  // **Validates: Requirements 11.2**
+  it('total equals the sum of perAgent', () => {
+    const r = totalCost(items, costs, [['b'], ['a', 'c']]);
+    expect(r.perAgent).toEqual([2, 10]);
+    expect(r.total).toBe(sum(r.perAgent));
+  });
+
+  // **Validates: Requirements 11.2, 11.6**
+  it('Feature: ghostcrew-custom, Property 1: totalCost sums agent costs per bundle', () => {
+    const scenario = fc.integer({ min: 1, max: 5 }).chain((n) =>
+      fc.integer({ min: 0, max: 10 }).chain((m) =>
+        fc.record({
+          n: fc.constant(n),
+          m: fc.constant(m),
+          costs: fc.array(fc.array(fc.integer({ min: 0, max: 1000 }), { minLength: m, maxLength: m }), { minLength: n, maxLength: n }),
+          owners: fc.array(fc.integer({ min: 0, max: n - 1 }), { minLength: m, maxLength: m }),
+        }),
+      ),
+    );
+    fc.assert(
+      fc.property(scenario, ({ n, m, costs, owners }) => {
+        const items = Array.from({ length: m }, (_, i) => i);
+        const bundles = Array.from({ length: n }, (_, a) => items.filter((i) => owners[i] === a));
+        const r = totalCost(items, costs, bundles);
+        expect(r.perAgent).toHaveLength(n);
+        for (let a = 0; a < n; a++) {
+          expect(r.perAgent[a]).toBe(sum(bundles[a].map((i) => costs[a][i])));
+        }
+        expect(r.total).toBe(sum(r.perAgent));
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  // **Validates: Requirements 11.4, 11.6**
+  it('Feature: ghostcrew-custom, Property 2: Empty bundles give zeros', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 8 }), (n) => {
+        const bundles = Array.from({ length: n }, () => []);
+        const costRows = Array.from({ length: n }, () => []);
+        const r = totalCost([], costRows, bundles);
+        expect(r.perAgent).toEqual(Array(n).fill(0));
+        expect(r.total).toBe(0);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  // **Validates: Requirements 11.5, 11.6**
+  it('Feature: ghostcrew-custom, Property 3: totalCost is reorder-invariant', () => {
+    const scenario = fc.integer({ min: 1, max: 5 }).chain((n) =>
+      fc.integer({ min: 0, max: 10 }).chain((m) =>
+        fc.record({
+          n: fc.constant(n),
+          m: fc.constant(m),
+          costs: fc.array(fc.array(fc.integer({ min: 0, max: 1000 }), { minLength: m, maxLength: m }), { minLength: n, maxLength: n }),
+          owners: fc.array(fc.integer({ min: 0, max: n - 1 }), { minLength: m, maxLength: m }),
+          keys: fc.array(fc.integer(), { minLength: n, maxLength: n }),
+        }),
+      ),
+    );
+    fc.assert(
+      fc.property(scenario, ({ n, m, costs, owners, keys }) => {
+        const items = Array.from({ length: m }, (_, i) => i);
+        const bundles = Array.from({ length: n }, (_, a) => items.filter((i) => owners[i] === a));
+        const perm = Array.from({ length: n }, (_, a) => a).sort((x, y) => keys[x] - keys[y] || x - y);
+        const base = totalCost(items, costs, bundles);
+        const permuted = totalCost(
+          items,
+          perm.map((a) => costs[a]),
+          perm.map((a) => bundles[a]),
+        );
+        expect(permuted.total).toBe(base.total);
+        expect(permuted.perAgent).toEqual(perm.map((a) => base.perAgent[a]));
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  // **Validates: Requirements 11.3, 11.6**
+  it('Feature: ghostcrew-custom, Property 4: totalCost rejects malformed input like evaluateEF1', () => {
+    const scenario = fc.integer({ min: 1, max: 5 }).chain((n) =>
+      fc.integer({ min: 1, max: 8 }).chain((m) =>
+        fc.record({
+          n: fc.constant(n),
+          m: fc.constant(m),
+          costs: fc.array(fc.array(fc.integer({ min: 0, max: 1000 }), { minLength: m, maxLength: m }), { minLength: n, maxLength: n }),
+          owners: fc.array(fc.integer({ min: 0, max: n - 1 }), { minLength: m, maxLength: m }),
+          kind: fc.constantFrom(
+            'itemsNotArray', 'costsNotArray', 'bundlesNotArray', 'noAgents', 'rowNotArray',
+            'rowWrongLength', 'negativeCost', 'nanCost', 'extraBundle', 'missingBundle',
+            'bundleNotArray', 'foreignItem', 'duplicateItem', 'missingItem',
+          ),
+          bad: fc.constantFrom(null, undefined, 'x', 42, {}),
+          row: fc.nat(),
+          col: fc.nat(),
+        }),
+      ),
+    );
+    const thrown = (fn, args) => {
+      try {
+        fn(...args);
+      } catch (e) {
+        return e;
+      }
+      return null;
+    };
+    fc.assert(
+      fc.property(scenario, ({ n, m, costs, owners, kind, bad, row, col }) => {
+        const items = Array.from({ length: m }, (_, i) => i);
+        let rows = costs.map((r) => [...r]);
+        let bundles = Array.from({ length: n }, (_, a) => items.filter((i) => owners[i] === a));
+        let its = items;
+        const r = row % n;
+        const c = col % m;
+        switch (kind) {
+          case 'itemsNotArray': its = bad; break;
+          case 'costsNotArray': rows = bad; break;
+          case 'bundlesNotArray': bundles = bad; break;
+          case 'noAgents': rows = []; bundles = []; break;
+          case 'rowNotArray': rows[r] = bad; break;
+          case 'rowWrongLength': rows[r] = rows[r].slice(1); break;
+          case 'negativeCost': rows[r][c] = -1; break;
+          case 'nanCost': rows[r][c] = NaN; break;
+          case 'extraBundle': bundles = [...bundles, []]; break;
+          case 'missingBundle': bundles = bundles.slice(1); break;
+          case 'bundleNotArray': bundles[r] = bad; break;
+          case 'foreignItem': bundles[r] = [...bundles[r], 'foreign']; break;
+          case 'duplicateItem': bundles[r] = [...bundles[r], c]; break;
+          case 'missingItem': bundles = bundles.map((b) => b.filter((i) => i !== c)); break;
+        }
+        const args = [its, rows, bundles];
+        const expected = thrown(evaluateEF1, args);
+        const actual = thrown(totalCost, args);
+        expect(expected).not.toBeNull();
+        expect(actual).not.toBeNull();
+        expect(actual.constructor).toBe(expected.constructor);
+        expect(actual.message).toBe(expected.message);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  // **Validates: Requirements 11.3**
+  describe('validation table (same class and message as evaluateEF1)', () => {
+    const ok = [['a', 'c'], ['b']];
+    const rows = [
+      ['items not an array', ['x', costs, ok], TypeError, 'items must be an array'],
+      ['costsPerAgent not an array', [items, 'x', ok], TypeError, 'costsPerAgent must be an array'],
+      ['bundles not an array', [items, costs, 'x'], TypeError, 'bundles must be an array'],
+      ['no agents', [items, [], []], RangeError, 'costsPerAgent must have at least one agent'],
+      ['cost row not an array', [items, [[1, 2, 3], 'x'], ok], TypeError, 'costsPerAgent[1] must be an array'],
+      ['cost row wrong length', [items, [[1, 2], [4, 5, 6]], ok], RangeError, 'costsPerAgent[0] must have the same length as items'],
+      ['cost negative', [items, [[1, -2, 3], [4, 5, 6]], ok], RangeError, 'costsPerAgent[0] must contain finite numbers >= 0'],
+      ['cost not finite', [items, [[1, 2, 3], [4, NaN, 6]], ok], RangeError, 'costsPerAgent[1] must contain finite numbers >= 0'],
+      ['wrong bundle count', [items, costs, [['a', 'b', 'c']]], RangeError, 'bundles must hold exactly one array per agent'],
+      ['bundle not an array', [items, costs, [['a', 'b', 'c'], 'x']], RangeError, 'bundles[1] must be an array'],
+      ['item not in items', [items, costs, [['a', 'z'], ['b', 'c']]], RangeError, 'bundles hold an item that is not in items'],
+      ['item twice', [items, costs, [['a', 'b'], ['b', 'c']]], RangeError, 'bundles must hold every item exactly once'],
+      ['item missing', [items, costs, [['a'], ['b']]], RangeError, 'bundles must hold every item exactly once'],
+    ];
+
+    it.each(rows)('%s', (_name, args, ErrorClass, message) => {
+      expect(() => totalCost(...args)).toThrow(ErrorClass);
+      expect(() => totalCost(...args)).toThrow(message);
+    });
   });
 });

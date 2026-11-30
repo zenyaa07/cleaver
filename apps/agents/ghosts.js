@@ -2,14 +2,14 @@
 // Style follows apps/chores/mockups/mascot.svg: pale metal body gradient, dark outline,
 // bevel highlight, brass rivet, white eyes with a dark pupil and glints, rosy cheeks.
 // Each ghost has its own silhouette (three unequal hem lobes, one stubby arm) and a tilted
-// role accessory: visor (Pixel), headband (Sage), wrench (Bolt).
+// role accessory: visor (Pixel), headband (Sage), wrench (Bolt), antenna (4th agent).
 //
 // Hooks for CSS in styles.css:
 //   <g data-part="eyes">  moves with --eye-x / --eye-y set on the .agent-row
 //   the hop and the .is-picking ring are applied to .ghost / .agent-row by the app
-import { AGENTS } from './data.js';
+import { AGENTS, DEFAULT_AGENT_NAMES } from './data.js';
 
-const ROLE_LABELS = ['UI', 'API', 'infrastructure'];
+const ROLE_LABELS = ['UI', 'API', 'infrastructure', 'support'];
 
 // Fixed hex accents (the CSS glow tokens are translucent, so they cannot fill art).
 // Hues match --color-brass, --color-glow-teal and --color-glow-violet.
@@ -17,16 +17,17 @@ const ACCENTS = [
   { hi: '#F7D68A', mid: '#D3A450', lo: '#8C621C', line: '#3B240A' },
   { hi: '#6FD0BA', mid: '#2A8874', lo: '#1B5A4D', line: '#0F3329' },
   { hi: '#B58BDD', mid: '#7A44A4', lo: '#4B2870', line: '#261238' },
+  { hi: '#F2A58E', mid: '#D2694E', lo: '#8A3220', line: '#3A140B' },
 ];
 
-const ARM_SIDES = ['left', 'right', 'left'];
+const ARM_SIDES = ['left', 'right', 'left', 'right'];
 
 let nextInstance = 0;
 
 export function ghostLabel(agentIndex) {
-  const agent = AGENTS[agentIndex];
-  if (!agent) throw new RangeError(`No agent at index ${agentIndex}`);
-  return `${agent.name}, ${ROLE_LABELS[agentIndex]} specialist ghost`;
+  const name = AGENTS[agentIndex]?.name ?? DEFAULT_AGENT_NAMES[agentIndex];
+  if (!name || !ROLE_LABELS[agentIndex]) throw new RangeError(`No agent at index ${agentIndex}`);
+  return `${name}, ${ROLE_LABELS[agentIndex]} specialist ghost`;
 }
 
 function accessory(agentIndex, ids, c) {
@@ -46,6 +47,14 @@ function accessory(agentIndex, ids, c) {
       <path d="M26 42 C40 36 78 36 94 42" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
       <circle cx="90" cy="42" r="5.5" fill="url(#${ids.rivet})" stroke="#3B240A" stroke-width="1"/>
     </g>`;
+  }
+  if (agentIndex === 3) {
+    // Antenna with a brass tip, tilted
+    return `<g transform="rotate(-14 60 24)">
+    <path d="M60 24 L60 4" stroke="${c.line}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M60 24 L60 4" stroke="url(#${ids.acc})" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="60" cy="4" r="6" fill="url(#${ids.rivet})" stroke="#3B240A" stroke-width="1.4"/>
+  </g>`;
   }
   // Wrench perched on top of the head, tilted
   return `<g transform="rotate(26 60 30)">

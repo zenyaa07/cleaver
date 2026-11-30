@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
 const DIR = fileURLToPath(new URL('.', import.meta.url));
-const PURE = ['state.js', 'data.js', 'ghosts.js']; // must exist
+const PURE = ['state.js', 'data.js', 'ghosts.js', 'crew.js', 'format.js']; // must exist
 const OPTIONAL_PURE = []; // skipped until the file exists
 const APP_MAX_LINES = 60;
 const BANNED = ['document', 'window', 'localStorage', 'requestAnimationFrame', 'addEventListener', 'matchMedia'];
@@ -44,17 +44,22 @@ describe('pure modules touch no browser API', () => {
   }
 });
 
-describe('render.js', () => {
-  it('has no addEventListener', () => {
-    expect(code('render.js')).not.toMatch(/\baddEventListener\b/);
-  });
-  it('imports nothing from events.js', () => {
-    expect(importsOf(code('render.js')).filter((p) => /(^|\/)events(\.js)?$/.test(p))).toEqual([]);
-  });
+const RENDER = ['render.js', 'render-util.js', 'render-table.js', 'render-focus.js', 'render-result.js'];
+
+describe('render modules', () => {
+  for (const f of RENDER) {
+    it(`${f} exists, has no addEventListener`, () => {
+      expect(has(f), `${f} must exist`).toBe(true);
+      expect(code(f)).not.toMatch(/\baddEventListener\b/);
+    });
+    it(`${f} imports nothing from events.js`, () => {
+      expect(importsOf(code(f)).filter((p) => /(^|\/)events(\.js)?$/.test(p))).toEqual([]);
+    });
+  }
 });
 
-describe('events.js and render.js hold no top-level state', () => {
-  for (const f of ['events.js', 'render.js']) {
+describe('events.js and render modules hold no top-level state', () => {
+  for (const f of ['events.js', ...RENDER]) {
     it(`${f} has no top-level let or state object`, () => {
       const src = code(f);
       expect(src).not.toMatch(/^let\s/m);

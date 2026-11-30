@@ -1,17 +1,21 @@
 // Agents state: kit results, the loaded modules and the mutable handles. No browser APIs here.
 // The kit stays the only place that runs roundRobin and the other split functions (R14.6).
 
+import { createCrewData } from './crew.js';
+
 export const PICK_MS = 900; // one pick, start to settle (matches --duration-pick)
 export const GAP_MS = 300; // pause between picks
 export const NOT_FINISHED_HEADLINE = 'Deal the picks to see the result';
 
 // Filled by loadKit(): naiveSplit, roundRobin, roundRobinPicks, evaluateEF1, compareSlowest,
-// TASKS, AGENTS, COSTS_PER_AGENT, ghostSvg.
+// totalCost, TASKS, AGENTS, COSTS_PER_AGENT, ghostSvg.
 export const kit = {};
 
 // Mutable handles. `player.phase` is idle | playing | done; `player.timers` holds timer ids only.
+// `crew` is the editable { tasks, agents, hours }; buildState() reads it.
 export const ui = {
   importFailed: false,
+  crew: createCrewData(),
   currentState: null,
   lastPickText: '',
   announceToken: 0,
@@ -25,7 +29,7 @@ export async function loadKit() {
     const fair = await import('../../kit/fair.js');
     const data = await import('./data.js');
     const ghosts = await import('./ghosts.js');
-    const { naiveSplit, roundRobin, roundRobinPicks, evaluateEF1, compareSlowest } = fair;
+    const { naiveSplit, roundRobin, roundRobinPicks, evaluateEF1, compareSlowest, totalCost } = fair;
     const { TASKS, AGENTS, COSTS_PER_AGENT } = data;
     const { ghostSvg } = ghosts;
     Object.assign(kit, {
@@ -34,6 +38,7 @@ export async function loadKit() {
       roundRobinPicks,
       evaluateEF1,
       compareSlowest,
+      totalCost,
       TASKS,
       AGENTS,
       COSTS_PER_AGENT,
@@ -56,21 +61,26 @@ export function callKit(fn) {
 }
 
 export function hoursFor(agentIndex, task) {
-  return kit.COSTS_PER_AGENT[agentIndex][kit.TASKS.indexOf(task)];
+  return ui.crew.hours[agentIndex][ui.crew.tasks.indexOf(task)];
 }
 
 // Everything the renderers read comes from kit calls.
 export function buildState() {
   return callKit(() => {
-    const { TASKS, AGENTS, COSTS_PER_AGENT } = kit;
-    const naiveBundles = kit.naiveSplit(TASKS, AGENTS.length);
+    const { tasks: TASKS, agents, hours: COSTS_PER_AGENT } = ui.crew;
+    const naiveBundles = kit.naiveSplit(TASKS, agents.length);
     const fairBundles = kit.roundRobin(TASKS, COSTS_PER_AGENT);
     const picks = kit.roundRobinPicks(TASKS, COSTS_PER_AGENT);
     const naive = kit.evaluateEF1(TASKS, COSTS_PER_AGENT, naiveBundles);
     const fair = kit.evaluateEF1(TASKS, COSTS_PER_AGENT, fairBundles);
     const compare = kit.compareSlowest(TASKS, COSTS_PER_AGENT, naiveBundles, fairBundles);
+    const cost = {
+      naive: kit.totalCost(TASKS, COSTS_PER_AGENT, naiveBundles),
+      fair: kit.totalCost(TASKS, COSTS_PER_AGENT, fairBundles),
+    };
     return {
       compare,
+      cost,
       naive: { bundles: naiveBundles, totals: naive.totals },
       picks,
       fair: { bundles: fairBundles, totals: fair.totals, ef1: fair },
@@ -83,6 +93,6 @@ export function buildState() {
 // Remembers the last settled pick text for the final announcement.
 export function recordPick(pick) {
   const hours = hoursFor(pick.agent, pick.item);
-  ui.lastPickText = `${kit.AGENTS[pick.agent].name} picked ${pick.item}, ${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+  ui.lastPickText = `${ui.crew.agents[pick.agent]} picked ${pick.item}, ${hours} ${hours === 1 ? 'hour' : 'hours'}`;
   return ui.lastPickText;
 }

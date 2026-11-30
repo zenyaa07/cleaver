@@ -1,7 +1,7 @@
-// Agents rendering. Reads state, writes the page. No listeners and no focus handling here.
-import { kit, hoursFor, PICK_MS } from './state.js';
-
-export const $ = (id) => document.getElementById(id);
+// Agents column rendering: naive and fair columns, controls, counters and pick motion.
+// Reads state, writes the page. No listeners. Table, focus and result rendering live in render-*.js.
+import { kit, ui, hoursFor, PICK_MS } from './state.js';
+import { $, el } from './render-util.js';
 
 // Replaces the columns (and the result headline) with the alert message and logs the error.
 export function showKitError(error) {
@@ -12,24 +12,6 @@ export function showKitError(error) {
   if (columns) columns.hidden = true;
   const headline = $('headline-block');
   if (headline) headline.hidden = true;
-}
-
-// ---------- Small helpers ----------
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-// Same hour format as the bars and tickets.
-export function formatHours(hours) {
-  return `${hours} h`;
-}
-
-export function prefersReducedMotion() {
-  return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 }
 
 // ---------- Columns ----------
@@ -46,7 +28,7 @@ function renderTicket(task, agentIndex, pickNumber) {
 }
 
 function renderMeter(agentIndex, hours, scaleMax) {
-  const name = kit.AGENTS[agentIndex].name;
+  const name = ui.crew.agents[agentIndex];
   const meter = el('div', 'meter');
   meter.setAttribute('role', 'meter');
   meter.setAttribute('aria-label', `${name} workload, ${hours} hours`);
@@ -62,7 +44,10 @@ function renderMeter(agentIndex, hours, scaleMax) {
 // One agent row. `bundle` is a list of task names, `hours` the kit total for this agent.
 // `slowest` controls the "Slowest" label (text, not color alone).
 function renderAgentRow({ agentIndex, bundle, pickNumbers, hours, scaleMax, slowest }) {
-  const agent = kit.AGENTS[agentIndex];
+  // The Sample specialty only shows while the agent still has its Sample name.
+  const name = ui.crew.agents[agentIndex];
+  const specialty = kit.AGENTS?.[agentIndex]?.name === name ? kit.AGENTS[agentIndex].specialty : '';
+  const agent = { name, specialty };
   const row = el('li', 'agent-row');
   row.dataset.agent = String(agentIndex);
 
@@ -89,7 +74,7 @@ function renderAgentRow({ agentIndex, bundle, pickNumbers, hours, scaleMax, slow
 export function renderNaive(state) {
   const list = $('naive-agents');
   list.replaceChildren();
-  const slowestHours = Math.max(...state.naive.totals);
+  const slowestHours = state.compare.baselineFinish; // from the kit (compareSlowest)
   state.naive.bundles.forEach((bundle, agentIndex) => {
     const hours = state.naive.totals[agentIndex];
     list.append(
@@ -102,14 +87,14 @@ export function renderNaive(state) {
 // state and picksShown, so it is idempotent. Bars read `totals` from the kit picks; nothing is summed.
 export function renderRight(picksShown, state) {
   const shown = state.picks.slice(0, picksShown);
-  const totals = picksShown > 0 ? state.picks[picksShown - 1].totals : kit.AGENTS.map(() => 0);
+  const totals = picksShown > 0 ? state.picks[picksShown - 1].totals : ui.crew.agents.map(() => 0);
   const final = picksShown === state.picks.length;
-  const slowestHours = Math.max(...state.fair.totals);
+  const slowestHours = state.compare.fairFinish; // from the kit (compareSlowest)
 
   const picked = new Set(shown.map((pick) => pick.item));
   const pool = $('pool-tickets');
   pool.replaceChildren();
-  for (const task of kit.TASKS) {
+  for (const task of ui.crew.tasks) {
     if (picked.has(task)) continue;
     const li = el('li', 'ticket');
     li.append(el('span', 'ticket-name', task));
@@ -118,7 +103,7 @@ export function renderRight(picksShown, state) {
 
   const list = $('fair-agents');
   list.replaceChildren();
-  kit.AGENTS.forEach((_, agentIndex) => {
+  ui.crew.agents.forEach((_, agentIndex) => {
     const mine = shown.map((pick, i) => ({ pick, number: i + 1 })).filter(({ pick }) => pick.agent === agentIndex);
     list.append(
       renderAgentRow({
@@ -133,95 +118,9 @@ export function renderRight(picksShown, state) {
   });
 }
 
-export function renderHoursTable() {
-  const head = $('hours-head');
-  head.replaceChildren();
-  const taskHead = el('th', '', 'Task');
-  taskHead.scope = 'col';
-  head.append(taskHead);
-  for (const agent of kit.AGENTS) {
-    const th = el('th', '', agent.name);
-    th.scope = 'col';
-    head.append(th);
-  }
-  const body = $('hours-body');
-  body.replaceChildren();
-  kit.TASKS.forEach((task, t) => {
-    const tr = el('tr');
-    const th = el('th', '', task);
-    th.scope = 'row';
-    tr.append(th);
-    const rowMin = Math.min(...kit.COSTS_PER_AGENT.map((hours) => hours[t]));
-    kit.COSTS_PER_AGENT.forEach((hours) => {
-      const td = el('td', hours[t] === rowMin ? 'is-min' : '', `${hours[t]} h`);
-      tr.append(td);
-    });
-    body.append(tr);
-  });
-}
-
-// ---------- Headline and badges ----------
-
-// Pure: turns a compareSlowest result into headline and support text (R11.1, R11.2, R11.5).
-export function formatHeadline(compare) {
-  const support = `Naive: ${formatHours(compare.baselineFinish)}. Fair: ${formatHours(compare.fairFinish)}.`;
-  const headline =
-    compare.percentSooner > 0
-      ? `Slowest agent finishes ${Math.round(compare.percentSooner)}% sooner`
-      : 'Fair split finishes at the same time or later';
-  return { headline, support };
-}
-
-export function showHeadline(headline, support) {
-  $('headline').textContent = headline;
-  $('headline-support').textContent = support;
-}
-
-// "Pixel values own bundle at 8 h and the other bundle at 10 h". Numbers come from the kit.
-export function formatEf1Direction(name, direction) {
-  return `${name} values own bundle at ${formatHours(direction.ownCost)} and the other bundle at ${formatHours(direction.otherCost)}`;
-}
-
-// The expand/collapse click is handled by one delegated listener in events.js.
-function renderBadge(pair, index) {
-  const nameA = kit.AGENTS[pair.a].name;
-  const nameB = kit.AGENTS[pair.b].name;
-  const detailId = `ef1-detail-${index}`;
-  const item = el('li', 'ef1-item');
-
-  const button = el('button', 'ef1-badge');
-  button.type = 'button';
-  button.dataset.ef1 = pair.ef1 ? 'pass' : 'fail';
-  button.setAttribute('aria-expanded', 'false');
-  button.setAttribute('aria-controls', detailId);
-  const state = el('span', 'ef1-state');
-  state.append(el('span', '', pair.ef1 ? 'EF1 \u2713' : 'EF1 \u2717'));
-  state.append(el('span', 'visually-hidden', pair.ef1 ? ' passes' : ' fails'));
-  button.append(el('span', 'ef1-pair', `${nameA} and ${nameB}`), state);
-
-  const detail = el('div', 'ef1-detail');
-  detail.id = detailId;
-  detail.append(
-    el('p', '', formatEf1Direction(nameA, pair.aToB)),
-    el('p', '', formatEf1Direction(nameB, pair.bToA)),
-  );
-  item.append(button, detail);
-  return item;
-}
-
-export function showBadges(pairs, { fade }) {
-  const list = $('ef1-badges');
-  list.replaceChildren(...pairs.map(renderBadge));
-  list.hidden = false;
-  // Visible by default; the fade is an enhancement and never gates visibility.
-  if (fade) list.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
-}
-
-export function hideBadges() {
-  const list = $('ef1-badges');
-  list.getAnimations?.().forEach((animation) => animation.cancel());
-  list.hidden = true;
-  list.replaceChildren();
+// Empties both columns and the pool. Used when the crew changes, before any new state exists.
+export function clearColumns() {
+  for (const id of ['naive-agents', 'fair-agents', 'pool-tickets']) $(id)?.replaceChildren();
 }
 
 // ---------- Controls, counter, announcements text ----------

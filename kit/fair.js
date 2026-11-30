@@ -312,6 +312,57 @@ export function evaluateEF1(items, costsPerAgent, bundles) {
 }
 
 /**
+ * Total cost each agent carries under a split, and the sum over all agents.
+ * Validates like `evaluateEF1`, in the same order with the same messages.
+ * Costs are matched to items by `items.indexOf(item)`; items must be distinct.
+ * Does not mutate its arguments.
+ * @param {Array} items
+ * @param {number[][]} costsPerAgent one row of costs per agent
+ * @param {Array<Array>} bundles one bundle per agent
+ * @returns {{perAgent: number[], total: number}}
+ */
+export function totalCost(items, costsPerAgent, bundles) {
+  if (!Array.isArray(items)) {
+    throw new TypeError('items must be an array');
+  }
+  if (!Array.isArray(costsPerAgent)) {
+    throw new TypeError('costsPerAgent must be an array');
+  }
+  if (!Array.isArray(bundles)) {
+    throw new TypeError('bundles must be an array');
+  }
+  if (costsPerAgent.length === 0) {
+    throw new RangeError('costsPerAgent must have at least one agent');
+  }
+  costsPerAgent.forEach((row, a) => checkRatings(`costsPerAgent[${a}]`, row, items.length));
+  if (bundles.length !== costsPerAgent.length) {
+    throw new RangeError('bundles must hold exactly one array per agent');
+  }
+  const seen = new Set();
+  bundles.forEach((bundle, a) => {
+    if (!Array.isArray(bundle)) {
+      throw new RangeError(`bundles[${a}] must be an array`);
+    }
+    for (const item of bundle) {
+      if (!items.includes(item)) {
+        throw new RangeError('bundles hold an item that is not in items');
+      }
+      if (seen.has(item)) {
+        throw new RangeError('bundles must hold every item exactly once');
+      }
+      seen.add(item);
+    }
+  });
+  if (seen.size !== items.length) {
+    throw new RangeError('bundles must hold every item exactly once');
+  }
+  const perAgent = bundles.map((bundle, a) =>
+    bundle.reduce((sum, item) => sum + costsPerAgent[a][items.indexOf(item)], 0));
+  const total = perAgent.reduce((sum, v) => sum + v, 0);
+  return { perAgent, total };
+}
+
+/**
  * Compare how long the slowest agent takes under two allocations. A finish is
  * the highest load among agents. `percentSooner` is unrounded and is 0 when
  * the baseline finish is 0. Validates like `evaluateEF1`, for both bundle sets.

@@ -1,0 +1,200 @@
+// Editable crew data for the Agents app. Pure functions only: no DOM,
+// no browser API, no module-level mutable state. Every edit returns a new
+// value and never changes its argument.
+
+import {
+  TASKS,
+  AGENTS,
+  COSTS_PER_AGENT,
+  TASK_MIN,
+  TASK_MAX,
+  AGENT_MIN,
+  AGENT_MAX,
+  DEFAULT_AGENT_NAMES,
+  DEFAULT_HOUR,
+  HOUR_MIN,
+  HOUR_MAX,
+  HOUR_STEP,
+  MSG_NAME_EMPTY,
+  MSG_NAME_DUPLICATE,
+  MSG_HOUR_INVALID,
+  REASON_TASK_LIMIT,
+  REASON_TASK_MINIMUM,
+  REASON_AGENT_LIMIT,
+  REASON_AGENT_MINIMUM,
+} from './data.js';
+
+/**
+ * @typedef {{ tasks: string[], agents: string[], hours: (number|string)[][] }} CrewData
+ * hours[a][t] is agent a's hours for task t, the same shape as COSTS_PER_AGENT.
+ * A string entry is an in-progress invalid value, kept as typed.
+ */
+
+function copyHours(hours) {
+  return hours.map((row) => row.slice());
+}
+
+/** Fresh deep copy of the Sample. */
+export function createCrewData() {
+  return {
+    tasks: TASKS.slice(),
+    agents: AGENTS.map((agent) => agent.name),
+    hours: copyHours(COSTS_PER_AGENT),
+  };
+}
+
+/** Same value as createCrewData(); named for the Reset button. */
+export function resetToSample() {
+  return createCrewData();
+}
+
+export function setTaskName(crew, taskIndex, name) {
+  const tasks = crew.tasks.slice();
+  tasks[taskIndex] = name;
+  return { tasks, agents: crew.agents.slice(), hours: copyHours(crew.hours) };
+}
+
+export function setAgentName(crew, agentIndex, name) {
+  const agents = crew.agents.slice();
+  agents[agentIndex] = name;
+  return { tasks: crew.tasks.slice(), agents, hours: copyHours(crew.hours) };
+}
+
+export function setHour(crew, agentIndex, taskIndex, value) {
+  const hours = copyHours(crew.hours);
+  hours[agentIndex][taskIndex] = value;
+  return { tasks: crew.tasks.slice(), agents: crew.agents.slice(), hours };
+}
+
+function copyCrew(crew) {
+  return { tasks: crew.tasks.slice(), agents: crew.agents.slice(), hours: copyHours(crew.hours) };
+}
+
+function normalise(name) {
+  return String(name).trim().toLowerCase();
+}
+
+// First "Task N" (N from 1 up) that no existing task name uses.
+function uniqueTaskName(tasks) {
+  const used = new Set(tasks.map(normalise));
+  let n = 1;
+  while (used.has(normalise(`Task ${n}`))) n += 1;
+  return `Task ${n}`;
+}
+
+// First default agent name not in use, else "Agent N".
+function uniqueAgentName(agents) {
+  const used = new Set(agents.map(normalise));
+  const free = DEFAULT_AGENT_NAMES.find((name) => !used.has(normalise(name)));
+  if (free !== undefined) return free;
+  let n = agents.length + 1;
+  while (used.has(normalise(`Agent ${n}`))) n += 1;
+  return `Agent ${n}`;
+}
+
+/** Append a task with a unique default name and DEFAULT_HOUR for every agent. No-op at TASK_MAX. */
+export function addTask(crew) {
+  if (crew.tasks.length >= TASK_MAX) return copyCrew(crew);
+  return {
+    tasks: [...crew.tasks, uniqueTaskName(crew.tasks)],
+    agents: crew.agents.slice(),
+    hours: crew.hours.map((row) => [...row, DEFAULT_HOUR]),
+  };
+}
+
+/** Remove the task at taskIndex and its hours column. No-op at TASK_MIN or for a bad index. */
+export function removeTask(crew, taskIndex) {
+  const valid = Number.isInteger(taskIndex) && taskIndex >= 0 && taskIndex < crew.tasks.length;
+  if (crew.tasks.length <= TASK_MIN || !valid) return copyCrew(crew);
+  return {
+    tasks: crew.tasks.filter((_, i) => i !== taskIndex),
+    agents: crew.agents.slice(),
+    hours: crew.hours.map((row) => row.filter((_, i) => i !== taskIndex)),
+  };
+}
+
+/** Grow with unique default names and DEFAULT_HOUR rows, or shrink from the end. Count is clamped to AGENT_MIN..AGENT_MAX. */
+export function setAgentCount(crew, count) {
+  if (!Number.isInteger(count)) return copyCrew(crew);
+  const target = Math.min(AGENT_MAX, Math.max(AGENT_MIN, count));
+  const next = copyCrew(crew);
+  if (target < next.agents.length) {
+    next.agents.length = target;
+    next.hours.length = target;
+    return next;
+  }
+  while (next.agents.length < target) {
+    next.agents.push(uniqueAgentName(next.agents));
+    next.hours.push(next.tasks.map(() => DEFAULT_HOUR));
+  }
+  return next;
+}
+
+/** False while crew equals the Sample in names, counts and hours. */
+export function isEdited(crew) {
+  const sample = createCrewData();
+  if (crew.tasks.length !== sample.tasks.length) return true;
+  if (crew.agents.length !== sample.agents.length) return true;
+  if (crew.tasks.some((name, i) => name !== sample.tasks[i])) return true;
+  if (crew.agents.some((name, i) => name !== sample.agents[i])) return true;
+  return sample.hours.some((row, a) => {
+    const mine = crew.hours[a];
+    return !Array.isArray(mine) || mine.length !== row.length || row.some((h, t) => mine[t] !== h);
+  });
+}
+
+function isValidHour(value) {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= HOUR_MIN &&
+    value <= HOUR_MAX &&
+    Number.isInteger(value / HOUR_STEP)
+  );
+}
+
+function squash(name) {
+  return String(name).replace(/\s+/g, '').toLowerCase();
+}
+
+function isEmptyName(name) {
+  return typeof name !== 'string' || name.trim() === '';
+}
+
+/**
+ * Check a crew. Messages are fixed strings from data.js, never raw error text.
+ * @returns {{ valid: boolean,
+ *   fieldMessages: { taskNames: (string|null)[], agentNames: (string|null)[], hours: (string|null)[][] },
+ *   countMessages: { tasks: string|null, agents: string|null } }}
+ */
+export function validateCrewData(crew) {
+  const squashed = crew.tasks.map((name) => (isEmptyName(name) ? null : squash(name)));
+  const taskNames = crew.tasks.map((name, i) => {
+    if (isEmptyName(name)) return MSG_NAME_EMPTY;
+    const dup = squashed.some((other, j) => j !== i && other === squashed[i]);
+    return dup ? MSG_NAME_DUPLICATE : null;
+  });
+  const agentNames = crew.agents.map((name) => (isEmptyName(name) ? MSG_NAME_EMPTY : null));
+  const hours = crew.agents.map((_, a) =>
+    crew.tasks.map((__, t) => {
+      const row = crew.hours[a];
+      return Array.isArray(row) && isValidHour(row[t]) ? null : MSG_HOUR_INVALID;
+    }),
+  );
+
+  let tasks = null;
+  if (crew.tasks.length > TASK_MAX) tasks = REASON_TASK_LIMIT;
+  else if (crew.tasks.length < TASK_MIN) tasks = REASON_TASK_MINIMUM;
+  let agents = null;
+  if (crew.agents.length > AGENT_MAX) agents = REASON_AGENT_LIMIT;
+  else if (crew.agents.length < AGENT_MIN) agents = REASON_AGENT_MINIMUM;
+
+  const fieldMessages = { taskNames, agentNames, hours };
+  const valid =
+    tasks === null &&
+    agents === null &&
+    taskNames.every((m) => m === null) &&
+    agentNames.every((m) => m === null) &&
+    hours.every((row) => row.every((m) => m === null));
+  return { valid, fieldMessages, countMessages: { tasks, agents } };
+}
