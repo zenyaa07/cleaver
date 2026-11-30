@@ -231,9 +231,9 @@ describe('addTask, removeTask, setAgentCount', () => {
 
   it('removeTask does nothing at 2 tasks or for a bad index', () => {
     const two = withTaskCount(2);
-    expect(removeTask(two, 0)).toEqual(two);
+    expect(removeTask(two, 0)).toEqual({ ...two, repo: null });
     const s = sample();
-    for (const bad of [-1, 9, 1.5, NaN]) expect(removeTask(s, bad)).toEqual(s);
+    for (const bad of [-1, 9, 1.5, NaN]) expect(removeTask(s, bad)).toEqual({ ...s, repo: null });
   });
 
   it('setAgentCount gives right row counts and unique names', () => {
@@ -264,7 +264,7 @@ describe('addTask, removeTask, setAgentCount', () => {
     expect(two.agents).toEqual(AGENTS.slice(0, 2).map((a) => a.name));
     expect(setAgentCount(sample(), 1).agents).toHaveLength(2);
     expect(setAgentCount(sample(), 5).agents).toHaveLength(4);
-    expect(setAgentCount(sample(), 2.5)).toEqual(sample());
+    expect(setAgentCount(sample(), 2.5)).toEqual({ ...sample(), repo: null });
   });
 
   it('setAgentCount grows with the right columns after tasks changed', () => {

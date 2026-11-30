@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { issuesToCrewData, kiroTasksToCrewData, reestimateHours } from './import-crew.js';
-import { createCrewData, validateCrewData, setStrength, setHour } from './crew.js';
+import { createCrewData, validateCrewData, setStrength, setHour, addTask } from './crew.js';
 import { hoursFor } from './estimate.js';
 import { AREA_KEYS, STRENGTH_KEYS, HOURS_NO_AREA } from './data.js';
 const sample = () => createCrewData();
@@ -108,9 +108,9 @@ describe('issuesToCrewData areas and origins', () => {
     const crew = sample();
     const out = issuesToCrewData(issues, crew);
     expect(out.origins).toEqual([
-      { kind: 'imported', area: 'frontend' },
-      { kind: 'imported', area: 'backend' },
-      { kind: 'imported', area: null },
+      { kind: 'imported', area: 'frontend', number: 1, labels: ['ui'] },
+      { kind: 'imported', area: 'backend', number: 2, labels: ['bug', 'api'] },
+      { kind: 'imported', area: null, number: 3, labels: ['good first issue'] },
     ]);
     expect(out.strengths).toEqual(crew.strengths);
     expect(out.hours[0]).toEqual([hoursFor('frontend', 'frontend'), hoursFor('backend', 'frontend'), hoursFor(null, 'frontend')]);
@@ -118,7 +118,10 @@ describe('issuesToCrewData areas and origins', () => {
   });
   it('reads a missing labels field as no labels', () => {
     const out = issuesToCrewData([{ number: 1, title: 'a' }, { number: 2, title: 'b' }], sample());
-    expect(out.origins).toEqual([{ kind: 'imported', area: null }, { kind: 'imported', area: null }]);
+    expect(out.origins).toEqual([
+      { kind: 'imported', area: null, number: 1, labels: [] },
+      { kind: 'imported', area: null, number: 2, labels: [] },
+    ]);
   });
   // Feature: ghostcrew-strengths, Property 19 (GitHub side)
   it('builds a consistent valid crew from any issues, keeping agents and Strengths, without mutating', () => {
@@ -269,6 +272,78 @@ describe('kiroTasksToCrewData', () => {
         expect(out.strengths).toHaveLength(out.agents.length);
         expect(out.hours).toHaveLength(out.agents.length);
       }),
+    );
+  });
+});
+
+// ---------- ghostcrew-github-assign: issue identity ----------
+const ghIssuesArb = fc
+  .uniqueArray(fc.integer({ min: 1, max: 99999 }), { minLength: 2, maxLength: 12 })
+  .chain((numbers) =>
+    fc
+      .array(fc.array(labelArb, { maxLength: 4 }), { minLength: numbers.length, maxLength: numbers.length })
+      .map((labels) => numbers.map((number, i) => ({ number, title: `Issue ${number}`, labels: labels[i] }))),
+  );
+const repoArb = fc.record({
+  owner: fc.stringMatching(/^[a-z0-9-]{1,20}$/),
+  name: fc.stringMatching(/^[a-z0-9._-]{1,20}$/),
+});
+describe('ghostcrew-github-assign import data', () => {
+  // Feature: ghostcrew-github-assign, Property 1
+  // **Validates: Requirements 1.1**
+  it('Property 1: origins carry the source issue number and labels', () => {
+    fc.assert(
+      fc.property(ghIssuesArb, repoArb, (issues, repo) => {
+        const out = issuesToCrewData(issues, sample(), repo);
+        expect(out.origins).toHaveLength(issues.length);
+        out.origins.forEach((origin, i) => {
+          expect(origin.kind).toBe('imported');
+          expect(origin.number).toBe(issues[i].number);
+          expect(origin.labels).toEqual(issues[i].labels);
+        });
+      }),
+      { numRuns: 100 },
+    );
+  });
+  // Feature: ghostcrew-github-assign, Property 2
+  // **Validates: Requirements 1.2**
+  it('Property 2: repo round-trips, and is null without a repo argument', () => {
+    fc.assert(
+      fc.property(ghIssuesArb, repoArb, (issues, repo) => {
+        expect(issuesToCrewData(issues, sample(), repo).repo).toEqual({ owner: repo.owner, name: repo.name });
+        expect(issuesToCrewData(issues, sample()).repo).toBeNull();
+      }),
+      { numRuns: 100 },
+    );
+  });
+  // Feature: ghostcrew-github-assign, Property 3
+  // **Validates: Requirements 1.3**
+  it('Property 3: re-estimating hours keeps issue number, labels and repo', () => {
+    fc.assert(
+      fc.property(ghIssuesArb, repoArb, fc.array(strengthArb, { minLength: 2, maxLength: 4 }), (issues, repo, strengths) => {
+        const base = { ...sample(), agents: strengths.map((_, i) => `A${i + 1}`), strengths, hours: strengths.map(() => [1, 1]) };
+        const crew = issuesToCrewData(issues, base, repo);
+        const out = reestimateHours(crew);
+        expect(out.repo).toEqual(crew.repo);
+        out.origins.forEach((origin, i) => {
+          expect(origin.number).toBe(crew.origins[i].number);
+          expect(origin.labels).toEqual(crew.origins[i].labels);
+        });
+      }),
+      { numRuns: 100 },
+    );
+  });
+  // Feature: ghostcrew-github-assign, Property 5
+  // **Validates: Requirements 1.5**
+  it('Property 5: Kiro-sourced and added manual rows carry no issue number', () => {
+    fc.assert(
+      fc.property(kiroTaskArb, fc.integer({ min: 0, max: 3 }), (tasks, adds) => {
+        let crew = kiroTasksToCrewData(tasks, sample());
+        for (let i = 0; i < adds; i += 1) crew = addTask(crew);
+        expect(crew.origins).toHaveLength(crew.tasks.length);
+        for (const origin of crew.origins) expect('number' in origin).toBe(false);
+      }),
+      { numRuns: 100 },
     );
   });
 });

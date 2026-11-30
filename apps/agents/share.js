@@ -2,6 +2,7 @@
 // No browser APIs. The byte to base64url mapping is written out by hand.
 import { HASH_MAX_LENGTH, STRENGTH_KEYS, STRENGTH_GENERAL } from './data.js';
 
+const REPO_PART_MAX = 100;
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 // Maps each alphabet character to its 6-bit value.
@@ -58,7 +59,7 @@ function strengthsOrNull(payload, agents) {
   return ok ? list : null;
 }
 function toCrewDataOrNull(payload) {
-  if (!payload || typeof payload !== 'object' || (payload.v !== 1 && payload.v !== 2)) return null;
+  if (!payload || typeof payload !== 'object' || ![1, 2, 3].includes(payload.v)) return null;
   const { t: tasks, a: agents, h: hours } = payload;
   if (!isStringArray(tasks) || !isStringArray(agents)) return null;
   if (!Array.isArray(hours) || hours.length !== agents.length) return null;
@@ -70,12 +71,28 @@ function toCrewDataOrNull(payload) {
   );
   if (!rowsOk) return null;
   const strengths = strengthsOrNull(payload, agents);
-  // A share link never carries Row_Origin: every loaded task is a manual row.
-  return strengths ? { tasks, agents, hours, strengths, origins: tasks.map(() => ({ kind: 'manual' })) } : null;
+  if (!strengths) return null;
+  const { origins, repo } = payload.v === 3 ? issueDataOf(payload, tasks.length) : manualData(tasks.length);
+  return { tasks, agents, hours, strengths, origins, repo };
+}
+const manualData = (count) => ({ origins: Array.from({ length: count }, () => ({ kind: 'manual' })), repo: null });
+const isIssueNumber = (n) => Number.isInteger(n) && n > 0;
+const isRepoPart = (s) => typeof s === 'string' && s.length > 0 && s.length <= REPO_PART_MAX;
+// Version 3 only: a bad or missing o (or no numbered row) means manual rows and no repo. A bad r means no repo.
+function issueDataOf(payload, count) {
+  const { o: numbers, r } = payload;
+  const good = Array.isArray(numbers) && numbers.length === count && numbers.every((n) => n === null || isIssueNumber(n));
+  if (!good || numbers.every((n) => n === null)) return manualData(count);
+  const origins = numbers.map((n) => (n === null ? { kind: 'manual' } : { kind: 'imported', area: null, number: n, labels: [] }));
+  const repo = Array.isArray(r) && r.length === 2 && isRepoPart(r[0]) && isRepoPart(r[1]) ? { owner: r[0], name: r[1] } : null;
+  return { origins, repo };
 }
 export function encodeCrewData(crew) {
   const strengths = crew.strengths ?? crew.agents.map(() => STRENGTH_GENERAL);
-  const payload = { v: 2, t: crew.tasks, a: crew.agents, h: crew.hours, s: strengths };
+  const payload = { v: 3, t: crew.tasks, a: crew.agents, h: crew.hours, s: strengths };
+  const numbers = (crew.origins ?? []).map((o) => (o && isIssueNumber(o.number) ? o.number : null));
+  if (numbers.length === crew.tasks.length && numbers.some((n) => n !== null)) payload.o = numbers;
+  if (crew.repo && isRepoPart(crew.repo.owner) && isRepoPart(crew.repo.name)) payload.r = [crew.repo.owner, crew.repo.name];
   return toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
 }
 export function decodeCrewData(text) {

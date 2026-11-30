@@ -8,9 +8,9 @@ import { $ } from './render-util.js';
 // The source only counts once the visitor has pressed a source button; ui.source starts as 'github'.
 function snapshot() {
   const source = ui.coach.sourceChosen ? ui.source : null;
-  return { ...ui.coach, source, dealReady: ui.currentState !== null };
+  return { ...ui.coach, source, dealReady: ui.currentState !== null, githubImport: ui.crew?.repo != null };
 }
-export function makeCoachHandlers(announce = () => {}) {
+export function makeCoachHandlers(announce = () => { }) {
   // Shows the current line. Announces once per change of line, after a short delay.
   function refresh() {
     const { step, text, label } = coachStep(snapshot());

@@ -169,3 +169,25 @@ export const COACH_REGION_LABEL = 'Ghost coach';
 export const COACH_ANNOUNCE_DELAY_MS = 1200; // lets a result or import message finish first
 export const CHOP_MS = 650; // the Cleaver's deal chop, before the first pick (matches --chop-ms in styles-chop.css)
 export const COACH_GLOW_MS = 2000; // how long the shown control keeps its glow ring
+
+// ---------- Send to GitHub ----------
+export const AGENT_LABEL_PREFIX = 'agent:';
+export const SEND_SECTION_TITLE = 'Send to GitHub';
+export const TOKEN_LABEL = 'GitHub token';
+export const TOKEN_HELP = 'Needs a fine-grained token with Issues: read and write on this repo. Used once, never stored.';
+export const SEND_BUTTON = 'Send to GitHub';
+export const MSG_SEND_PROGRESS = 'Sending {n} of {total}...';
+export const MSG_SEND_DONE = 'Sent. {total} issues labelled.';
+export const MSG_SEND_UNAUTHORIZED = 'That token was not accepted.';
+export const MSG_SEND_FORBIDDEN = 'That token cannot edit issues on this repo.';
+export const MSG_SEND_RATE_LIMIT = 'GitHub rate limit reached. Try again later.';
+export const MSG_SEND_NETWORK = 'Could not reach GitHub.';
+export const MSG_LABEL_COLLISION = 'Two agents share the same label. Rename one to send.';
+// Message_Table: Failure_Reason -> fixed message. Raw GitHub text is never shown.
+export const SEND_REASON_MESSAGES = {
+  unauthorized: MSG_SEND_UNAUTHORIZED,
+  forbidden: MSG_SEND_FORBIDDEN,
+  rate_limit: MSG_SEND_RATE_LIMIT,
+  network: MSG_SEND_NETWORK,
+};
+export const COACH_STEP4_GITHUB = 'Done. Send the split to GitHub so each agent picks up its issues.';

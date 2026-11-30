@@ -216,7 +216,8 @@ describe('onImportSubmit', () => {
     await settle();
     const expected = MSG_IMPORT_SUCCESS.replace('{n}', '4');
     expect(expected).toBe('Imported 4 issues. Adjust the hours, then deal.');
-    expect(ui.crew).toEqual(issuesToCrewData(issues, createCrewData()));
+    expect(ui.crew).toEqual(issuesToCrewData(issues, createCrewData(), { owner: 'a', name: 'b' }));
+    expect(ui.crew.repo).toEqual({ owner: 'a', name: 'b' });
     expect(shownText()).toBe(expected);
     expect(announcements()).toEqual([expected]);
   });

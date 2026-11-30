@@ -6,7 +6,9 @@ import { renderNaive, renderRight, showKitError } from './render.js';
 import { renderHoursTable, renderAgentCountControl, setGuidanceText } from './render-table.js';
 import { renderImportControls } from './render-import.js';
 import { setDealEnabled, showHeadline } from './render-result.js';
+import { renderSendSection } from './render-assign.js';
 import { bindEvents } from './events.js';
+import { bindAssignEvents } from './events-assign.js';
 
 function start(kitError) {
   if (kitError) return showKitError(kitError); // a failed kit import shows the fallback message (R15.1)
@@ -24,7 +26,9 @@ function start(kitError) {
   renderRight(0, built.value);
   showHeadline(NOT_FINISHED_HEADLINE);
   setDealEnabled(true, '');
+  renderSendSection();
   bindEvents();
+  bindAssignEvents(); // after bindEvents so its document listeners run after the main handlers
 }
 
 start(await loadKit());

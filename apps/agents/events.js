@@ -45,7 +45,7 @@ import { bindCoachEvents } from './events-coach.js';
 import { withChop } from './events-chop.js';
 import { renderImportControls } from './render-import.js';
 import { REASON_DEAL_DISABLED, IMPORT_REASON_MESSAGES, MSG_IMPORT_SUCCESS, MSG_LINK_COPIED, LINK_COPIED_VISIBLE_MS } from './data.js';
-import { fetchOpenIssues } from './github.js';
+import { fetchOpenIssues, parseRepoSlug } from './github.js';
 import { encodeCrewData } from './share.js';
 import { writeShareHash, copyCurrentUrl } from './link.js';
 import {
@@ -297,12 +297,12 @@ export async function onImportSubmit(event, deps = {}) {
   event?.preventDefault?.();
   if (ui.importing) return;
   setImportMessage('');
-  ui.importing = true;
-  setImportLoading(true);
+  ui.importing = true; setImportLoading(true);
   try {
     const result = await fetchOpenIssues(readSlug(), fetchFn);
     if (result.ok) {
-      onCrewChanged(issuesToCrewData(result.issues, ui.crew));
+      const slug = parseRepoSlug(readSlug());
+      onCrewChanged(issuesToCrewData(result.issues, ui.crew, slug && { owner: slug.owner, name: slug.repo }));
       shownImportMessage(MSG_IMPORT_SUCCESS.replace('{n}', String(result.issues.length)));
     } else {
       shownImportMessage(IMPORT_REASON_MESSAGES[result.reason] ?? IMPORT_REASON_MESSAGES.network);

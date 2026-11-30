@@ -46,8 +46,13 @@ export function copyCrew(crew) {
     agents: crew.agents.slice(),
     hours: copyHours(crew.hours),
     strengths: crew.strengths ? crew.strengths.slice() : crew.agents.map(() => STRENGTH_GENERAL),
-    origins: crew.origins ? crew.origins.map((origin) => ({ ...origin })) : crew.tasks.map(manual),
+    origins: crew.origins ? crew.origins.map(copyOrigin) : crew.tasks.map(manual),
+    repo: crew.repo ? { ...crew.repo } : null,
   };
+}
+// Whole origin object, including number and a fresh labels array.
+function copyOrigin(origin) {
+  return Array.isArray(origin.labels) ? { ...origin, labels: origin.labels.slice() } : { ...origin };
 }
 /** Fresh deep copy of the Sample. */
 export function createCrewData() {

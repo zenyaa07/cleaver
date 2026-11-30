@@ -32,7 +32,7 @@ const crewArb = fc
         maxLength: agentCount,
       }),
       strengths: fc.array(strengthArb, { minLength: agentCount, maxLength: agentCount }),
-    }).map((crew) => ({ ...crew, origins: manualOrigins(crew.tasks) })),
+    }).map((crew) => ({ ...crew, origins: manualOrigins(crew.tasks), repo: null })),
   );
 
 describe('Share_Codec round trip', () => {
@@ -127,7 +127,7 @@ describe('Share_Codec invalid, tampered and oversize input', () => {
 
   it('sanity: the hand-built GOOD payload decodes', () => {
     expect(decodeCrewData(hashOf(GOOD))).toEqual({
-      tasks: GOOD.t, agents: GOOD.a, hours: GOOD.h, strengths: ['general', 'general'], origins: manualOrigins(GOOD.t),
+      tasks: GOOD.t, agents: GOOD.a, hours: GOOD.h, strengths: ['general', 'general'], origins: manualOrigins(GOOD.t), repo: null,
     });
   });
 
@@ -142,7 +142,7 @@ describe('Share_Codec invalid, tampered and oversize input', () => {
   });
 
   it('returns null for a wrong version number', () => {
-    for (const v of [0, 3, '2', null]) expect(decodeCrewData(hashOf({ ...GOOD, v, s: ['docs', 'docs'] }))).toBeNull();
+    for (const v of [0, 4, '2', null]) expect(decodeCrewData(hashOf({ ...GOOD, v, s: ['docs', 'docs'] }))).toBeNull();
   });
 
   it('returns null for valid JSON with a string hour', () => {
@@ -176,6 +176,12 @@ const worstCaseCrewArb = fc.record({
     maxLength: AGENT_MAX,
   }),
   strengths: fc.array(strengthArb, { minLength: AGENT_MAX, maxLength: AGENT_MAX }),
+  // Version 3 fields at their largest: an issue number on every row and a maximum-length repo.
+  origins: fc.array(
+    fc.integer({ min: 100000, max: 9999999 }).map((number) => ({ kind: 'imported', area: null, number, labels: [] })),
+    { minLength: TASK_MAX, maxLength: TASK_MAX },
+  ),
+  repo: fc.constant({ owner: 'o'.repeat(39), name: 'n'.repeat(100) }),
 });
 
 describe('Share_Codec worst-case length', () => {
@@ -197,7 +203,7 @@ const GOOD_V2 = { v: 2, t: ['a', 'b'], a: ['x', 'y'], h: [[1, 2], [3, 4]], s: ['
 describe('Share_Version 2', () => {
   it('encodes with version 2 and a strengths list', () => {
     const hash = encodeCrewData({ tasks: ['a', 'b'], agents: ['x', 'y'], hours: [[1, 2], [3, 4]], strengths: ['docs', 'general'] });
-    expect(JSON.parse(Buffer.from(hash, 'base64url').toString('utf8'))).toEqual(GOOD_V2);
+    expect(JSON.parse(Buffer.from(hash, 'base64url').toString('utf8'))).toEqual({ ...GOOD_V2, v: 3 });
   });
   // Feature: ghostcrew-strengths, Property 25
   it('round trip keeps tasks, agents, hours and Strengths', () => {
@@ -259,3 +265,107 @@ describe('Share_Version 2', () => {
   });
 });
 // Feature: ghostcrew-strengths, Property 30 is the worst-case length test above, now with Strengths in every crew.
+
+// ---------- Share_Version 3: issue numbers and repo (ghostcrew-github-assign) ----------
+const repoPartArb = fc.stringMatching(/^[A-Za-z0-9_.-]{1,40}$/);
+const repoArb = fc.record({ owner: repoPartArb, name: repoPartArb });
+// A crew where every row is either manual or an issue with a number, and at least one row has a number.
+const issueCrewArb = fc
+  .tuple(crewArb, repoArb)
+  .chain(([crew, repo]) =>
+    fc
+      .array(fc.option(fc.integer({ min: 1, max: 9999999 }), { nil: null }), {
+        minLength: crew.tasks.length,
+        maxLength: crew.tasks.length,
+      })
+      .filter((numbers) => numbers.some((n) => n !== null))
+      .map((numbers) => ({
+        crew: {
+          ...crew,
+          repo,
+          origins: numbers.map((number) =>
+            number === null ? { kind: 'manual' } : { kind: 'imported', area: null, number, labels: [] },
+          ),
+        },
+        numbers,
+      })),
+  );
+
+describe('Share_Version 3: issue numbers and Repo_Ref', () => {
+  // Feature: ghostcrew-github-assign, Property 15
+  // Validates: Requirements 11.2
+  it('round-trips issue numbers, manual rows and the repo', () => {
+    fc.assert(
+      fc.property(issueCrewArb, ({ crew, numbers }) => {
+        const out = decodeCrewData(encodeCrewData(crew));
+        expect(out.repo).toEqual(crew.repo);
+        expect(out.origins).toHaveLength(crew.tasks.length);
+        out.origins.forEach((origin, i) => {
+          if (numbers[i] === null) expect(origin).toEqual({ kind: 'manual' });
+          else {
+            expect(origin.kind).toBe('imported');
+            expect(origin.number).toBe(numbers[i]);
+          }
+        });
+        expect(out.tasks).toEqual(crew.tasks);
+        expect(out.hours).toEqual(crew.hours);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  // Feature: ghostcrew-github-assign, Property 16
+  // Validates: Requirements 11.3, 11.4
+  it('version 1 and version 2 payloads decode with manual origins and no repo', () => {
+    fc.assert(
+      fc.property(crewArb, fc.constantFrom(1, 2), (crew, v) => {
+        const payload = { v, t: crew.tasks, a: crew.agents, h: crew.hours };
+        if (v === 2) payload.s = crew.strengths;
+        const out = decodeCrewData(hashOf(payload));
+        expect(out.origins).toEqual(manualOrigins(crew.tasks));
+        expect(out.repo).toBeNull();
+        expect(out.tasks).toEqual(crew.tasks);
+        expect(out.hours).toEqual(crew.hours);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it('a link without issue numbers decodes with no sendable rows', () => {
+    const out = decodeCrewData(encodeCrewData({ tasks: ['a', 'b'], agents: ['x', 'y'], hours: [[1, 2], [3, 4]], repo: { owner: 'o', name: 'n' } }));
+    expect(out.origins).toEqual(manualOrigins(['a', 'b']));
+    expect(out.origins.some((o) => o.number !== undefined)).toBe(false);
+  });
+
+  it('the encoded payload has only known fields and no token-shaped field', () => {
+    const hash = encodeCrewData({
+      tasks: ['a', 'b'], agents: ['x', 'y'], hours: [[1, 2], [3, 4]], strengths: ['docs', 'general'],
+      origins: [{ kind: 'imported', area: null, number: 5, labels: [] }, { kind: 'manual' }],
+      repo: { owner: 'o', name: 'n' }, token: 'ghp_secret',
+    });
+    const payload = JSON.parse(Buffer.from(hash, 'base64url').toString('utf8'));
+    expect(Object.keys(payload).sort()).toEqual(['a', 'h', 'o', 'r', 's', 't', 'v']);
+    expect(payload.o).toEqual([5, null]);
+    expect(payload.r).toEqual(['o', 'n']);
+    expect(Buffer.from(hash, 'base64url').toString('utf8')).not.toMatch(/token|ghp_/i);
+  });
+
+  it('a bad o array falls back to manual rows and no repo', () => {
+    const base = { v: 3, t: ['a', 'b'], a: ['x', 'y'], h: [[1, 2], [3, 4]], s: ['docs', 'general'], r: ['o', 'n'] };
+    for (const o of [[1], [1, 'x'], [1.5, 2], [0, 2], 'no', null, [null, null]]) {
+      const out = decodeCrewData(hashOf({ ...base, o }));
+      expect(out.origins).toEqual(manualOrigins(['a', 'b']));
+      expect(out.repo).toBeNull();
+    }
+    expect(decodeCrewData(hashOf(base)).origins).toEqual(manualOrigins(['a', 'b']));
+  });
+
+  it('a bad r keeps the issue numbers but drops the repo', () => {
+    const base = { v: 3, t: ['a', 'b'], a: ['x', 'y'], h: [[1, 2], [3, 4]], s: ['docs', 'general'], o: [7, null] };
+    for (const r of [['o'], ['o', 5], ['', 'n'], 'o/n', ['o', 'n'.repeat(101)]]) {
+      const out = decodeCrewData(hashOf({ ...base, r }));
+      expect(out.repo).toBeNull();
+      expect(out.origins[0].number).toBe(7);
+    }
+  });
+});

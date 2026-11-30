@@ -1,0 +1,474 @@
+{
+  "pbtResults": {
+    "2.4 Write the agent label property test in `apps/agents/github.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796049090509
+    },
+    "5.2 Write tests in `apps/agents/share.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796049105972
+    },
+    "2.2 Write property tests for the import data in `apps/agents/import-crew.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796049111788
+    },
+    "3.2 Write tests in `apps/agents/assign.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796049114227
+    },
+    "4.2 Write tests in `apps/agents/github-write.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796049171990
+    },
+    "7.4 Write render and coach tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1796049393236
+    },
+    "8.2 Write tests in `apps/agents/events-assign.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796049544132
+    }
+  },
+  "executionHistory": {
+    "1. Add constants to `apps/agents/data.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048767470
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048773960
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048852709
+      }
+    ],
+    "2.1 Make `copyCrew` and `issuesToCrewData` carry origins and repo": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048767616
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048869892
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048982437
+      }
+    ],
+    "2.3 Keep `agent:` labels whole in `apps/agents/github.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048767736
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048870572
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048982601
+      }
+    ],
+    "3.1 Create `apps/agents/assign.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048767857
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048871191
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048982766
+      }
+    ],
+    "4.1 Create `apps/agents/github-write.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048767951
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048871909
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048982993
+      }
+    ],
+    "5.1 Update `apps/agents/share.js` for version 3": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048768077
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048872589
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048983200
+      }
+    ],
+    "6. Checkpoint - pure and I/O modules": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048768274
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049281164
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049310878
+      }
+    ],
+    "7.1 Add the sending flag to `apps/agents/state.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048768401
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048872845
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049028430
+      }
+    ],
+    "7.2 Create `apps/agents/render-assign.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048768556
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049191584
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049267603
+      }
+    ],
+    "7.3 Add the coach step 4 line to `apps/agents/coach.js` and `apps/agents/events-coach.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048768709
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049191917
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049267712
+      }
+    ],
+    "7.5 Add styles in `apps/agents/styles.css` and host markup in `apps/agents/index.html` only if needed": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048768827
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049322921
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049418697
+      }
+    ],
+    "8.1 Create `apps/agents/events-assign.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048768950
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049322560
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049418849
+      }
+    ],
+    "9.1 Update `apps/agents/app.js` and `apps/agents/events.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048769068
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049438984
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049586361
+      }
+    ],
+    "10. Update `apps/agents/separation.test.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048769209
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049439092
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049586569
+      }
+    ],
+    "11. Checkpoint - code and tests": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048769330
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049604416
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049659839
+      }
+    ],
+    "12. Final run and report": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048769439
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049659919
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049715040
+      }
+    ],
+    "2. Keep issue number, labels and repo in imported crew data": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048982659
+      }
+    ],
+    "3. Build the pure assign module": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048982879
+      }
+    ],
+    "4. Build the GitHub writer": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048983107
+      }
+    ],
+    "5. Extend the share codec": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796048983294
+      }
+    ],
+    "2.2 Write property tests for the import data in `apps/agents/import-crew.test.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049028678
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049047563
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049188610
+      }
+    ],
+    "2.4 Write the agent label property test in `apps/agents/github.test.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049028770
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049047784
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049188885
+      }
+    ],
+    "3.2 Write tests in `apps/agents/assign.test.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049029381
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049048062
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049189555
+      }
+    ],
+    "4.2 Write tests in `apps/agents/github-write.test.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049030013
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049048659
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049190175
+      }
+    ],
+    "5.2 Write tests in `apps/agents/share.test.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049030729
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049048962
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049190894
+      }
+    ],
+    "7.4 Write render and coach tests": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049031455
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049323456
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049419350
+      }
+    ],
+    "8.2 Write tests in `apps/agents/events-assign.test.js`": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049031725
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049439217
+      },
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049587395
+      }
+    ],
+    "7. Add state, render and coach changes": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049418779
+      }
+    ],
+    "8. Wire the events": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049418935
+      }
+    ],
+    "9. Wire the app together": [
+      {
+        "executionId": "115e6eb0-8e60-40c8-9238-b2dc8fc8ee8e",
+        "chatSessionId": "sess_e8dc93e0-4ae6-487c-b50c-adc880408444",
+        "timestamp": 1796049586436
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 // Issue_Loader: fetches open GitHub issues through an injected fetch function.
 // Data in, data out. No DOM, no global fetch, never throws.
 
-import { TASK_MAX, TASK_MIN, LABEL_MAX, LABEL_LENGTH_MAX } from './data.js';
+import { TASK_MAX, TASK_MIN, LABEL_MAX, LABEL_LENGTH_MAX, AGENT_LABEL_PREFIX } from './data.js';
 
 const SLUG_PATTERN = /^([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100})$/;
 
@@ -12,13 +12,23 @@ export function parseRepoSlug(text) {
   return match ? { owner: match[1], repo: match[2] } : null;
 }
 
-// Label names only: trimmed, cut to LABEL_LENGTH_MAX, invalid or empty ones dropped, at most LABEL_MAX kept in order.
+// Label names only, in order. Invalid or empty ones are dropped. Names starting with AGENT_LABEL_PREFIX
+// are kept whole (no cut, not counted). Other names are trimmed, cut to LABEL_LENGTH_MAX, at most LABEL_MAX kept.
 function labelsOf(rawLabels) {
   if (!Array.isArray(rawLabels)) return [];
-  return rawLabels
-    .map((label) => (label && typeof label.name === 'string' ? label.name.trim().slice(0, LABEL_LENGTH_MAX) : ''))
-    .filter((name) => name.length > 0)
-    .slice(0, LABEL_MAX);
+  const out = [];
+  let others = 0;
+  for (const label of rawLabels) {
+    if (!label || typeof label.name !== 'string') continue;
+    const name = label.name.trim();
+    if (name.startsWith(AGENT_LABEL_PREFIX)) {
+      out.push(name);
+    } else if (name.length > 0 && others < LABEL_MAX) {
+      out.push(name.slice(0, LABEL_LENGTH_MAX));
+      others += 1;
+    }
+  }
+  return out;
 }
 function fail(reason) {
   return { ok: false, reason };

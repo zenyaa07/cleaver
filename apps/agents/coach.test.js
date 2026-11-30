@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { coachStep, coachTarget } from './coach.js';
-import { COACH_LINES, COACH_STEP1_BY_SOURCE, COACH_TARGET_SOURCE, COACH_TARGET_BY_STEP } from './data.js';
+import { COACH_LINES, COACH_STEP1_BY_SOURCE, COACH_STEP4_GITHUB, COACH_TARGET_SOURCE, COACH_TARGET_BY_STEP } from './data.js';
 const flags = fc.record({
   imported: fc.boolean(), touched: fc.boolean(), reviewed: fc.boolean(), dealReady: fc.boolean(), dealt: fc.boolean(),
 });
@@ -78,5 +78,32 @@ describe('step 1 follows the source', () => {
   });
   it('target never throws', () => {
     fc.assert(fc.property(fc.anything(), (input) => { coachTarget(input); }));
+  });
+});
+
+describe('step 4 follows the GitHub_Import flag', () => {
+  // Feature: ghostcrew-github-assign, Property 17
+  // **Validates: Requirements 10.1, 10.2**
+  it('shows the GitHub line only at step 4, and the flag changes nothing at steps 1-3', () => {
+    const snapshot = fc.record({
+      step: fc.integer({ min: 1, max: 4 }),
+      source: fc.constantFrom('github', 'kiro', null),
+      imported: fc.boolean(), touched: fc.boolean(), reviewed: fc.boolean(), dealReady: fc.boolean(), dealt: fc.boolean(),
+    });
+    fc.assert(
+      fc.property(snapshot, (snap) => {
+        const off = coachStep({ ...snap, githubImport: false });
+        const on = coachStep({ ...snap, githubImport: true });
+        expect(on.step).toBe(off.step);
+        expect(on.label).toBe(off.label);
+        if (on.step === 4) {
+          expect(on.text).toBe(COACH_STEP4_GITHUB);
+          expect(off.text).toBe(COACH_LINES[3]);
+        } else {
+          expect(on.text).toBe(off.text);
+        }
+      }),
+      { numRuns: 100 },
+    );
   });
 });

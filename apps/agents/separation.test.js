@@ -14,13 +14,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
 const DIR = fileURLToPath(new URL('.', import.meta.url));
-const PURE = ['state.js', 'data.js', 'ghosts.js', 'crew.js', 'format.js', 'share.js', 'estimate.js', 'import-crew.js', 'kirotasks.js', 'coach.js', 'cleaver.js']; // must exist
-const IO_MODULES = ['github.js', 'link.js'];
+const PURE = ['state.js', 'data.js', 'ghosts.js', 'crew.js', 'format.js', 'share.js', 'estimate.js', 'import-crew.js', 'kirotasks.js', 'coach.js', 'cleaver.js', 'assign.js']; // must exist
+const IO_MODULES = ['github.js', 'link.js', 'github-write.js'];
 const IO_BANNED = ['document', 'window', 'addEventListener', 'innerHTML', 'localStorage'];
 const SHARE_BANNED = ['fetch', 'history', 'navigator', 'location'];
 const CHECKED_FOR_EVAL = [
   'share.js', 'github.js', 'link.js', 'events.js', 'app.js', 'state.js', 'data.js',
   'estimate.js', 'import-crew.js', 'kirotasks.js', 'events-import.js', 'render-import.js', 'coach.js', 'events-coach.js', 'events-chop.js', 'cleaver.js',
+  'assign.js', 'github-write.js', 'render-assign.js', 'events-assign.js',
 ];
 const OPTIONAL_PURE = []; // skipped until the file exists
 const APP_MAX_LINES = 60;
@@ -51,9 +52,9 @@ describe('pure modules touch no browser API', () => {
   }
 });
 
-const RENDER = ['render.js', 'render-util.js', 'render-table.js', 'render-share.js', 'render-focus.js', 'render-result.js', 'render-import.js', 'render-coach.js', 'render-chop.js'];
+const RENDER = ['render.js', 'render-util.js', 'render-table.js', 'render-share.js', 'render-focus.js', 'render-result.js', 'render-import.js', 'render-coach.js', 'render-chop.js', 'render-assign.js'];
 // Event files: listeners only, no top-level state, and the import file must not import events.js (no cycle).
-const EVENT_FILES = ['events.js', 'events-import.js', 'events-coach.js', 'events-chop.js'];
+const EVENT_FILES = ['events.js', 'events-import.js', 'events-coach.js', 'events-chop.js', 'events-assign.js'];
 
 describe('render modules', () => {
   for (const f of RENDER) {
@@ -83,6 +84,26 @@ describe('estimate.js and kirotasks.js are pure and import only data.js', () => 
       expect(importsOf(code(f))).toEqual(['./data.js']);
     });
   }
+});
+describe('events-assign.js', () => {
+  it('imports nothing from events.js', () => {
+    expect(importsOf(code('events-assign.js')).filter((p) => /(^|\/)events(\.js)?$/.test(p))).toEqual([]);
+  });
+});
+describe('size limits', () => {
+  it('render-assign.js is under 250 lines', () => {
+    expect(read('render-assign.js').trimEnd().split('\n').length).toBeLessThan(250);
+  });
+  it('events.js is at most 364 lines', () => {
+    expect(read('events.js').trimEnd().split('\n').length).toBeLessThanOrEqual(364);
+  });
+});
+describe('assign.js has no top-level state', () => {
+  it('has no top-level let or state object', () => {
+    const src = code('assign.js');
+    expect(src).not.toMatch(/^let\s/m);
+    expect(src).not.toMatch(/^(?:export\s+)?const\s+\w+\s*=\s*(?:\{|\[|new\s|Object\.|Array\.)/m);
+  });
 });
 describe('events-import.js', () => {
   it('imports nothing from events.js', () => {

@@ -1,7 +1,7 @@
 // Ghost coach step logic. Pure: a small state snapshot in, a step number, its label and its line out.
 // Snapshot: { step (the step shown so far), source ('github' | 'kiro' | null), imported, touched, dealReady,
-// reviewed, dealt }. `source` is null until the visitor picks one; the sample counts as nothing chosen.
-import { COACH_LINES, COACH_STEP1_BY_SOURCE, COACH_STEP_LABEL, COACH_TARGET_SOURCE, COACH_TARGET_BY_STEP } from './data.js';
+// reviewed, dealt, githubImport (only changes the step 4 line) }. `source` is null until the visitor picks one; the sample counts as nothing chosen.
+import { COACH_LINES, COACH_STEP1_BY_SOURCE, COACH_STEP4_GITHUB, COACH_STEP_LABEL, COACH_TARGET_SOURCE, COACH_TARGET_BY_STEP } from './data.js';
 const LAST = COACH_LINES.length;
 const isOn = (value) => value === true;
 function previousStep(value) {
@@ -30,7 +30,11 @@ export function coachStep(snapshot) {
     step = 1;
     key = 'none';
   }
-  const text = step === 1 && key !== 'none' ? COACH_STEP1_BY_SOURCE[key] : COACH_LINES[step - 1];
+  let github = false;
+  try { github = isOn(snapshot?.githubImport); } catch { github = false; }
+  const text = step === 1 && key !== 'none'
+    ? COACH_STEP1_BY_SOURCE[key]
+    : (step === 4 && github ? COACH_STEP4_GITHUB : COACH_LINES[step - 1]);
   return { step, text, label: labelFor(step) };
 }
 // CSS selector of the control that goes with the current step, for the "Show me" button.

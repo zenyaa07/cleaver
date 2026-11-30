@@ -215,11 +215,11 @@ describe('Issue_Loader properties', () => {
     // Feature: ghostcrew-import-share, Property 8
     const GRAMMAR = /^([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100})$/;
     const slugChars = 'abcXYZ019-._/ \t\n!@#';
-    const slugLike = fc.string({ unit: fc.constantFrom(...slugChars),  maxLength: 30 });
+    const slugLike = fc.string({ unit: fc.constantFrom(...slugChars), maxLength: 30 });
     const validish = fc
       .tuple(
-        fc.string({ unit: fc.constantFrom(...'abcXYZ019-'),  minLength: 0, maxLength: 42 }),
-        fc.string({ unit: fc.constantFrom(...'abcXYZ019-._'),  minLength: 0, maxLength: 104 }),
+        fc.string({ unit: fc.constantFrom(...'abcXYZ019-'), minLength: 0, maxLength: 42 }),
+        fc.string({ unit: fc.constantFrom(...'abcXYZ019-._'), minLength: 0, maxLength: 104 }),
         fc.constantFrom('', ' ', '\t', '  \n'),
         fc.constantFrom('', ' ', '\n'),
       )
@@ -263,6 +263,54 @@ describe('issue labels', () => {
     for (const bad of [undefined, null, 'bug', 7, { name: 'bug' }]) expect(await labelsFrom(bad)).toEqual([]);
     const result = await fetchOpenIssues(SLUG, fakeFetch(() => fakeResponse(200, [issue(1, 'One'), issue(2, 'Two')])));
     expect(result.issues.map((i) => i.labels)).toEqual([[], []]);
+  });
+  it('keeps an agent: label with a 40-character suffix whole', async () => {
+    const name = `agent:${'p'.repeat(40)}`;
+    expect(name.length).toBeGreaterThan(LABEL_LENGTH_MAX);
+    expect(await labelsFrom([{ name }])).toEqual([name]);
+  });
+  it('keeps an 11th agent: label among other labels, and still cuts and caps the others', async () => {
+    const agents = Array.from({ length: 11 }, (_, i) => ({ name: `agent:a${i}` }));
+    const others = Array.from({ length: LABEL_MAX + 3 }, (_, i) => ({ name: `o${i}${'z'.repeat(LABEL_LENGTH_MAX)}` }));
+    const labels = await labelsFrom([...others.slice(0, 2), ...agents, ...others.slice(2)]);
+    expect(labels.filter((n) => n.startsWith('agent:'))).toEqual(agents.map((a) => a.name));
+    const kept = labels.filter((n) => !n.startsWith('agent:'));
+    expect(kept).toHaveLength(LABEL_MAX);
+    for (const n of kept) expect(n.length).toBeLessThanOrEqual(LABEL_LENGTH_MAX);
+  });
+  // Feature: ghostcrew-github-assign, Property 4
+  it('Property 4: agent: labels are never cut or capped, other labels still are', async () => {
+    const alnum = 'abcXYZ019-_';
+    const agentArb = fc
+      .string({ unit: fc.constantFrom(...alnum), minLength: 1, maxLength: 80 })
+      .map((s) => ({ name: `agent:${s}`, agent: true }));
+    const otherArb = fc
+      .string({ unit: fc.constantFrom(...alnum), minLength: 1, maxLength: 60 })
+      .map((s) => ({ name: `o${s}`, agent: false }));
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(agentArb, { maxLength: 15 }),
+        fc.array(otherArb, { maxLength: LABEL_MAX + 5 }),
+        fc.infiniteStream(fc.boolean()),
+        async (agents, others, coin) => {
+          // Interleave the two lists, keeping the order inside each list.
+          const raw = [];
+          let a = 0;
+          let o = 0;
+          const flips = coin[Symbol.iterator]();
+          while (a < agents.length || o < others.length) {
+            const takeAgent = o >= others.length || (a < agents.length && flips.next().value);
+            raw.push(takeAgent ? agents[a++] : others[o++]);
+          }
+          const labels = await labelsFrom(raw.map((r) => ({ name: r.name })));
+          expect(labels.filter((n) => n.startsWith('agent:'))).toEqual(agents.map((x) => x.name));
+          expect(labels.filter((n) => !n.startsWith('agent:'))).toEqual(
+            others.map((x) => x.name.slice(0, LABEL_LENGTH_MAX)).slice(0, LABEL_MAX),
+          );
+        },
+      ),
+      { numRuns: 100 },
+    );
   });
   // Feature: ghostcrew-strengths, Property 12
   it('Property 12: labels follow the trim, cut, drop and cap rules for any shape', async () => {
