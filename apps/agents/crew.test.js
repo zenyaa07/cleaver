@@ -2,6 +2,7 @@
 // Validates: Requirements 15.1, 15.2
 
 import { describe, it, expect } from 'vitest';
+import fc from 'fast-check';
 import {
   TASKS,
   AGENTS,
@@ -26,6 +27,7 @@ import {
   setAgentCount,
   isEdited,
   validateCrewData,
+  issuesToCrewData,
 } from './crew.js';
 
 const sample = () => createCrewData();
@@ -301,5 +303,83 @@ describe('no mutation of the argument', () => {
       expect(next.hours).not.toBe(crew.hours);
       next.hours.forEach((row, i) => expect(row).not.toBe(crew.hours[i]));
     }
+  });
+});
+
+describe('issuesToCrewData', () => {
+  // Same-width numbers keep the "#<number>" prefix distinct after whitespace is squashed.
+  const issuesArb = fc
+    .uniqueArray(fc.integer({ min: 10000, max: 99999 }), { minLength: 2, maxLength: 12 })
+    .chain((numbers) =>
+      fc
+        .array(fc.string({ unit: 'binary', maxLength: 80 }), {
+          minLength: numbers.length,
+          maxLength: numbers.length,
+        })
+        .map((titles) => numbers.map((number, i) => ({ number, title: titles[i] }))),
+    );
+  const crewArb = fc
+    .tuple(
+      fc.array(
+        fc.string({ minLength: 1, maxLength: 12 }).filter((s) => s.trim() !== ''),
+        { minLength: 2, maxLength: 4 },
+      ),
+      fc.integer({ min: 2, max: 12 }),
+    )
+    .map(([agents, taskCount]) => ({
+      tasks: Array.from({ length: taskCount }, (_, i) => `T${i + 1}`),
+      agents,
+      hours: agents.map(() => Array(taskCount).fill(3)),
+    }));
+
+  // Feature: ghostcrew-import-share, Property 5
+  // **Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5, 16.5**
+  it('is a total, shape-preserving, valid transform', () => {
+    fc.assert(
+      fc.property(issuesArb, crewArb, (issues, crew) => {
+        const issuesBefore = JSON.parse(JSON.stringify(issues));
+        const crewBefore = JSON.parse(JSON.stringify(crew));
+        const out = issuesToCrewData(issues, crew);
+
+        expect(out.tasks).toHaveLength(issues.length);
+        for (const name of out.tasks) expect(name.length).toBeLessThanOrEqual(40);
+        expect(out.agents).toEqual(crew.agents);
+        expect(out.hours).toHaveLength(crew.agents.length);
+        for (const row of out.hours) {
+          expect(row).toHaveLength(issues.length);
+          for (const cell of row) expect(cell).toBe(DEFAULT_HOUR);
+        }
+        expect(validateCrewData(out).valid).toBe(true);
+        expect(issues).toEqual(issuesBefore);
+        expect(crew).toEqual(crewBefore);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  const two = (title) => [
+    { number: 1, title },
+    { number: 2, title: 'Other' },
+  ];
+
+  it('keeps a name of exactly 40 characters whole', () => {
+    const title = 'x'.repeat(37); // "#1 " + 37 = 40
+    const out = issuesToCrewData(two(title), sample());
+    expect(out.tasks[0]).toBe(`#1 ${title}`);
+    expect(out.tasks[0]).toHaveLength(40);
+  });
+
+  it('cuts a 41-character name to 40', () => {
+    const title = 'x'.repeat(38); // "#1 " + 38 = 41
+    const out = issuesToCrewData(two(title), sample());
+    expect(out.tasks[0]).toBe(`#1 ${'x'.repeat(37)}`);
+    expect(out.tasks[0]).toHaveLength(40);
+  });
+
+  it('keeps a non-default agent list', () => {
+    const crew = { tasks: ['a', 'b'], agents: ['Ann', 'Bo'], hours: [[1, 1], [1, 1]] };
+    const out = issuesToCrewData(two('Fix'), crew);
+    expect(out.agents).toEqual(['Ann', 'Bo']);
+    expect(out.hours).toEqual([[DEFAULT_HOUR, DEFAULT_HOUR], [DEFAULT_HOUR, DEFAULT_HOUR]]);
   });
 });

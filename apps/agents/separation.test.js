@@ -14,7 +14,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
 const DIR = fileURLToPath(new URL('.', import.meta.url));
-const PURE = ['state.js', 'data.js', 'ghosts.js', 'crew.js', 'format.js']; // must exist
+const PURE = ['state.js', 'data.js', 'ghosts.js', 'crew.js', 'format.js', 'share.js']; // must exist
+const IO_MODULES = ['github.js', 'link.js'];
+const IO_BANNED = ['document', 'window', 'addEventListener', 'innerHTML', 'localStorage'];
+const SHARE_BANNED = ['fetch', 'history', 'navigator', 'location'];
+const CHECKED_FOR_EVAL = ['share.js', 'github.js', 'link.js', 'events.js', 'app.js', 'state.js', 'data.js'];
 const OPTIONAL_PURE = []; // skipped until the file exists
 const APP_MAX_LINES = 60;
 const BANNED = ['document', 'window', 'localStorage', 'requestAnimationFrame', 'addEventListener', 'matchMedia'];
@@ -44,7 +48,7 @@ describe('pure modules touch no browser API', () => {
   }
 });
 
-const RENDER = ['render.js', 'render-util.js', 'render-table.js', 'render-focus.js', 'render-result.js'];
+const RENDER = ['render.js', 'render-util.js', 'render-table.js', 'render-share.js', 'render-focus.js', 'render-result.js'];
 
 describe('render modules', () => {
   for (const f of RENDER) {
@@ -84,4 +88,42 @@ describe('nothing imports app.js', () => {
       .filter((f) => importsOf(code(f)).some((p) => /(^|\/)app(\.js)?$/.test(p)));
     expect(offenders).toEqual([]);
   });
+});
+
+describe('share.js stays free of network and navigation APIs', () => {
+  for (const word of SHARE_BANNED) {
+    it(`share.js does not mention ${word}`, () => {
+      expect(code('share.js')).not.toMatch(new RegExp(`\\b${word}\\b`));
+    });
+  }
+});
+
+describe('IO modules', () => {
+  for (const f of IO_MODULES) {
+    it(`${f} exists, imports in plain Node, has no DOM or storage API`, async () => {
+      expect(has(f), `${f} must exist`).toBe(true);
+      await import(pathToFileURL(join(DIR, f)).href);
+      const src = code(f);
+      for (const word of IO_BANNED) expect(src, `${f} mentions ${word}`).not.toMatch(new RegExp(`\\b${word}\\b`));
+    });
+    it(`${f} has no top-level let or state object`, () => {
+      const src = code(f);
+      expect(src).not.toMatch(/^let\s/m);
+      expect(src).not.toMatch(/^(?:export\s+)?const\s+\w+\s*=\s*(?:\{|\[|new\s|Object\.|Array\.)/m);
+    });
+  }
+  it('github.js does not reference the global fetch (fetchFn is allowed)', () => {
+    expect(code('github.js')).not.toMatch(/\bfetch\b/);
+  });
+});
+
+describe('no dynamic code or innerHTML in the share and import sources', () => {
+  for (const f of CHECKED_FOR_EVAL) {
+    it(`${f} uses no eval, new Function or innerHTML`, () => {
+      const src = code(f);
+      expect(src).not.toMatch(/\beval\s*\(/);
+      expect(src).not.toMatch(/\bnew\s+Function\b/);
+      expect(src).not.toMatch(/\binnerHTML\b/);
+    });
+  }
 });

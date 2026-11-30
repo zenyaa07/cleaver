@@ -3,6 +3,18 @@
 import { kit, ui, hoursFor, PICK_MS } from './state.js';
 import { $, el } from './render-util.js';
 
+// Import form and share link controls live in render-share.js; re-exported here so callers have one render entry.
+export {
+  renderImportAndShare,
+  renderImportForm,
+  setImportLoading,
+  setImportMessage,
+  renderCopyLinkControls,
+  setCopyLinkEnabled,
+  showLinkField,
+  hideLinkField,
+} from './render-share.js';
+
 // Replaces the columns (and the result headline) with the alert message and logs the error.
 export function showKitError(error) {
   console.error('Kit call failed', error);

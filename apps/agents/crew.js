@@ -143,6 +143,30 @@ export function isEdited(crew) {
   });
 }
 
+const ISSUE_NAME_MAX = 40;
+
+// "#<number> <title>" cut to ISSUE_NAME_MAX UTF-16 units, never ending on half a surrogate pair.
+function issueTaskName(issue) {
+  let name = `#${issue.number} ${String(issue.title).trim()}`.slice(0, ISSUE_NAME_MAX);
+  if (/[\uD800-\uDBFF]$/.test(name)) name = name.slice(0, -1);
+  return name.trimEnd();
+}
+
+/**
+ * Build a new crew with one task per issue. Agent names are copied from crew,
+ * every hour cell is DEFAULT_HOUR. Does not change its arguments.
+ * @param {{ number: number, title: string }[]} issues
+ * @param {CrewData} crew
+ */
+export function issuesToCrewData(issues, crew) {
+  const tasks = issues.map(issueTaskName);
+  return {
+    tasks,
+    agents: crew.agents.slice(),
+    hours: crew.agents.map(() => tasks.map(() => DEFAULT_HOUR)),
+  };
+}
+
 function isValidHour(value) {
   return (
     typeof value === 'number' &&

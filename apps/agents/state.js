@@ -15,6 +15,7 @@ export const kit = {};
 // `crew` is the editable { tasks, agents, hours }; buildState() reads it.
 export const ui = {
   importFailed: false,
+  importing: false, // true while an import request is in flight; written only by events.js
   crew: createCrewData(),
   currentState: null,
   lastPickText: '',

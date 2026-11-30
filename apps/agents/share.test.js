@@ -1,0 +1,187 @@
+// Tests for share.js (Share_Codec). No DOM, no Kit.
+// Validates: Requirements 11.1, 11.2, 11.7, 16.1
+
+import { describe, it, expect } from 'vitest';
+import fc from 'fast-check';
+import { encodeCrewData, decodeCrewData } from './share.js';
+import { HASH_MAX_LENGTH, TASK_MAX, AGENT_MAX } from './data.js';
+
+// Name pieces: ASCII, accents, CJK, astral characters, spaces and URL-reserved characters.
+const namePiece = fc.constantFrom(
+  'a', 'Z', '7', 'é', 'ñ', '漢', 'ж', '😀', '🧑‍🍳', '\u{1F9E8}', ' ', '&', '#', '?', '/', '%', '=', '"', '\\',
+);
+const nameArb = fc
+  .array(namePiece, { minLength: 1, maxLength: 12 })
+  .map((parts) => parts.join(''));
+
+const hourArb = fc.integer({ min: 0, max: 990 }).map((n) => n / 10);
+
+const crewArb = fc
+  .record({
+    taskCount: fc.integer({ min: 2, max: 12 }),
+    agentCount: fc.integer({ min: 2, max: 4 }),
+  })
+  .chain(({ taskCount, agentCount }) =>
+    fc.record({
+      tasks: fc.array(nameArb, { minLength: taskCount, maxLength: taskCount }),
+      agents: fc.array(nameArb, { minLength: agentCount, maxLength: agentCount }),
+      hours: fc.array(fc.array(hourArb, { minLength: taskCount, maxLength: taskCount }), {
+        minLength: agentCount,
+        maxLength: agentCount,
+      }),
+    }),
+  );
+
+describe('Share_Codec round trip', () => {
+  // Feature: ghostcrew-import-share, Property 1
+  it('decode(encode(crew)) deeply equals crew, and the hash is URL-safe', () => {
+    fc.assert(
+      fc.property(crewArb, (crew) => {
+        const hash = encodeCrewData(crew);
+        expect(hash).toMatch(/^[A-Za-z0-9_-]*$/);
+        expect(decodeCrewData(hash)).toEqual(crew);
+      }),
+      { numRuns: 100 },
+    );
+  });
+});
+
+// Builds a Share_Hash from any payload, bypassing the encoder, so tests can craft bad input.
+const hashOf = (payload) => Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+const GOOD = { v: 1, t: ['a', 'b'], a: ['x', 'y'], h: [[1, 2], [3, 4]] };
+const B64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'.split('');
+
+const nonStringArb = fc.oneof(
+  fc.integer(),
+  fc.double(),
+  fc.boolean(),
+  fc.constant(null),
+  fc.constant(undefined),
+  fc.array(fc.string()),
+  fc.dictionary(fc.string(), fc.string()),
+);
+
+const oversizeArb = fc
+  .array(fc.constantFrom(...B64_ALPHABET), {
+    minLength: HASH_MAX_LENGTH + 1,
+    maxLength: HASH_MAX_LENGTH + 100,
+  })
+  .map((chars) => chars.join(''));
+
+const changedCharArb = fc
+  .tuple(crewArb, fc.nat(), fc.nat(B64_ALPHABET.length - 1))
+  .map(([crew, pos, pick]) => {
+    const hash = encodeCrewData(crew);
+    const i = pos % hash.length;
+    const other = B64_ALPHABET.filter((c) => c !== hash[i])[pick % (B64_ALPHABET.length - 1)];
+    return { crew, tampered: hash.slice(0, i) + other + hash.slice(i + 1) };
+  });
+
+describe('Share_Codec invalid, tampered and oversize input', () => {
+  // Feature: ghostcrew-import-share, Property 2
+  // Validates: Requirements 11.3, 11.4, 11.5, 11.6, 16.2
+  it('decode never throws and returns null for non-string input', () => {
+    fc.assert(fc.property(nonStringArb, (v) => { expect(decodeCrewData(v)).toBeNull(); }), { numRuns: 100 });
+  });
+
+  it('returns null for empty and random strings', () => {
+    expect(decodeCrewData('')).toBeNull();
+    fc.assert(fc.property(fc.string(), (s) => { expect(decodeCrewData(s)).toBeNull(); }), { numRuns: 100 });
+  });
+
+  it('returns null for valid hashes truncated at any point', () => {
+    fc.assert(
+      fc.property(crewArb, fc.nat(), (crew, n) => {
+        const hash = encodeCrewData(crew);
+        expect(decodeCrewData(hash.slice(0, n % hash.length))).toBeNull();
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it('returns null or a different, shape-valid crew when one character changes', () => {
+    fc.assert(
+      fc.property(changedCharArb, ({ crew, tampered }) => {
+        const out = decodeCrewData(tampered);
+        if (out === null) return;
+        // A changed name character can still be a valid shape. Skip it after checking the shape fully holds.
+        expect(out).not.toEqual(crew);
+        expect(out.tasks.every((s) => typeof s === 'string')).toBe(true);
+        expect(out.agents.every((s) => typeof s === 'string')).toBe(true);
+        expect(out.hours).toHaveLength(out.agents.length);
+        for (const row of out.hours) {
+          expect(row).toHaveLength(out.tasks.length);
+          expect(row.every((n) => typeof n === 'number')).toBe(true);
+        }
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it('returns null for strings longer than HASH_MAX_LENGTH', () => {
+    fc.assert(fc.property(oversizeArb, (s) => { expect(decodeCrewData(s)).toBeNull(); }), { numRuns: 100 });
+  });
+
+  it('sanity: the hand-built GOOD payload decodes', () => {
+    expect(decodeCrewData(hashOf(GOOD))).toEqual({ tasks: GOOD.t, agents: GOOD.a, hours: GOOD.h });
+  });
+
+  it('returns null when one flipped character breaks the JSON', () => {
+    const hash = encodeCrewData({ tasks: ['a', 'b'], agents: ['x', 'y'], hours: [[1, 2], [3, 4]] });
+    expect(decodeCrewData('A' + hash.slice(1))).toBeNull();
+  });
+
+  it('returns null for a truncated string', () => {
+    const hash = hashOf(GOOD);
+    expect(decodeCrewData(hash.slice(0, hash.length - 5))).toBeNull();
+  });
+
+  it('returns null for a wrong version number', () => {
+    expect(decodeCrewData(hashOf({ ...GOOD, v: 2 }))).toBeNull();
+  });
+
+  it('returns null for valid JSON with a string hour', () => {
+    expect(decodeCrewData(hashOf({ ...GOOD, h: [['1', 2], [3, 4]] }))).toBeNull();
+  });
+
+  it('returns null for a row with the wrong length', () => {
+    expect(decodeCrewData(hashOf({ ...GOOD, h: [[1], [3, 4]] }))).toBeNull();
+  });
+
+  it('returns null for HASH_MAX_LENGTH + 1 characters of valid base64url', () => {
+    expect(decodeCrewData('A'.repeat(HASH_MAX_LENGTH + 1))).toBeNull();
+  });
+});
+
+// Names of exactly 40 UTF-16 code units, mixing ASCII, accents, CJK and astral characters.
+const LONG_NAME_LENGTH = 40;
+const longNameArb = fc
+  .array(fc.constantFrom('a', 'é', '漢', '😀', '\u{1F9E8}'), { minLength: 20, maxLength: 40 })
+  .map((parts) => {
+    let out = '';
+    for (const p of parts) if (out.length + p.length <= LONG_NAME_LENGTH) out += p;
+    return out.padEnd(LONG_NAME_LENGTH, '漢');
+  });
+
+const worstCaseCrewArb = fc.record({
+  tasks: fc.array(longNameArb, { minLength: TASK_MAX, maxLength: TASK_MAX }),
+  agents: fc.array(longNameArb, { minLength: AGENT_MAX, maxLength: AGENT_MAX }),
+  hours: fc.array(fc.array(hourArb, { minLength: TASK_MAX, maxLength: TASK_MAX }), {
+    minLength: AGENT_MAX,
+    maxLength: AGENT_MAX,
+  }),
+});
+
+describe('Share_Codec worst-case length', () => {
+  // Feature: ghostcrew-import-share, Property 3
+  // Validates: Requirements 11.9
+  it('a maximum-size crew with 40-character names stays within HASH_MAX_LENGTH', () => {
+    fc.assert(
+      fc.property(worstCaseCrewArb, (crew) => {
+        for (const n of [...crew.tasks, ...crew.agents]) expect(n.length).toBe(LONG_NAME_LENGTH);
+        expect(encodeCrewData(crew).length).toBeLessThanOrEqual(HASH_MAX_LENGTH);
+      }),
+      { numRuns: 100 },
+    );
+  });
+});

@@ -13,7 +13,18 @@ import {
   renderNaive,
   showKitError,
 } from './render.js';
-import { renderHoursTable, renderAgentCountControl, setGuidanceText } from './render-table.js';
+import {
+  renderHoursTable,
+  renderAgentCountControl,
+  setGuidanceText,
+} from './render-table.js';
+import {
+  setImportLoading,
+  setImportMessage,
+  setCopyLinkEnabled,
+  showLinkField,
+  hideLinkField,
+} from './render-share.js';
 import {
   formatHeadline,
   showHeadline,
@@ -25,8 +36,11 @@ import {
 } from './render-result.js';
 import { captureFieldFocus, restoreFieldFocus, focusAfterRemove, focusAfterAdd } from './render-focus.js';
 import { costRowLines, costRowAnnouncement } from './format.js';
-import { validateCrewData, isEdited } from './crew.js';
-import { REASON_DEAL_DISABLED } from './data.js';
+import { validateCrewData, isEdited, issuesToCrewData } from './crew.js';
+import { REASON_DEAL_DISABLED, IMPORT_REASON_MESSAGES, MSG_IMPORT_SUCCESS, MSG_LINK_COPIED } from './data.js';
+import { fetchOpenIssues } from './github.js';
+import { encodeCrewData } from './share.js';
+import { writeShareHash, copyCurrentUrl } from './link.js';
 import {
   setTaskName,
   setAgentName,
@@ -215,6 +229,7 @@ function onCrewChanged(next) {
   refreshState(validation);
   setControls({ deal: validation.valid, skip: false, replay: false });
   setDealEnabled(validation.valid, REASON_DEAL_DISABLED);
+  setCopyLinkEnabled(validation.valid, REASON_DEAL_DISABLED);
 }
 
 // Finite numbers become numbers; anything else (empty, "abc", "1e999") stays as typed.
@@ -261,7 +276,62 @@ function onCrewClick(event) {
   }
 }
 
+// ---------- Import and share ----------
+
+function shownImportMessage(text) {
+  setImportMessage(text);
+  announce(text);
+}
+
+// `deps` lets tests inject fakes; the defaults are the real browser pieces.
+export async function onImportSubmit(event, deps = {}) {
+  const { fetchFn = (...args) => globalThis.fetch(...args), readSlug = () => $('import-repo')?.value ?? '' } = deps;
+  event?.preventDefault?.();
+  if (ui.importing) return;
+  setImportMessage('');
+  ui.importing = true;
+  setImportLoading(true);
+  try {
+    const result = await fetchOpenIssues(readSlug(), fetchFn);
+    if (result.ok) {
+      onCrewChanged(issuesToCrewData(result.issues, ui.crew));
+      shownImportMessage(MSG_IMPORT_SUCCESS.replace('{n}', String(result.issues.length)));
+    } else {
+      shownImportMessage(IMPORT_REASON_MESSAGES[result.reason] ?? IMPORT_REASON_MESSAGES.network);
+    }
+  } finally {
+    ui.importing = false;
+    setImportLoading(false);
+  }
+}
+
+export async function onCopyLink(deps = {}) {
+  const { writeHash = writeShareHash, copyUrl = copyCurrentUrl, getHref = () => location.href } = deps;
+  if (!validateCrewData(ui.crew).valid) return;
+  writeHash(encodeCrewData(ui.crew));
+  const copied = await copyUrl();
+  if (copied) {
+    hideLinkField();
+    announce(MSG_LINK_COPIED);
+  } else {
+    const wrap = showLinkField(getHref());
+    const input = wrap?.querySelector?.('input');
+    input?.focus?.();
+    input?.select?.();
+  }
+}
+
+function onCopyLinkClick(event) {
+  const button = event.target.closest?.('#copy-link-btn');
+  if (!button || button.disabled) return;
+  onCopyLink();
+}
+
 export function bindEvents() {
+  document.addEventListener('submit', (event) => {
+    if (event.target?.id === 'import-form') onImportSubmit(event);
+  });
+  document.addEventListener('click', onCopyLinkClick);
   document.addEventListener('input', onFieldEdit);
   document.addEventListener('change', onFieldEdit);
   document.addEventListener('click', onCrewClick);

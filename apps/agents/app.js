@@ -1,6 +1,7 @@
 // Agents app entry. Wires state, render and events; all splits come from /kit via state.js.
 import { loadKit, buildState, ui, NOT_FINISHED_HEADLINE } from './state.js';
-import { createCrewData, isEdited } from './crew.js';
+import { createCrewData, validateCrewData } from './crew.js';
+import { decodeCrewData } from './share.js';
 import { renderNaive, renderRight, showKitError } from './render.js';
 import { renderHoursTable, renderAgentCountControl, setGuidanceText } from './render-table.js';
 import { setDealEnabled, showHeadline } from './render-result.js';
@@ -8,10 +9,12 @@ import { bindEvents } from './events.js';
 
 function start(kitError) {
   if (kitError) return showKitError(kitError); // a failed kit import shows the fallback message (R15.1)
-  ui.crew = createCrewData(); // boot on the Sample (R1.1, R1.2)
+  const shared = decodeCrewData(location.hash.slice(1)); // the only hash read (R10.6)
+  const useShared = shared !== null && validateCrewData(shared).valid; // else the Sample, silently (R10.4, R10.5)
+  ui.crew = useShared ? shared : createCrewData();
   renderHoursTable(ui.crew);
   renderAgentCountControl(ui.crew.agents.length);
-  setGuidanceText(isEdited(ui.crew));
+  setGuidanceText(useShared); // edited wording only for a shared table (R10.2)
   const built = buildState();
   if (!built.ok) return showKitError(built.error);
   ui.currentState = built.value;

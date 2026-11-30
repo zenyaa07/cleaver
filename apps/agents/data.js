@@ -63,3 +63,33 @@ export const TABLE_CAPTION_SAMPLE =
 export const TABLE_CAPTION_EDITED = 'Your estimates of hours each agent needs for each task.';
 export const HOURS_LABEL_SAMPLE = 'Simulated estimates';
 export const HOURS_LABEL_EDITED = 'Your estimates';
+
+// Share link limit. Longest accepted hash fragment, checked before any decoding.
+export const HASH_MAX_LENGTH = 4000;
+
+// Import form text.
+export const IMPORT_LABEL = 'GitHub repo';
+export const IMPORT_PLACEHOLDER = 'owner/repo';
+export const IMPORT_BUTTON = 'Import issues';
+export const IMPORT_BUTTON_LOADING = 'Importing...';
+
+// Import messages. MSG_IMPORT_SUCCESS is a template: {n} is replaced by a local count.
+export const MSG_IMPORT_INVALID = 'Use owner/repo.';
+export const MSG_IMPORT_NOT_FOUND = 'Repo not found or private.';
+export const MSG_IMPORT_RATE_LIMIT = 'GitHub limit reached. Try again in a few minutes.';
+export const MSG_IMPORT_NETWORK = 'Could not reach GitHub.';
+export const MSG_IMPORT_TOO_FEW = 'Need at least 2 open issues.';
+export const MSG_IMPORT_SUCCESS = 'Imported {n} issues. Adjust the hours, then deal.';
+
+// Import failure reason to message. Copy link disabled reason reuses REASON_DEAL_DISABLED.
+export const IMPORT_REASON_MESSAGES = {
+  invalid: MSG_IMPORT_INVALID,
+  not_found: MSG_IMPORT_NOT_FOUND,
+  rate_limit: MSG_IMPORT_RATE_LIMIT,
+  network: MSG_IMPORT_NETWORK,
+  too_few: MSG_IMPORT_TOO_FEW,
+};
+
+// Share link text.
+export const COPY_LINK_BUTTON = 'Copy link';
+export const MSG_LINK_COPIED = 'Link copied.';

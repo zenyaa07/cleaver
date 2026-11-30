@@ -1,11 +1,19 @@
 // render.js tests (task 8.7). No DOM library is installed in this repo, so a small stand-in for the few
 // document features render.js uses is defined below. Fairness figures come from Kit calls, never from here.
 import { describe, it, expect, beforeEach } from 'vitest';
+import fc from 'fast-check';
 import { naiveSplit, roundRobin, totalCost, compareSlowest } from '../../kit/fair.js';
-import { createCrewData, setTaskName, setHour, setAgentName, addTask, removeTask, validateCrewData } from './crew.js';
+import { createCrewData, setTaskName, setHour, setAgentName, addTask, removeTask, setAgentCount, validateCrewData } from './crew.js';
 import { costRowLines } from './format.js';
-import { TASK_MAX, TASK_MIN, REASON_TASK_LIMIT, REASON_TASK_MINIMUM, MSG_NAME_EMPTY, MSG_HOUR_INVALID } from './data.js';
-import { renderHoursTable, renderTaskControls } from './render-table.js';
+import { TASK_MAX, TASK_MIN, REASON_TASK_LIMIT, REASON_TASK_MINIMUM, MSG_NAME_EMPTY, MSG_HOUR_INVALID,
+  REASON_DEAL_DISABLED, IMPORT_LABEL, IMPORT_PLACEHOLDER, IMPORT_BUTTON, IMPORT_BUTTON_LOADING, COPY_LINK_BUTTON } from './data.js';
+import {
+  renderHoursTable, renderTaskControls,
+} from './render-table.js';
+import {
+  renderImportForm, setImportLoading, setImportMessage,
+  renderCopyLinkControls, setCopyLinkEnabled, showLinkField, hideLinkField,
+} from './render-share.js';
 import { renderCostRow, clearCostRow } from './render-result.js';
 
 // ---------- Minimal DOM stand-in ----------
@@ -58,6 +66,13 @@ class FakeElement {
   walk() {
     return [this, ...this.children.flatMap((child) => child.walk())];
   }
+  // Only what render-table.js uses: ".class" or a tag name, descendants only.
+  querySelector(selector) {
+    const match = selector.startsWith('.')
+      ? (n) => n.className.split(' ').includes(selector.slice(1))
+      : (n) => n.tagName === selector.toUpperCase();
+    return this.walk().slice(1).find(match) ?? null;
+  }
   all(predicate) {
     return this.walk().filter(predicate);
   }
@@ -72,6 +87,7 @@ function installDom() {
     ['tbody', 'hours-body'],
     ['div', 'task-controls'],
     ['div', 'headline-block'],
+    ['section', 'hours'],
   ]) {
     const node = new FakeElement(tag);
     node.id = id;
@@ -216,5 +232,119 @@ describe('task count limits (R4.3)', () => {
     expect(byId('task-controls-reason').hidden).toBe(true);
     renderTaskControls(TASK_MAX);
     expect(addButton().disabled).toBe(true);
+  });
+});
+
+// ---------- Import form and share link ----------
+
+describe('import form (R1.2, R1.3, 8.8)', () => {
+  const field = () => byId('import-repo');
+
+  it('has a label tied to the input, the placeholder and the button text', () => {
+    renderImportForm();
+    const label = byId('import-form').all((n) => n.tagName === 'LABEL')[0];
+    expect(label.textContent).toBe(IMPORT_LABEL);
+    expect(label.htmlFor).toBe(field().id);
+    expect(field().placeholder).toBe(IMPORT_PLACEHOLDER);
+    expect(byId('import-btn').textContent).toBe(IMPORT_BUTTON);
+  });
+
+  it('is reused, not duplicated, by a second call', () => {
+    renderImportForm();
+    renderImportForm();
+    expect(body.all((n) => n.id === 'import-form')).toHaveLength(1);
+  });
+
+  it('setImportLoading disables the button and shows Importing..., then restores it', () => {
+    renderImportForm();
+    setImportLoading(true);
+    expect(byId('import-btn').disabled).toBe(true);
+    expect(byId('import-btn').textContent).toBe(IMPORT_BUTTON_LOADING);
+    expect(IMPORT_BUTTON_LOADING).toBe('Importing...');
+    expect(byId('import-btn').getAttribute('aria-busy')).toBe('true');
+    setImportLoading(false);
+    expect(byId('import-btn').disabled).toBe(false);
+    expect(byId('import-btn').textContent).toBe(IMPORT_BUTTON);
+    expect(byId('import-btn').getAttribute('aria-busy')).toBeNull();
+  });
+
+  it('setImportMessage shows text and an empty string hides it', () => {
+    renderImportForm();
+    expect(byId('import-message').hidden).toBe(true);
+    setImportMessage('Something happened.');
+    expect(byId('import-message').textContent).toBe('Something happened.');
+    expect(byId('import-message').hidden).toBe(false);
+    setImportMessage('');
+    expect(byId('import-message').textContent).toBe('');
+    expect(byId('import-message').hidden).toBe(true);
+  });
+});
+
+describe('share link controls (R7.1, 7.3, 9.1, 9.3)', () => {
+  it('Copy link button carries the label and action', () => {
+    renderCopyLinkControls();
+    expect(byId('copy-link-btn').textContent).toBe(COPY_LINK_BUTTON);
+    expect(byId('copy-link-btn').dataset.action).toBe('copy-link');
+  });
+
+  it('showLinkField fills a labelled field, and hideLinkField hides and clears it', () => {
+    renderCopyLinkControls();
+    const url = 'https://example.com/apps/agents/?crew=abc';
+    showLinkField(url);
+    const input = byId('link-field');
+    expect(input.value).toBe(url);
+    expect(input.readOnly).toBe(true);
+    const label = byId('link-field-wrap').all((n) => n.tagName === 'LABEL')[0];
+    expect(label.htmlFor).toBe('link-field');
+    expect(label.textContent.length).toBeGreaterThan(0);
+    expect(byId('link-field-wrap').hidden).toBe(false);
+    hideLinkField();
+    expect(byId('link-field-wrap').hidden).toBe(true);
+    expect(input.value).toBe('');
+  });
+});
+
+// Feature: ghostcrew-import-share, Property 7
+describe('Property 7: Copy link availability tracks validateCrewData', () => {
+  const opArb = fc.oneof(
+    fc.record({ op: fc.constant('name'), t: fc.nat(11), v: fc.oneof(fc.string({ maxLength: 8 }), fc.constant(''), fc.constant('  ')) }),
+    fc.record({ op: fc.constant('hour'), a: fc.nat(3), t: fc.nat(11), v: fc.oneof(fc.double({ min: -5, max: 30, noNaN: true }), fc.constantFrom('', 'abc', '0', '2.5')) }),
+    fc.record({ op: fc.constant('add') }),
+    fc.record({ op: fc.constant('remove'), t: fc.nat(11) }),
+    fc.record({ op: fc.constant('agents'), n: fc.integer({ min: 0, max: 6 }) }),
+  );
+  const apply = (crew, o) => {
+    switch (o.op) {
+      case 'name': return setTaskName(crew, o.t % crew.tasks.length, o.v);
+      case 'hour': return setHour(crew, o.a % crew.agents.length, o.t % crew.tasks.length, o.v);
+      case 'add': return addTask(crew);
+      case 'remove': return removeTask(crew, o.t % crew.tasks.length);
+      default: return setAgentCount(crew, o.n);
+    }
+  };
+
+  // **Validates: Requirements 7.1, 7.3, 9.1, 9.3**
+  it('button is enabled exactly when the crew is valid, and the reason is the Deal reason', () => {
+    fc.assert(
+      fc.property(fc.array(opArb, { maxLength: 12 }), (ops) => {
+        installDom();
+        const crew = ops.reduce(apply, createCrewData());
+        const { valid } = validateCrewData(crew);
+        rendered(crew);
+        setCopyLinkEnabled(valid, REASON_DEAL_DISABLED);
+        const button = byId('copy-link-btn');
+        const note = byId('copy-link-reason');
+        expect(button.disabled).toBe(!valid);
+        if (valid) {
+          expect(note.hidden).toBe(true);
+          expect(button.getAttribute('aria-describedby')).toBeNull();
+        } else {
+          expect(note.textContent).toBe(REASON_DEAL_DISABLED);
+          expect(note.hidden).toBe(false);
+          expect(button.getAttribute('aria-describedby')).toBe('copy-link-reason');
+        }
+      }),
+      { numRuns: 100 },
+    );
   });
 });

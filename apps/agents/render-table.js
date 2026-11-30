@@ -1,4 +1,4 @@
-// Hours table, task controls, agent count control, field messages, guidance text. No listeners:
+// Hours table, task controls, agent count control, field messages, guidance text. Import form and share link live in render-share.js. No listeners:
 // clicks and edits are handled by delegated listeners in events.js.
 import { createCrewData, validateCrewData } from './crew.js';
 import {
@@ -21,6 +21,8 @@ import {
   HOURS_LABEL_EDITED,
 } from './data.js';
 import { $, el, ensure } from './render-util.js';
+
+import { renderImportAndShare } from './render-share.js';
 
 // An editable field. `data-kind` is task-name, agent-name or hour; the indexes let
 // one delegated listener in events.js find the field. aria-label is the accessible name.
@@ -107,6 +109,7 @@ export function renderHoursTable(crew = createCrewData(), validation = validateC
     body.append(tr);
   });
   renderTaskControls(crew.tasks.length);
+  renderImportAndShare();
 }
 
 // The "×" button of one task row. Disabled at the minimum; the reason is shown as text by renderTaskControls.
