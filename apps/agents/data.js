@@ -145,3 +145,14 @@ export const MSG_KIRO_TOO_LONG = 'That file is too long.';
 export const MSG_KIRO_TOO_FEW = 'Need at least 2 tasks.';
 export const MSG_KIRO_SUCCESS = 'Imported {n} tasks. Adjust the hours, then deal.';
 
+// ---------- Ghost coach strip ----------
+export const COACH_LINES = [
+  'Use the sample, or import your own tasks from GitHub or a Kiro tasks.md.',
+  "Set each agent's strength, then check the hours.",
+  'Deal the picks. Each agent takes turns picking a task.',
+  'Done. Copy the link to share this plan.',
+];
+export const COACH_HIDE_LABEL = 'Hide';
+export const COACH_HIDE_ARIA = 'Hide the ghost coach';
+export const COACH_REGION_LABEL = 'Ghost coach';
+export const COACH_ANNOUNCE_DELAY_MS = 1200; // lets a result or import message finish first

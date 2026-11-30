@@ -20,6 +20,8 @@ export const ui = {
   onlyUnfinished: true, // the Kiro form checkbox; written only by events-import.js
   crew: createCrewData(),
   currentState: null,
+  // Ghost coach flags; step only moves forward (see coach.js).
+  coach: { step: 1, imported: false, touched: false, reviewed: false, dealt: false, hidden: false },
   lastPickText: '',
   announceToken: 0,
   linkCopiedTimer: null,

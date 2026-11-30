@@ -1,0 +1,106 @@
+/* Ghost coach strip (Ghost Crew). Tokens only; motion is transform and opacity. */
+.ghost-coach {
+  --size-coach-dock: 96px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  max-width: var(--size-content-max);
+  margin-inline: auto;
+  padding: var(--space-xs) var(--space-md);
+  padding-bottom: calc(var(--space-xs) + env(safe-area-inset-bottom, 0px));
+  border-top: var(--size-border) solid var(--color-outline-variant);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background-color: var(--color-surface-container);
+  box-shadow: 0 -8px 18px -8px var(--color-shadow);
+}
+.ghost-coach[hidden] {
+  display: none;
+}
+/* Room under the last controls, only while the dock shows. */
+.page.has-coach-dock {
+  padding-bottom: calc(var(--space-section) + 96px + env(safe-area-inset-bottom, 0px));
+}
+/* A focused control scrolls clear of the dock. */
+:root:has(.has-coach-dock) {
+  scroll-padding-bottom: calc(96px + var(--space-lg) + env(safe-area-inset-bottom, 0px));
+}
+.ghost-coach-mascot {
+  flex: none;
+  width: calc(var(--size-ghost) * 0.6);
+  height: calc(var(--size-ghost) * 0.75);
+  transform-origin: 50% 100%;
+  animation: ghost-coach-bob 3.6s ease-in-out infinite;
+}
+.ghost-coach-mascot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ghost-coach-mascot.is-hopping {
+  animation: ghost-coach-hop var(--duration-slow) var(--ease-out), ghost-coach-bob 3.6s ease-in-out infinite;
+}
+.ghost-coach-text {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-label-md);
+  line-height: var(--line-height-label-md);
+  display: grid;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+.ghost-coach-layer {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.ghost-coach-layer.is-live {
+  opacity: 1;
+}
+.ghost-coach-hide {
+  flex: none;
+  min-height: var(--size-touch);
+  min-width: var(--size-touch);
+  padding: var(--space-xs) var(--space-sm);
+}
+@media (min-width: 768px) {
+  .ghost-coach-text {
+    font-size: var(--font-size-body-md);
+    line-height: var(--line-height-body-md);
+  }
+  .ghost-coach {
+    gap: var(--space-md);
+  }
+  .ghost-coach-hide {
+    padding-inline: var(--space-lg);
+  }
+}
+@keyframes ghost-coach-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 calc(var(--space-xs) * -1); }
+}
+@keyframes ghost-coach-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(calc(var(--space-sm) * -1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ghost-coach-mascot,
+  .ghost-coach-mascot.is-hopping {
+    animation: none;
+  }
+  .ghost-coach-layer {
+    transition: none;
+  }
+}
+.ghost-coach[data-reduced-motion="true"] .ghost-coach-mascot,
+.ghost-coach[data-reduced-motion="true"] .ghost-coach-layer {
+  animation: none;
+  transition: none;
+}

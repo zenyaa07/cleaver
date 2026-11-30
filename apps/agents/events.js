@@ -41,6 +41,7 @@ import { costRowLines, costRowAnnouncement } from './format.js';
 import { validateCrewData, isEdited } from './crew.js';
 import { issuesToCrewData } from './import-crew.js';
 import { bindImportEvents } from './events-import.js';
+import { bindCoachEvents } from './events-coach.js';
 import { renderImportControls } from './render-import.js';
 import { REASON_DEAL_DISABLED, IMPORT_REASON_MESSAGES, MSG_IMPORT_SUCCESS, MSG_LINK_COPIED, LINK_COPIED_VISIBLE_MS } from './data.js';
 import { fetchOpenIssues } from './github.js';
@@ -358,4 +359,5 @@ export function bindEvents() {
   $('replay-btn').addEventListener('click', replay);
   $('ef1-badges').addEventListener('click', toggleBadge);
   bindImportEvents(onCrewChanged, announce);
+  bindCoachEvents(announce);
 }
