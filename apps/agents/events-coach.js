@@ -1,23 +1,26 @@
 // Ghost coach events: watches the table, the Replay button and the Hide button, then moves the strip on.
 // `announce` is passed in, so this file does not import events.js. Flags live in state.js (ui.coach).
 import { ui } from './state.js';
-import { coachStep } from './coach.js';
-import { COACH_ANNOUNCE_DELAY_MS } from './data.js';
-import { showCoachLine, setCoachHidden } from './render-coach.js';
+import { coachStep, coachTarget } from './coach.js';
+import { COACH_ANNOUNCE_DELAY_MS, COACH_GLOW_MS, SOURCE_KEYS } from './data.js';
+import { showCoachLine, setCoachHidden, revealControl, clearGlow } from './render-coach.js';
 import { $ } from './render-util.js';
+// The source only counts once the visitor has pressed a source button; ui.source starts as 'github'.
 function snapshot() {
-  return { ...ui.coach, dealReady: ui.currentState !== null };
+  const source = ui.coach.sourceChosen ? ui.source : null;
+  return { ...ui.coach, source, dealReady: ui.currentState !== null };
 }
-// Shows the line for the current snapshot. Announces once per step change, after a short delay.
 export function makeCoachHandlers(announce = () => {}) {
+  // Shows the current line. Announces once per change of line, after a short delay.
   function refresh() {
-    const { step, text } = coachStep(snapshot());
-    const changed = step !== ui.coach.step;
+    const { step, text, label } = coachStep(snapshot());
+    const changed = text !== ui.coach.text;
     ui.coach.step = step;
-    showCoachLine(text);
+    ui.coach.text = text;
+    showCoachLine(text, label);
     if (!changed || ui.coach.hidden) return;
     setTimeout(() => {
-      if (ui.coach.step === step && !ui.coach.hidden) announce(text);
+      if (ui.coach.text === text && !ui.coach.hidden) announce(`${label}. ${text}`);
     }, COACH_ANNOUNCE_DELAY_MS);
   }
   // The table is rebuilt on every crew change (edit, import, reset).
@@ -38,18 +41,33 @@ export function makeCoachHandlers(announce = () => {}) {
     if ($('replay-btn')?.disabled === false) ui.coach.dealt = true;
     refresh();
   }
+  function onSourceClick(event) {
+    const source = event.target?.closest?.('.source-choice')?.dataset?.source;
+    if (!SOURCE_KEYS.includes(source)) return;
+    ui.coach.sourceChosen = true;
+    refresh();
+  }
   function onHideClick(event) {
     if (!event.target?.closest?.('[data-action="hide-coach"]')) return;
     ui.coach.hidden = true;
     setCoachHidden(true);
   }
-  return { refresh, onTableChanged, onFocusOut, onReplayChanged, onHideClick };
+  // The glow ring lasts COACH_GLOW_MS, then goes.
+  function onShowClick(event) {
+    if (!event.target?.closest?.('[data-action="show-coach-target"]')) return;
+    clearTimeout(ui.coach.glowTimer);
+    if (!revealControl(coachTarget(snapshot()))) return;
+    ui.coach.glowTimer = setTimeout(clearGlow, COACH_GLOW_MS);
+  }
+  return { refresh, onTableChanged, onFocusOut, onReplayChanged, onSourceClick, onHideClick, onShowClick };
 }
 export function bindCoachEvents(announce) {
   const h = makeCoachHandlers(announce);
   h.refresh();
   document.addEventListener('focusout', h.onFocusOut);
+  document.addEventListener('click', h.onSourceClick);
   document.addEventListener('click', h.onHideClick);
+  document.addEventListener('click', h.onShowClick);
   new MutationObserver(h.onTableChanged).observe($('hours-body'), { childList: true });
   new MutationObserver(h.onReplayChanged).observe($('replay-btn'), { attributes: true, attributeFilter: ['disabled'] });
   return h;

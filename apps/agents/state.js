@@ -21,11 +21,12 @@ export const ui = {
   crew: createCrewData(),
   currentState: null,
   // Ghost coach flags; step only moves forward (see coach.js).
-  coach: { step: 1, imported: false, touched: false, reviewed: false, dealt: false, hidden: false },
+  coach: { step: 1, text: '', sourceChosen: false, imported: false, touched: false, reviewed: false, dealt: false, hidden: false, glowTimer: null },
   lastPickText: '',
   announceToken: 0,
   linkCopiedTimer: null,
   player: { run: 0, timers: [], phase: 'idle' },
+  chop: { timer: null }, // the deal chop's timer id while the Cleaver chops; written only by events-chop.js
 };
 
 // Dynamic imports, so a failed import is returned here instead of stopping the module silently.

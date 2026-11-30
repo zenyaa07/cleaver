@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { coachStep } from './coach.js';
-import { COACH_LINES } from './data.js';
+import { coachStep, coachTarget } from './coach.js';
+import { COACH_LINES, COACH_STEP1_BY_SOURCE, COACH_TARGET_SOURCE, COACH_TARGET_BY_STEP } from './data.js';
 const flags = fc.record({
   imported: fc.boolean(), touched: fc.boolean(), reviewed: fc.boolean(), dealReady: fc.boolean(), dealt: fc.boolean(),
 });
@@ -46,5 +46,37 @@ describe('coachStep', () => {
   it('does not throw on hostile objects', () => {
     const trap = new Proxy({}, { get() { throw new Error('no'); } });
     expect(coachStep(trap).step).toBe(1);
+  });
+});
+describe('step 1 follows the source', () => {
+  it('no source or the sample: the pick-a-source line', () => {
+    for (const source of [undefined, null, 'sample', 'nonsense', 3]) {
+      expect(coachStep({ source }).text).toBe(COACH_LINES[0]);
+      expect(coachTarget({ source })).toBe(COACH_TARGET_SOURCE.none);
+    }
+  });
+  it('GitHub chosen: the owner/name line and the repo input', () => {
+    expect(coachStep({ source: 'github' }).text).toBe(COACH_STEP1_BY_SOURCE.github);
+    expect(coachStep({ source: 'github' }).text).toContain('vitest-dev/vitest');
+    expect(coachTarget({ source: 'github' })).toBe('#import-repo');
+  });
+  it('Kiro chosen: the paste line and the textarea', () => {
+    expect(coachStep({ source: 'kiro' }).text).toContain('untick Only unfinished tasks');
+    expect(coachTarget({ source: 'kiro' })).toBe('#kiro-textarea');
+  });
+  it('later steps ignore the source and have a fixed target', () => {
+    expect(coachStep({ source: 'kiro', touched: true }).text).toBe(COACH_LINES[1]);
+    expect(coachTarget({ source: 'kiro', touched: true })).toBe(COACH_TARGET_BY_STEP[1]);
+    expect(coachTarget({ dealt: true })).toBe('#copy-link-btn');
+    expect(coachTarget({ touched: true, dealReady: true, reviewed: true })).toBe('#deal-btn');
+  });
+  it('labels every step "Step N of 4", and the text never repeats it', () => {
+    for (let step = 1; step <= 4; step += 1) {
+      expect(coachStep({ step }).label).toBe(`Step ${step} of 4`);
+      expect(coachStep({ step }).text).not.toMatch(/^Step /);
+    }
+  });
+  it('target never throws', () => {
+    fc.assert(fc.property(fc.anything(), (input) => { coachTarget(input); }));
   });
 });

@@ -1,5 +1,5 @@
 // Preset for the Agents app. Data only: all splits come from /kit.
-// Hours are simulated estimates. No real agents run.
+// Hours are sample estimates until the visitor edits or imports.
 
 export const TASKS = [
   'Fix login bug',
@@ -36,8 +36,8 @@ export const DEFAULT_HOUR = 4;
 
 // Text constants. Original (Sample) wording, as shown in the markup today.
 export const GUIDANCE_SAMPLE =
-  'Three simulated coding agents split nine sprint tasks. Compare dealing tasks in order with a fair round robin. No real agents run.';
-export const LABEL_SAMPLE = 'Simulated';
+  "Split your team's tasks fairly across AI agents. Start with the sample, or import your own from GitHub or a Kiro tasks.md.";
+export const LABEL_SAMPLE = 'Sample';
 
 // Edited wording, shown once the visitor changes the table.
 export const GUIDANCE_EDITED = 'Your tasks, split fairly between your agents.';
@@ -59,9 +59,9 @@ export const REASON_DEAL_DISABLED = 'Fix the highlighted fields to deal.';
 
 // Hours table captions (assistive text). Sample wording and edited wording.
 export const TABLE_CAPTION_SAMPLE =
-  'Simulated estimates of hours each agent needs for each task. No real agents run.';
+  'Sample estimates of hours each agent needs for each task.';
 export const TABLE_CAPTION_EDITED = 'Your estimates of hours each agent needs for each task.';
-export const HOURS_LABEL_SAMPLE = 'Simulated estimates';
+export const HOURS_LABEL_SAMPLE = 'Sample estimates';
 export const HOURS_LABEL_EDITED = 'Your estimates';
 
 // Share link limit. Longest accepted hash fragment, checked before any decoding.
@@ -145,14 +145,27 @@ export const MSG_KIRO_TOO_LONG = 'That file is too long.';
 export const MSG_KIRO_TOO_FEW = 'Need at least 2 tasks.';
 export const MSG_KIRO_SUCCESS = 'Imported {n} tasks. Adjust the hours, then deal.';
 
-// ---------- Ghost coach strip ----------
+// ---------- Ghost coach dock ----------
+// COACH_LINES[0] is step 1 with the sample or no source chosen; the other step 1 lines follow the chosen source.
 export const COACH_LINES = [
-  'Use the sample, or import your own tasks from GitHub or a Kiro tasks.md.',
+  'Pick where your tasks come from: GitHub issues or Kiro tasks.md. Or keep the sample.',
   "Set each agent's strength, then check the hours.",
-  'Deal the picks. Each agent takes turns picking a task.',
+  'Cleaver deals the tasks. Each ghost takes turns picking.',
   'Done. Copy the link to share this plan.',
 ];
+export const COACH_STEP1_BY_SOURCE = {
+  github: 'Type a public repo as owner/name, e.g. vitest-dev/vitest, then press Import.',
+  kiro: 'Paste your tasks.md. If every task is ticked, untick Only unfinished tasks, then Import.',
+};
+export const COACH_STEP_LABEL = 'Step {n} of {total}';
+// Control that "Show me" brings into view: step 1 depends on the source, steps 2 to 4 are fixed.
+export const COACH_TARGET_SOURCE = { none: '#source-control .source-choice', github: '#import-repo', kiro: '#kiro-textarea' };
+export const COACH_TARGET_BY_STEP = [null, '.strength-select', '#deal-btn', '#copy-link-btn'];
 export const COACH_HIDE_LABEL = 'Hide';
 export const COACH_HIDE_ARIA = 'Hide the ghost coach';
+export const COACH_SHOW_LABEL = 'Show me';
+export const COACH_SHOW_ARIA = 'Show me the control for this step';
 export const COACH_REGION_LABEL = 'Ghost coach';
 export const COACH_ANNOUNCE_DELAY_MS = 1200; // lets a result or import message finish first
+export const CHOP_MS = 650; // the Cleaver's deal chop, before the first pick (matches --chop-ms in styles-chop.css)
+export const COACH_GLOW_MS = 2000; // how long the shown control keeps its glow ring
