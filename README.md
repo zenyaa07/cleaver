@@ -1,6 +1,14 @@
 # Cleaver
 
+![Cleaver](docs/images/cover.png)
+
 Cut. Pick. Own. No referee needed.
+
+[Try it live](https://zenyaa07.github.io/cleaver/) · [Watch the video](https://youtu.be/8349rYUseMc) · [Read the blog](https://dev.to/zenyaa07/built-with-kiro-cleaver-your-efficient-job-splitting-helper-3h0)
+
+| Chores | Ghost Crew |
+|---|---|
+| ![Chores app: rate chores, fill plates, pick first](docs/images/app_chores.gif) | ![Ghost Crew: GitHub issues split across AI agents](docs/images/app_agents.gif) |
 
 One person cuts the work into plates, one for each person. Everyone else picks a plate first, and the cutter takes the last one, so the cutter has every reason to cut evenly.
 
