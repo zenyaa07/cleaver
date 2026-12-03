@@ -51,17 +51,14 @@ Open http://localhost:5173/apps/chores/ (Chores) or http://localhost:5173/apps/a
 
 This kit is set up so Kiro builds your app and the kit decides every split. Everything below is already in `.kiro/` and works as soon as you open the folder.
 
-**Steering.** `.kiro/steering/cleaver-rules.md` is always on. It tells Kiro that all fairness maths lives in `/kit`, so your app imports the kit and never computes a split itself. `design.md` loads only when Kiro edits files in `apps/`.
-
-**Hooks.** `.kiro/hooks/` runs the tests after every spec task, and checks that each new app imports the kit and is listed in this README. "Audit a split" is a manual hook: open a file that holds a split and run it from the Agent Hooks panel.
-
-**Custom agent.** `.kiro/agents/fairness-auditor.md` is a read-only agent that checks any split with the kit and reports who envies whom. The same file works in the Kiro IDE and the Kiro CLI.
-
-**MCP.** `.kiro/settings/mcp.json` starts the `cleaver-fair` MCP server. Ask Kiro in chat to "split these 4 tasks fairly between 2 agents" and it calls `round_robin` or `cut_and_choose`.
-
-**Power.** `power/cleaver-fair-split/` packages the MCP server as a Kiro Power, so you can use Cleaver in any project. See [Kiro power](#kiro-power-cleaver-fair-split).
-
-**Specs.** `.kiro/specs/` holds the 9 specs (252 tasks) that built this repo. Read them to see how each app was planned.
+| Kiro feature | Where | What it does for you |
+|---|---|---|
+| **Steering** | `.kiro/steering/` | `cleaver-rules.md` is always on: all fairness maths lives in `/kit`, so your app imports the kit and never computes a split itself. `design.md` loads only when Kiro edits `apps/`. |
+| **Hooks** | `.kiro/hooks/` | Runs the tests after every spec task. Checks each new app imports the kit and is listed in this README. "Audit a split" runs by hand from the Agent Hooks panel. |
+| **Custom agent** | `.kiro/agents/fairness-auditor.md` | A read-only agent that checks any split with the kit and reports who envies whom. Works in the Kiro IDE and the Kiro CLI. |
+| **MCP** | `.kiro/settings/mcp.json` | Starts the `cleaver-fair` server. Ask Kiro to "split these 4 tasks fairly between 2 agents" and it calls `round_robin` or `cut_and_choose`. |
+| **Power** | `power/cleaver-fair-split/` | The MCP server as a Kiro Power, so you can use Cleaver in any project. See [Kiro power](#kiro-power-cleaver-fair-split). |
+| **Specs** | `.kiro/specs/` | The 9 specs (252 tasks) that built this repo. Read them to see how each app was planned. |
 
 ### 4. Check the kit
 
@@ -124,9 +121,11 @@ flowchart LR
 
 ## Apps
 
-- `apps/chores`: for households. The cutter cuts chores into plates.
-- `apps/agents`: Ghost Crew. Round robin for AI coding agents.
-- `apps/_template`: start here.
+| Folder | App | What it does |
+|---|---|---|
+| `apps/chores` | Chores | For households. The cutter cuts chores into plates. |
+| `apps/agents` | Ghost Crew | Round robin for AI coding agents. |
+| `apps/_template` | Template | Start here for your own app. |
 
 Try both apps at https://zenyaa07.github.io/cleaver/
 
@@ -137,28 +136,38 @@ Try both apps at https://zenyaa07.github.io/cleaver/
 1. Copy `apps/_template` to `apps/<name>`.
 2. Rename the title in `index.html` and change the item wording in `index.html`, `data.js` and `render.js`.
 3. Change which kit functions `state.js` calls. The template uses `plateTotals`, `pickOrder`, `cutterEnvies` and `nextCutter`. Apps never do the fairness math themselves.
-
-The template splits by concern: `data.js` (constants), `state.js` (state and transitions, calls the kit), `render.js` (builds the DOM), `events.js` (listeners) and a thin `app.js` that only wires them.
 4. Run `npx http-server -p 5173 -c-1 .` from the repo root and open `/apps/<name>/`. Opening the file directly (`file://`) does not work, because browsers block ES module imports there.
+
+The template splits by concern:
+
+| File | Concern |
+|---|---|
+| `data.js` | Constants |
+| `state.js` | State and transitions, calls the kit |
+| `render.js` | Builds the DOM |
+| `events.js` | Listeners |
+| `app.js` | Only wires the others together |
 
 ## Kit
 
 `kit/fair.js` exports:
 
-- `naiveSplit`: deal items like cards, ignoring preferences.
-- `cutAndChoose`: A cuts two plates, B takes the one B dislikes less.
-- `describeCut`: rating totals per plate for both people, and which plate B takes.
-- `evaluateAllocation`: loads and envy check for a two-person split.
-- `chooseFor`: the split when B takes a given plate.
-- `roundRobin`: agents take turns, each taking its cheapest remaining task.
-- `roundRobinPicks`: the same picks, one entry per turn with running totals.
-- `evaluateEF1`: checks whether bundles are envy-free up to one task.
-- `compareSlowest`: compares the slowest agent's finish time under two splits.
-- `plateTotals`: sums ratings per plate.
-- `pickOrder`: who picks when, with the cutter last.
-- `cutterEnvies`: true if the cutter would swap for a lighter plate.
-- `nextCutter`: the next person to cut.
-- `autoFillPlates`: fills plates evenly, highest-rated bites first, each onto the lightest plate.
+| Function | What it does |
+|---|---|
+| `naiveSplit` | deal items like cards, ignoring preferences. |
+| `cutAndChoose` | A cuts two plates, B takes the one B dislikes less. |
+| `describeCut` | rating totals per plate for both people, and which plate B takes. |
+| `evaluateAllocation` | loads and envy check for a two-person split. |
+| `chooseFor` | the split when B takes a given plate. |
+| `roundRobin` | agents take turns, each taking its cheapest remaining task. |
+| `roundRobinPicks` | the same picks, one entry per turn with running totals. |
+| `evaluateEF1` | checks whether bundles are envy-free up to one task. |
+| `compareSlowest` | compares the slowest agent's finish time under two splits. |
+| `plateTotals` | sums ratings per plate. |
+| `pickOrder` | who picks when, with the cutter last. |
+| `cutterEnvies` | true if the cutter would swap for a lighter plate. |
+| `nextCutter` | the next person to cut. |
+| `autoFillPlates` | fills plates evenly, highest-rated bites first, each onto the lightest plate. |
 
 ## MCP server
 
@@ -166,9 +175,11 @@ The template splits by concern: `data.js` (constants), `state.js` (state and tra
 
 Tools:
 
-- `cut_and_choose`: takes `items`, `ratingsA`, `ratingsB` (dislike scores, higher is worse) and `splitByA` (true puts an item on plate 1). Returns `{ A, B, cut }`: the items each person gets, plus plate totals and the plate B took.
-- `round_robin`: takes `items` and `costsPerAgent` (one row of costs per agent, lower is better, row order is turn order). Returns `{ bundles, totals, ef1 }`: the tasks and total cost per agent, plus an envy-free-up-to-one-task check for every pair of agents.
-- `auto_fill_plates`: takes `ratings` (0 to 100 bite ratings, higher is worse) and `plateCount` (1 to 20). Returns `{ plateOf, totals }`: the plate index of each bite, and the rating total of each plate.
+| Tool | Takes | Returns |
+|---|---|---|
+| `cut_and_choose` | `items`, `ratingsA`, `ratingsB` (dislike scores, higher is worse), `splitByA` (true puts an item on plate 1) | `{ A, B, cut }`: the items each person gets, plus plate totals and the plate B took |
+| `round_robin` | `items`, `costsPerAgent` (one row of costs per agent, lower is better, row order is turn order) | `{ bundles, totals, ef1 }`: tasks and total cost per agent, plus an EF1 check for every pair |
+| `auto_fill_plates` | `ratings` (0 to 100, higher is worse), `plateCount` (1 to 20) | `{ plateOf, totals }`: the plate of each bite, and each plate's total |
 
 **Use in Kiro.** The server is already configured in `.kiro/settings/mcp.json` and starts automatically in this workspace.
 
