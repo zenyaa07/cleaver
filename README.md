@@ -6,11 +6,113 @@ Cut. Pick. Own. No referee needed.
 
 [Try it live](https://zenyaa07.github.io/cleaver/) · [Watch the video](https://youtu.be/8349rYUseMc) · [Read the blog](https://dev.to/zenyaa07/built-with-kiro-cleaver-your-efficient-job-splitting-helper-3h0)
 
-| Chores | Ghost Crew |
-|---|---|
-| ![Chores app: rate chores, fill plates, pick first](docs/images/app_chores.gif) | ![Ghost Crew: GitHub issues split across AI agents](docs/images/app_agents.gif) |
-
 One person cuts the work into plates, one for each person. Everyone else picks a plate first, and the cutter takes the last one, so the cutter has every reason to cut evenly.
+
+## Featured apps built with Cleaver + Kiro
+
+### 1. Chores 🧽
+
+For households. Rate how much you hate each chore in skulls, chop the big ones into bites, one person fills the plates, the other picks first. Cheat as the cutter, and an envy ghost floats onto your own plate.
+
+<img src="docs/images/app_chores.gif" alt="Chores app: rate chores, fill plates, pick first" width="320">
+
+**Try it:** https://zenyaa07.github.io/cleaver/apps/chores/
+
+### 2. Ghost Crew 👻
+
+For AI coding agents. Pull in your GitHub issues or a Kiro tasks.md, Cleaver splits them across your agents for zero tokens, and one click labels each issue with its agent.
+
+<img src="docs/images/app_agents.gif" alt="Ghost Crew: GitHub issues split across AI agents" width="320">
+
+**Try it:** https://zenyaa07.github.io/cleaver/apps/agents/
+
+
+## Get started
+
+### 1. Clone and open in Kiro
+
+```bash
+git clone https://github.com/zenyaa07/cleaver.git
+cd cleaver
+npm install
+```
+
+Then open the `cleaver` folder in the Kiro IDE.
+
+### 2. Try the featured apps
+
+```bash
+npx http-server -p 5173 -c-1 .
+```
+
+Open http://localhost:5173/apps/chores/ (Chores) or http://localhost:5173/apps/agents/ (Ghost Crew).
+
+### 3. Leverage Kiro's superpowers
+
+This kit is set up so Kiro builds your app and the kit decides every split. Everything below is already in `.kiro/` and works as soon as you open the folder.
+
+**Steering.** `.kiro/steering/cleaver-rules.md` is always on. It tells Kiro that all fairness maths lives in `/kit`, so your app imports the kit and never computes a split itself. `design.md` loads only when Kiro edits files in `apps/`.
+
+**Hooks.** `.kiro/hooks/` runs the tests after every spec task, and checks that each new app imports the kit and is listed in this README. "Audit a split" is a manual hook: open a file that holds a split and run it from the Agent Hooks panel.
+
+**Custom agent.** `.kiro/agents/fairness-auditor.md` is a read-only agent that checks any split with the kit and reports who envies whom. The same file works in the Kiro IDE and the Kiro CLI.
+
+**MCP.** `.kiro/settings/mcp.json` starts the `cleaver-fair` MCP server. Ask Kiro in chat to "split these 4 tasks fairly between 2 agents" and it calls `round_robin` or `cut_and_choose`.
+
+**Power.** `power/cleaver-fair-split/` packages the MCP server as a Kiro Power, so you can use Cleaver in any project. See [Kiro power](#kiro-power-cleaver-fair-split).
+
+**Specs.** `.kiro/specs/` holds the 9 specs (252 tasks) that built this repo. Read them to see how each app was planned.
+
+### 4. Check the kit
+
+```bash
+npm test
+```
+
+818 tests, including property tests that throw about 3,000 random cases at the kit.
+
+### 5. Start a new app and create a spec
+
+Copy `apps/_template` to `apps/<your-app>`. In the Kiro IDE, create a new spec from the Specs panel with the **+** button, or search "New Spec" in the command palette. Describe what you are splitting, between whom, and how people rate each item.
+
+**Example spec for a study group app**
+
+```
+Build an app called Study Split in apps/study-split, from apps/_template.
+A study group splits the parts of an assignment fairly. Each member rates
+how much they dislike each part from 1 to 5. One member cuts the parts into
+one plate per member, the others pick first, and the cutter takes the last
+plate. Use the kit for every split and show the EF1 check after the picks.
+```
+
+Kiro writes the requirements, design and tasks. The steering keeps the maths in the kit, and the hooks test each task as it lands.
+
+### 6. Run your app
+
+```bash
+npx http-server -p 5173 -c-1 .
+```
+
+Open http://localhost:5173/apps/your-app/. That's it!
+
+## Architecture
+
+All fairness maths lives in one kit. Everything else imports it and never computes a split on its own.
+
+![Cleaver architecture: Kiro builds the fairness kit, the kit powers the apps and the MCP server, Kiro agents call it through MCP](docs/images/architecture.jpg)
+
+```mermaid
+flowchart LR
+  kit["kit/fair.js<br/>cut-and-choose, round robin, EF1 check"]
+  kit --> chores["apps/chores<br/>Chores"]
+  kit --> agents["apps/agents<br/>Ghost Crew"]
+  kit --> tpl["apps/_template<br/>your app"]
+  kit --> mcp["mcp/server.js<br/>MCP server"]
+  mcp --> power["power/cleaver-fair-split<br/>Kiro Power"]
+  mcp --> auditor[".kiro/agents<br/>fairness-auditor"]
+  power --> crew["cleaver-crew<br/>Kiro Crew app"]
+  agents --> gh["GitHub issues<br/>agent labels"]
+```
 
 ## Rules Cleaver enforces
 
