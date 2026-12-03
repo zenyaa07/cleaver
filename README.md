@@ -66,7 +66,7 @@ This kit is set up so Kiro builds your app and the kit decides every split. Ever
 npm test
 ```
 
-818 tests, including property tests that throw about 3,000 random cases at the kit.
+818 tests, including 141 property tests that throw about 14,000 random cases at the kit and apps on every run.
 
 ### 5. Start a new app and create a spec
 
